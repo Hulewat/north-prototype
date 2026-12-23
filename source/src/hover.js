@@ -2,7 +2,7 @@
 // corners round the whole way, and fades when you leave. Any row or menu item matching HOV gets it, so new lists inherit it
 // without wiring. Timing comes from the dials (Hover → "Sidebar highlight grow from cursor").
 const HOV = [
-  ".try-r:not(.is-still)", ".try-opt",
+  ".try-r:not(.is-still):not(:focus-within)",
   ".dd-m button", ".rc-addm button", ".ag-dl-m button", ".ch-menu button", ".cd-menu button",
   ".rl3-rd", ".rl3-dr", ".job-fly .jf-x", ".job-fly .jf-row", ".sv-r", ".pg .rl3-ag", ".lv2-r", ".cm-r", ".cc-back", ".ag-dl-b button", ".ch-jref", ".rt-b:not(.is-pri)", ".rt-row", ".fcard-s", ".fl-r", ".wk-r", ".agt-rt", ".agt-job", ".wk-jt", ".agt-add", ".agt-more", ".agt-ar", ".agt-rs", ".agt-tell", ".wk-sub .nd-more", ".nd-sub .nd-more", ".list-surface > .row", ".fd-sum", ".fd-mv-r",
   ".sl-r", ".rc-hb", ".pop-row", ".mo-row", ".arrc-go", ".rail-fly:not(.job-fly) li", ".ch-index-panel li", ".gc-pop button", ".wl-main", ".nl-a", ".hd-h", ".am-dd-m > button",

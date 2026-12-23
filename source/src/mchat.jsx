@@ -23,7 +23,7 @@ import { Toggle } from "./settings.jsx";
 import { showFile } from "./files.jsx";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
-import { TryIt, TryMove } from "./tryit.jsx";
+import { TryIt, TryMove, TrySay } from "./tryit.jsx";
 import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
@@ -486,7 +486,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
             <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
               {!carry && title}
               <motion.p className="nmc-full-sub" variants={ITEM} transition={tC}>{c.sub}</motion.p>
-              <motion.div variants={ITEM} transition={tC}><Plot c={c} onAsk={ask} full /></motion.div>
+              <motion.div variants={ITEM} transition={tC}><Plot c={c} onAsk={ask} full />{c.kind === "try" && <TrySay k={c.try} phone />}</motion.div>
               {m.stats && <motion.div className="nmc-stats" variants={ITEM} transition={tC}>{m.stats.map(([l, v, n]) => <div key={l}><span>{l}</span><b className={/^[\d$−+.,%KMd ]+$|^\d+ of \d+$/.test(v) ? "" : "is-word"}>{v}</b><small>{n}</small></div>)}</motion.div>}
               {m.rows && <section className="nmc-tbl"><motion.h5 variants={ITEM} transition={tC}>{f.rowsTitle}</motion.h5>
                 {m.rows.map((r) => <motion.button type="button" key={r[0]} variants={ITEM} transition={tC} onClick={() => ask(`${c.title} · ${r[0]}`)}>
@@ -1309,6 +1309,7 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
       <AnimatePresence initial={false}>{m.openDec && (done || !live) && <motion.button key="od" type="button" className="nmc-chip nmc-opendec" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
         onClick={(e) => { const mm = DECISIONS().find((x) => x.k === m.openDec); if (mm && onOpen) onOpen(mm, null); }}>Open {m.decWho}’s call</motion.button>}</AnimatePresence>
       {m.card && cardIn && <CardIn live={live}><Card k={m.k} c={m.card} topic={m.topic} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></CardIn>}
+      {m.card && cardIn && m.card.kind === "try" && <TrySay k={m.card.try} phone />}
       <AnimatePresence initial={false}>{sug && m.card && cardIn && !m.took && <motion.div key="take" className="nmc-sug" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.26, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1, delay: live ? 0.7 : 0 }}>
         <motion.button type="button" whileTap={{ scale: 0.98 }} onClick={() => onTake({ ...m, k: sk }, sug[0])}><AgentFace ag={sug[0]} size={18} /><span className="nmc-sug-t">{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button></motion.div>}</AnimatePresence>

@@ -19,7 +19,7 @@ import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summar
 import { HomeWork } from "./home-work.jsx";
 import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
-import { TryIt, TryMove } from "./tryit.jsx";
+import { TryIt, TryMove, TrySay } from "./tryit.jsx";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
 import { turn, turnBusy, turning, onceChanged } from "./turn.js";
@@ -1554,6 +1554,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
           )}
         </AnimatePresence>
         {/* whatever North offers next (an agent to bring in) sits right under the actions, inside the answer's room — not below it */}
+        {phase === "done" && cardIn && a.card && a.card.kind === "try" && <TrySay k={a.card.try} />}
         <AnimatePresence>{phase === "done" && after}</AnimatePresence>
       </div>
     </div>

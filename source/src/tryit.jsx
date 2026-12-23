@@ -5,8 +5,8 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, prefersReduced } from "./lib.js";
+import { NorthLogo } from "./marks.jsx";
 import { Toggle } from "./settings.jsx";
-import { Field } from "./forms.jsx";
 import { Seg2 } from "./meetings.jsx";
 import { M as TM } from "./tryit-motion.js";
 
@@ -25,17 +25,17 @@ const MOVES = {
   out: { l: "Outbound back to pace", v: 680, who: "Caleb", cost: "Sam leaves inbound, which slips from 128% to 112% of pace", re: /outbound|sam\b/ },
   exp: { l: "Expansion win rate to 45%", v: 300, who: "Heather", cost: "You sponsor the top 10 deals, about 10 hours before Dec 31", re: /expansion|upsell|sponsor|win rate/ },
   logo: { l: "New logos on pace", v: 160, who: "Dustin", cost: "Waits on Dustin’s HubSpot sync, which goes ahead of the Portal setups", re: /logo|new business|hubspot/ },
-  save: { l: "Save the 4 quiet renewals", v: 160, who: "Jordan", cost: "Jordan calls four accounts nobody has spoken to in 60 days", re: /renew|churn|retention|quiet|save|at.?risk|brightline/, note: "Same money as new logos, and it doesn’t wait on the HubSpot sync." },
+  save: { l: "Save the 4 quiet renewals", v: 160, who: "Jordan", cost: "Jordan calls four accounts nobody has spoken to in 60 days", re: /renew|churn|retention|quiet|save|at.?risk|brightline/, note: "Saving those 4 renewals is the same money as new logos, and it doesn’t wait on the HubSpot sync." },
   fup: { l: "Follow up Sam’s lost demos", v: 250, who: "Orin", cost: "Orin sends 11 emails in Sam’s name", re: /lost|follow|demo|no.?show/ },
-  pull: { l: "Close January deals early at 10% off", v: 220, who: "Caleb", cost: "January starts $220K behind", re: /discount|early|january|pull|q1|% off|forward|promo/, note: "It’s January’s money. You make this year and start the next one $220K down." },
-  hire: { l: "Hire two AEs", v: 0, who: "Heather", cost: "$24K a month, from January", re: /hire|hiring|aes?\b|reps?\b|headcount|recruit/, note: "Adds nothing by Dec 31. A new AE takes 90 days to ramp, so this is next year’s number." } };
+  pull: { l: "Close January deals early at 10% off", v: 220, who: "Caleb", cost: "January starts $220K behind", re: /discount|early|january|pull|q1|% off|forward|promo/, note: "Closing January’s deals early is January’s money. You make this year and start the next one $220K down." },
+  hire: { l: "Hire two AEs", v: 0, who: "Heather", cost: "$24K a month, from January", re: /hire|hiring|aes?\b|reps?\b|headcount|recruit/, note: "Hiring adds nothing by Dec 31. A new AE takes 90 days to ramp, so this is next year’s number." } };
 const MAX = 5, PICK = ["out", "exp", "logo", "save"];
 const moveOf = (s, k) => MOVES[k] || s.own[k];
 // two moves can be the same money: with Sam back on Outbound he works his own lost demos
 const worth = (s, k, plan = s.plan) => (k === "fup" && plan.includes("out") ? 60 : moveOf(s, k).v);
 const total = (s, plan = s.plan) => plan.reduce((a, k) => a + worth(s, k, plan), 0);
 const pathSay = (s) => { if (s.miss) return s.miss; const m = s.last && s.plan.includes(s.last) ? moveOf(s, s.last) : null;
-  const note = (m && s.last === "fup" && s.plan.includes("out") ? "These two overlap. Once Sam’s back he works those demos himself, so the emails add $60K, not $250K." : s.last === "out" && s.plan.includes("fup") ? "These two overlap. Sam works his own lost demos once he’s back, so the emails drop to $60K." : m && m.note) || "";
+  const note = (m && s.last === "fup" && s.plan.includes("out") ? "Two of these overlap. Once Sam’s back he works those demos himself, so the emails add $60K, not $250K." : s.last === "out" && s.plan.includes("fup") ? "Two of these overlap. Sam works his own lost demos once he’s back, so the emails drop to $60K." : m && m.note) || "";
   return note; };
 // what you type: a move North knows, or one it can size from your own numbers. When it can't, it says what it needs, never a made-up number
 const num = (x, u) => parseFloat(x.replace(/,/g, "")) * (/m/i.test(u || "") ? 1000 : /k/i.test(u || "") ? 1 : 0.001);
@@ -96,11 +96,11 @@ function PathPlot({ s, plan, phone }) {
   </svg><p><span>$38.5M</span><b style={{ left: `${(x / 723) * 100}%` }}>$40.03M plan</b><span>$41M</span></p></div>; }
 const COLS = [SERIES[1], SERIES[2], SERIES[3], C.purpleT, C.marketing] /* five at most, five colours: one never means two moves */, colOf = (r) => COLS[r % COLS.length];
 
-// what else could go in: each opens the chart to it as you point, and what it's worth stays beside the ones you've tried
-function Others({ s, on, find = "", onPick, onOut }) { const q = find.trim().toLowerCase(), all = Object.keys(MOVES).filter((k) => !s.plan.includes(k)), hit = q ? all.filter((k) => MOVES[k].l.toLowerCase().includes(q) || MOVES[k].re.test(q)) : all;
-  return <motion.div className="try-others" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><div onPointerLeave={() => on(null)}>
-    {hit.map((k) => <button type="button" className="try-opt" key={k} onPointerDown={(e) => e.preventDefault()} onPointerEnter={(e) => e.pointerType === "mouse" && on(k)} onClick={(e) => { e.stopPropagation(); on(null); onPick(k); }}><span>{MOVES[k].l}</span>{s.seen[k] && <em>{worth(s, k, [...s.plan, k]) ? `+${money(worth(s, k, [...s.plan, k]))}` : "$0"}</em>}</button>)}
-    {onOut && <button type="button" className="try-opt is-quiet" onClick={(e) => { e.stopPropagation(); onOut(); }}><span>Take it out</span></button>}</div></motion.div>; }
+// the row opens to buttons, each with what it would bring in this one's place, then Remove (Seth, Dec 23: "make it feel like buttons")
+function Others({ s, k, on, onPick, onOut }) { const hit = Object.keys(MOVES).filter((x) => !s.plan.includes(x));
+  return <div className="try-others" onPointerLeave={() => on(null)}>
+    {hit.map((x) => { const w = worth(s, x, s.plan.map((y) => (y === k ? x : y))); return <button type="button" className="try-b is-out" key={x} onPointerEnter={(e) => e.pointerType === "mouse" && on(x)} onClick={() => { on(null); onPick(x); }}>{MOVES[x].l}<em>{w ? `+${money(w)}` : "$0"}</em></button>; })}
+    <button type="button" className="try-b is-out" onPointerEnter={() => on(null)} onClick={onOut}>Remove</button></div>; }
 
 // adding, as the meeting card adds someone (asks.jsx): a plus and its words, and what you can add opens under it
 const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
@@ -116,19 +116,19 @@ function Path({ s, phone }) {
   const root = useRef(null), show = () => setTimeout(() => { const e = root.current && root.current.parentElement, top = e && e.getBoundingClientRect().top; if (e && top < 72) e.scrollIntoView({ block: "start", behavior: "smooth" }); }, 340);
   const full = s.plan.length >= MAX, tooMany = () => set("path", { miss: "Five is already a lot to run in nine weeks. Swap one instead." });
   const add = () => { const t = q.trim(); if (!t) return; if (full) { tooMany(); return; } const r = sizeUp(t); if (r.miss) { set("path", { miss: r.miss }); return; }
-    const k = r.k || `own${Date.now()}`; setQ(""); setInF(false); if (s.plan.includes(k)) { set("path", { miss: `${MOVES[k].l} is already in.` }); return; } put([...s.plan, k], k, r.own ? { own: { ...s.own, [k]: r.own } } : {}); };
+    const k = r.k || `own${Date.now()}`; setQ(""); document.activeElement && document.activeElement.blur(); if (s.plan.includes(k)) { set("path", { miss: `${MOVES[k].l} is already in.` }); return; } put([...s.plan, k], k, r.own ? { own: { ...s.own, [k]: r.own } } : {}); };
   return <>
     <i ref={root} hidden /><Big v={lands(now)} />
     <PathPlot s={s} plan={plan} phone={phone} />
     <ul className="try-rows is-plan"><AnimatePresence initial={false}>{s.plan.map((k, i) => { const m = moveOf(s, k), w = worth(s, k), at = open === k;
       return <motion.li key={k} className={at ? "is-open" : ""} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
         <div className="try-r" role="button" tabIndex={0} aria-expanded={at} onClick={() => { setHov(null); setOpen(at ? null : k); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(at ? null : k); } }}>
-          <i className="grain" style={{ background: colOf(i) }} /><b>{m.l}</b><em>{w ? `+${money(w)}` : "$0"}</em><span className="try-swap">{phone ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-label={at ? "Keep" : "Swap"}>{at ? <path d="m4 10 4-4 4 4" /> : <path d="M3 5.5h9M9.5 3 12 5.5 9.5 8M13 10.5H4M6.5 8 4 10.5 6.5 13" />}</svg> : at ? "Keep" : "Swap"}</span></div>
-        <AnimatePresence initial={false}>{at && <motion.div key="o" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><p>{m.cost}</p>
-          <Others s={s} on={setHov} onPick={(x) => put(s.plan.map((y) => (y === k ? x : y)), x)} onOut={() => put(s.plan.filter((y) => y !== k), null)} /></motion.div>}</AnimatePresence></motion.li>; })}</AnimatePresence>
-      <AddRow label="Add a move" open={inF} setOpen={(v) => { setInF(v); setOpen(null); setHov(null); if (v && full) { tooMany(); setInF(false); } }}>
-        <div className="try-own"><Field label="Your own move" hint="Like 3 deals at $50K" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />{q.trim() && <button type="button" className="rt-b is-pri" onClick={add}>Add it</button>}</div>
-        <Others s={s} on={setHov} find={q} onPick={(x) => { setQ(""); setInF(false); put([...s.plan, x], x); }} /></AddRow></ul>
+          <i className="grain" style={{ background: colOf(i) }} /><b>{m.l}</b><em>{w ? `+${money(w)}` : "$0"}</em><span className="try-swap">{phone ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-label={at ? "Cancel" : "Swap"}>{at ? <path d="m4 4 8 8M12 4l-8 8" /> : <path d="M3 5.5h9M9.5 3 12 5.5 9.5 8M13 10.5H4M6.5 8 4 10.5 6.5 13" />}</svg> : at ? "Cancel" : "Swap"}</span></div>
+        <AnimatePresence initial={false}>{at && <motion.div key="o" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><Others s={s} k={k} on={setHov} onPick={(x) => put(s.plan.map((y) => (y === k ? x : y)), x)} onOut={() => put(s.plan.filter((y) => y !== k), null)} /></motion.div>}</AnimatePresence></motion.li>; })}</AnimatePresence>
+      {/* a move of your own is typed right in the row, nothing to open; what North already knows is behind Swap (Seth, Dec 23: "add a move should just be text box") */}
+      <li className="is-add"><form className="try-r is-own" onSubmit={(e) => { e.preventDefault(); add(); }} onClick={(e) => e.currentTarget.querySelector("input").focus()}><i>{PLUS}</i>
+        <input data-kb="" value={q} onChange={(e) => setQ(e.target.value)} onFocus={(e) => { setOpen(null); setHov(null); setInF(true); const t = e.currentTarget; phone && setTimeout(() => t.isConnected && t.scrollIntoView({ block: "center", behavior: "smooth" }), 420); }} onBlur={() => setInF(false)} placeholder={inF ? "3 deals at $50K" : "Add a move"} aria-label="Add a move" enterKeyHint="done" autoComplete="off" />
+        {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></li></ul>
   </>; }
 
 // two choices side by side in dollars: the same scale, and what Outbound needs to be back on pace as one full bar in coral
@@ -162,14 +162,20 @@ function Hire({ s, phone }) {
 
 const sayOf = (k, s) => k === "path" ? pathSay(s) : k === "sam" ? samSay(s) : hireSay(s);
 const VIEW = { path: Path, sam: Sam, hire: Hire };
-export function TryIt({ k, phone }) {
-  const s = useTry(k), V = VIEW[k], say = s.done ? CALLS[k].done(s) : sayOf(k, s);
-  return <div className={`try${phone ? " is-phone" : ""}`}><V s={s} phone={phone} />
-    <div className="try-say"><AnimatePresence mode="popLayout" initial={false}>{say && <motion.p key={say} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{say}</motion.p>}</AnimatePresence></div>
-  </div>; }
+export function TryIt({ k, phone }) { const s = useTry(k), V = VIEW[k];
+  return <div className={`try${phone ? " is-phone" : ""}`}><V s={s} phone={phone} /></div>; }
+// what North says back, under the buttons with its mark: it's about the whole plan, not one row, and the buttons never move for it
+// (Seth, Dec 23: "maybe its under the buttons and has a north icon next to it"). It opens its own room, and comes clear of the chat bar
+export function TrySay({ k, phone }) { const s = useTry(k), say = s.done ? CALLS[k].done(s) : sayOf(k, s), ref = useRef(null), first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } if (!say) return;
+    const t = setTimeout(() => { const e = ref.current, r = e && e.getBoundingClientRect(); if (r && r.bottom > window.innerHeight - 170) e.scrollIntoView({ block: "end", behavior: prefersReduced ? "auto" : "smooth" }); }, TM.open.duration * 1000 + 20); return () => clearTimeout(t); }, [say]);
+  return <AnimatePresence initial={false}>{say && <motion.div key="say" ref={ref} className={`try-say${phone ? " is-phone" : ""}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
+    <div><NorthLogo size={20} /><AnimatePresence mode="popLayout" initial={false}><motion.p key={say} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{say}</motion.p></AnimatePresence></div></motion.div>}</AnimatePresence>; }
 // the moves, in the answer's row on desktop (left, the icons right) and at the card's foot on the phone: the call, and North's own pick beside it
-// once you've tried one, as the outlined button
+// as the outlined button, there from the start (Seth, Dec 23)
 export function TryMove({ k, phone }) { const s = useTry(k), l = CALLS[k].move(s), fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: TM.out } }, transition: { duration: TM.fade } };
   return <span className={`try-moves${phone ? " is-phone" : ""}`}><AnimatePresence mode="popLayout" initial={false}>{s.done ? <motion.button key="undo" type="button" className="try-b is-out" {...fade} onClick={() => set(k, {})}>Undo</motion.button>
     : [l && <motion.button key="go" type="button" className="cc-btn try-b" {...fade} onClick={() => { S[k] = { ...S[k], done: true }; subs.forEach((f) => f()); }}>{l}</motion.button>,
-      s.tried && !CALLS[k].isPick(s) && <motion.button key="pick" type="button" className="try-b is-out" {...fade} onClick={() => set(k, CALLS[k].pick)}>North’s pick</motion.button>]}</AnimatePresence></span>; }
+      // North's pick, then back to yours: the two flip, so you can compare them, and the button never goes away under you
+      CALLS[k].isPick(s) ? s.mine && <motion.button key="mine" type="button" className="try-b is-out" {...fade} onClick={() => set(k, { ...s.mine, mine: null })}>Back to mine</motion.button>
+        : <motion.button key="pick" type="button" className="try-b is-out" {...fade} onClick={() => { const { mine, tried, done, ...now } = s; set(k, { ...CALLS[k].pick, mine: now }); }}>North’s pick</motion.button>]}</AnimatePresence></span>; }
