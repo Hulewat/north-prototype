@@ -86,14 +86,14 @@ function Path({ s }) {
       <Toggle on={!!s.on[r.k]} onChange={(v) => set("path", { on: { ...s.on, [r.k]: v } })} label={r.l} /></li>)}</ul>
   </>; }
 
-// a lane against its pace: 47 ticks run to 140%, pace marked at 100
-function Lane({ l, v }) { const n = 47, at = useTween(v);
-  return <div className="try-lane"><span>{l}</span><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${((i + 0.5) / n) * 140 <= v ? " is-on" : ""}`} style={{ "--d": i }} />)}<u /></div><em>{Math.round(at)}%</em></div>; }
+// a lane against its pace: 49 ticks run to 140%, and pace is one of them, a full bar in coral (Seth, Dec 23: "a full bar not a weird line")
+function Lane({ l, v }) { const n = 49, at = useTween(v);
+  return <div className="try-lane"><span>{l}</span><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === 35 ? " is-pace" : ((i + 0.5) / n) * 140 <= v ? " is-on" : ""}`} style={{ "--d": i }} />)}</div><em>{Math.round(at)}%</em></div>; }
 function Sam({ s }) {
   const o = SAM.find((x) => x.k === s.at), left = useTween(GAP - o.v);
   return <>
     <Big v={money(left)} l="short of plan on Dec 31" />
-    <div className="try-lanes"><Lane l="Outbound" v={o.out} /><Lane l="Inbound" v={o.inb} /><p><u />Pace</p></div>
+    <div className="try-lanes"><Lane l="Outbound" v={o.out} /><Lane l="Inbound" v={o.inb} /><p><i className="grain" />Pace</p></div>
     <ul className="try-rows is-one" role="radiogroup">{SAM.map((x) => { const on = s.at === x.k, tried = on || s.seen[x.k]; return <li key={x.k} role="radio" aria-checked={on} tabIndex={0} className={on ? "is-on" : ""}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("sam", { at: x.k, seen: { ...s.seen, [s.at]: 1, [x.k]: 1 } }); } }} onClick={() => set("sam", { at: x.k, seen: { ...s.seen, [s.at]: 1, [x.k]: 1 } })}>
       <div><b>{x.l}</b><Cost on={on} t={x.cost} /></div>

@@ -10701,9 +10701,9 @@ a.st-av:focus-visible { outline: none; }
 .try-lanes { margin-top: 28px; display: grid; gap: 14px; position: relative; }
 .try-lane { display: grid; grid-template-columns: 84px minmax(0, 1fr) 52px; align-items: center; gap: 12px; font-size: 15px; line-height: 20px; font-weight: 500; } .try-lane em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .try-lb { position: relative; display: flex; gap: 3px; height: 40px; } .try-lb > i { flex: 1; border-radius: 1px; background: rgba(9,53,85,.07); transition: background-color .28s ease calc(var(--d) * 7ms); }
-.try-lb > i:not(.is-on) { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
-.try-lb > u { position: absolute; left: 71.43%; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--coral); }
-.try-lanes p { margin: 0 0 0 96px; font-size: 13px; line-height: 16px; color: var(--slate); display: flex; align-items: center; gap: 6px; } .try-lanes p u { width: 2px; height: 12px; border-radius: 1px; background: var(--coral); }
+.try-lb > i.is-pace { background-color: var(--coral); }
+.try-lb > i:not(.is-on):not(.is-pace) { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
+.try-lanes p { margin: 0 0 0 96px; font-size: 13px; line-height: 16px; color: var(--slate); display: flex; align-items: center; gap: 6px; } .try-lanes p i { width: 10px; height: 10px; border-radius: 1px; background-color: var(--coral); }
 .try-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
 .try-seats button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 10px; }
 .try-rungs { display: grid; gap: 3px; } .try-rungs i { height: 6px; border-radius: 1px; background-color: rgba(9,53,85,.07); transition: background-color .24s ease calc(var(--d) * 12ms); } .try-rungs i:not(.is-on):not(.is-soon) { background-image: none !important; }
