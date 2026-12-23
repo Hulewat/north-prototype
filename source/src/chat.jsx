@@ -961,7 +961,7 @@ export function TickRows({ rows, p, colors, hov, setHov, title }) {
     <div className="cc-trows" onPointerLeave={() => setHov(null)}>{rows.map(([l, f, v], r) => {
       const k = Math.max(1, Math.round((f / max) * 14)), rp = win(p, r * 0.08, 1), cols = colors(r, k);
       return (
-        <div className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} key={l} onPointerEnter={() => setHov(r)} onClick={() => attach(`${title} · ${l} · ${v}`)}>
+        <div className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} key={l} onPointerEnter={() => setHov(r)}>{/* reading a row never makes it your subject; K does (Seth, Dec 23: "clicking on a table makes it a subject. why?") */}
           <span>{l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => { const lit = i < k && stag(rp, i, 14, 0.6) > 0.5; return <i key={i} className={lit ? "on grain" : ""} style={{ "--i": i, ...(lit ? { backgroundColor: cols[i], borderColor: "transparent" } : null) }} />; })}</span>
           <b>{v}</b>
@@ -1175,7 +1175,7 @@ function More({ c, p }) {
       <div className="cc-stats" style={{ "--i": 0 }}>{m.stats.map(([l, v, sub]) => <div key={l}><span>{l}</span><b>{v}</b><small>{sub}</small></div>)}</div>
       <table className="cc-table">
         <thead><tr style={{ "--i": 1 }}>{m.cols.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{m.rows.map((r, k) => <tr key={r[0]} style={{ "--i": 2 + k }} onClick={() => attach(`${c.title} · ${r[0]}`)}>{r.map((v, i) => <td key={i} className={/^−/.test(v) ? "is-neg" : /^\+/.test(v) ? "is-pos" : ""}>{v}</td>)}</tr>)}</tbody>
+        <tbody>{m.rows.map((r, k) => <tr key={r[0]} style={{ "--i": 2 + k }}>{r.map((v, i) => <td key={i} className={/^−/.test(v) ? "is-neg" : /^\+/.test(v) ? "is-pos" : ""}>{v}</td>)}</tr>)}</tbody>
       </table>
       {m.note && <p className="cc-note" style={{ "--i": 2 + m.rows.length }}>{m.note}</p>}
     </motion.div>
@@ -3571,7 +3571,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       const t = readTarget(e.target); if (!t || !t.point) return;
       e.preventDefault(); e.stopPropagation();
       setHeld({ id: aimId(t.card), el: t.card, k: "point" });
-      openCtx({ quote: { k: "point", t: `${t.title} · ${t.point}`, title: t.title, point: t.point, id: t.id, lane: t.lane } });
+      // the same bubble K opens, at the pointer: never the side panel with whatever conversation was open in it, people's included (Seth, Dec 23)
+      summon({ fresh: true, quote: { k: "point", t: `${t.title} · ${t.point}`, title: t.title, point: t.point, id: t.id, lane: t.lane } }); setHeld({ id: aimId(t.card), el: t.card, k: "point" });
     };
     window.addEventListener("north:attach", attach); document.addEventListener("click", barClick, true);
     return () => { window.removeEventListener("north:attach", attach); document.removeEventListener("click", barClick, true); };
@@ -4261,7 +4262,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
       <FindChats chats={chats} msgs={msgs} onPick={pickFromSide} />
-      {sideSlot && chats.length > 0 && createPortal(<ChatsRail side files={[...new Map(msgs.filter((m) => m.file).map((m) => [m.file.k, m.file])).values()]} chats={chats} cur={state === "full" || state === "dock" || state === "float" ? shown : null} topics={topics} activeTopic={activeTopic} onPickChat={pickFromSide} onPickTopic={pickTopic} onNew={newChat} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />, sideSlot)}
+      {sideSlot && chats.length > 0 && createPortal(<ChatsRail side files={[...new Map(msgs.filter((m) => m.file).map((m) => [m.file.k, m.file])).values()]} chats={chats} cur={state === "full" ? shown : null /* beside a page, the page is the one lit row */} topics={topics} activeTopic={activeTopic} onPickChat={pickFromSide} onPickTopic={pickTopic} onNew={newChat} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />, sideSlot)}
       <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + (typeof toastMsg === "string" ? toastMsg : toastMsg.t)} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}
       <AnimatePresence>

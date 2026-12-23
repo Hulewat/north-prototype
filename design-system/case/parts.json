@@ -651,7 +651,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 249,
+          "line": 255,
           "name": "MonthlyLine"
         },
         {
@@ -767,7 +767,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 289,
+          "line": 295,
           "name": "PaceLine"
         },
         {
@@ -901,7 +901,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 337,
+          "line": 343,
           "name": "Segments"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3686,
+          "line": 3687,
           "name": "chat-shell is-bub"
         }
       ],
@@ -2111,6 +2111,25 @@
       "title": "Every chart is live, decks included",
       "lead": "A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the pointer with North's chart flag (navy line, navy flag: \"label · value  Ask ›\"), and what isn't hovered steps back. Clicking asks North about that point in a window over the page, or, when the chart is of the deck's own slides (a talk's dial, a board deck's runs), goes to that slide. Thumbnails and tiles stay still: they're for picking, not reading. A new chart adds its own hit-test to `LIVE` in covers.jsx, or its own hover if it's HTML (a slide's deal bar, a table's rows).",
       "items": []
+    },
+    {
+      "short": "How North answers",
+      "id": "how-north-answers",
+      "title": "How North answers",
+      "lead": "The real product answered \"Where does ARR land this year?\" with about 300 words, a table and two charts of the same number, none showing where it lands. The handoff said how an answer looks and moves, never how it's written. These hold for every answer, whatever its length.",
+      "items": [
+        "**Answer first.** The first sentence answers what was asked, with the number if there is one. No line about scope, dates or assumptions before it; if the scope matters it goes under the chart's title.",
+        "**As long as the question.** A quick question gets a line or two. \"Break it down\" gets more. Each paragraph has to add something the chart doesn't show; when it doesn't, it's cut. Past about a screen it's a doc: say the short version and offer to open the rest.",
+        "**One chart, and it shows the answer.** It comes straight after the first words, never at the end. If the answer is where ARR lands, the chart shows where it lands. A second chart only when the question has two parts, never two of the same number. Which chart: \"Picking a chart\".",
+        "**A table is for looking things up.** Use one when they ask for the list or the months. Otherwise draw the one that matters and keep the grid behind the full view.",
+        "**Say what to do, when there's something to do.** The move, what it's worth, and one button. A plain fact doesn't need one.",
+        "**North is \"I\".** It never talks about North, its agents, access, tools or systems as someone else, and nothing from behind the scenes shows (a status, a field name, a CRM stage, a raw deal name).",
+        "**When it can't answer, it says so in a sentence,** gives what it does know for sure, and offers to get the rest. Never a table of partial counts with a warning not to trust it.",
+        "**It never acts unasked.** Nothing goes on someone's list, to a person or into a system until they say so, and North doesn't hand its own work back to them.",
+        "**The same number everywhere.** One source per number across answers, the Dashboard and the sidebar. When sources disagree North picks one and doesn't show the working. Test records never count.",
+        "**Plain writing.** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold at most once.",
+        "**Under every answer, the same row:** the main button on the left, the icons on the right. No suggested questions, no words between the icons."
+      ]
     },
     {
       "short": "Picking a chart",
