@@ -253,7 +253,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
       </AnimatePresence>
       {it.active && <SelIn className="nav-active" />}
       <span className="nav-ico">
-        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.coral : C.mute} />}
+        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.navy : C.mute} />}
       </span>
       <span className="nav-label" {...(it.k === "orb" ? { "data-label": it.label } : {})}>{it.label}</span>{it.watch && it.watchN > 0 && <em className="nav-watch-n" title={`${it.watchN} changed`}>{it.watchN}</em>}
       {it.watch && it.watchN > 0 && <em className="nav-watch-rail" aria-hidden="true">{it.watchN}</em>}
@@ -272,7 +272,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
                 onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); clearTimeout(flyT.current); setFly({ si, top: r.top, h: r.height }); }}
                 onPointerLeave={() => { flyT.current = setTimeout(() => setFly(null), 160); }}
                 onClick={() => { const first = s.items.find((it) => it.route); if (first) onNav(first.route); }}>
-                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.coral : C.mute} />
+                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.navy : C.mute} />
               </button>
             )}
             {s.title && (
@@ -315,7 +315,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
               {sec.title && <b>{sec.title}</b>}
               <ul>{sec.items.map((it, ii) => (
                 <li key={it.label} style={{ "--i": ii + 1 }} className={it.find ? "is-find" : it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.find) { setFly(null); dispatchEvent(new Event("north:find")); } else if (it.route) { onNav(it.route); setFly(null); } }}>
-                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : C.mute} />}</span>
+                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.navy : C.mute} />}</span>
                   {it.label}{it.score != null && <em>{it.score}</em>}{it.kbd && <kbd>{it.kbd}</kbd>}
                 </li>
               ))}</ul></Fragment>)}

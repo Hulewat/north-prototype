@@ -847,6 +847,11 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     { const [c, q] = await at(1440, '#dashboard'), bad = [], look = () => q.evaluate(() => { const e = document.querySelector('.side .nav-row.is-ask'), p = e.querySelector('.nav-ico path'); return [getComputedStyle(p).stroke, getComputedStyle(e.querySelector('.nav-label')).color]; });
       const rest = await look(); await q.locator('.side .nav-row.is-ask').first().click(); await q.mouse.move(800, 450); await q.waitForTimeout(1600); const lit = await look();
       if (lit[0] !== 'none') bad.push(`Chat's mark is outlined (${lit[0]}) when Chat is lit`); if (lit[1] !== rest[1]) bad.push(`Chat's word turns ${lit[1]} when lit (${rest[1]} at rest)`);
+      // and every lit row is that one thing (Seth, Dec 23: "shouldnt all selected states look like chat"): a page's, a conversation's
+      const face = (sel) => q.evaluate((sel) => { const r = document.querySelector(sel); if (!r) return null; const b = r.querySelector('.nav-active') || r, l = r.querySelector('.nav-label, .sl-n'); return [getComputedStyle(b).backgroundColor, getComputedStyle(l).color, getComputedStyle(l).fontWeight].join(' '); }, sel);
+      const chatF = await face('.side .nav-row.is-ask.is-active'); await q.locator('.side .rc-r').last().click(); await q.mouse.move(800, 450); await q.waitForTimeout(1400); const convF = await face('.side .sl-r.is-on');
+      await q.locator('.side .nav-row', { hasText: 'Your Day' }).first().click(); await q.mouse.move(800, 450); await q.waitForTimeout(1400); const pageF = await face('.side .nav-row.is-active');
+      if (convF !== chatF) bad.push(`a lit conversation (${convF}) isn't lit like Chat (${chatF})`); if (pageF !== chatF) bad.push(`a lit page (${pageF}) isn't lit like Chat (${chatF})`);
       await c.close(); say('desk 1440 / Chat, lit', bad); }
     // 57. what you call up from anywhere appears where you're looking: Search in the middle of the page (Seth, Dec 22: "i had to search for it lol")
     for (const w of [900, 1440, 2560]) { const [c, q] = await at(w, '#dashboard'); await q.evaluate(() => dispatchEvent(new CustomEvent('north:find'))); await q.waitForTimeout(700);

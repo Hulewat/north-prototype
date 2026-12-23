@@ -95,7 +95,7 @@ nav { margin-top: 10px; }
 .nav-row { position: relative; height: 32px; display: flex; align-items: center; gap: 4px; padding: 0 10px; margin-top: 2px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
 .nav-sec + .nav-sec .nav-row { height: 28px; color: #545454; }
 .side nav .nav-row { height: 28px; } /* one row height across the whole sidebar, top group included */
-/* every nav label shares the one grey; Ask North (the brand action) stays navy, the current page goes coral */
+/* every nav label shares the one grey; Ask North (the brand action) stays navy, the current page goes navy, in its white box */
 .nav-row { color: #545454; }
 .nav-row.is-ask { color: var(--navy); }
 .side-foot .nav-row { height: 28px; color: #545454; } /* same row as ARR movement */
@@ -103,7 +103,7 @@ nav { margin-top: 10px; }
 .nav-row > *:not(.nav-hover):not(.nav-active) { position: relative; z-index: 1; }
 .nav-hover { position: absolute; inset: 0; border-radius: 6px; background: rgba(9,53,85,.05); }
 .nav-active { position: absolute; inset: 0; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
-.nav-row.is-active { color: var(--coral); }
+.nav-row.is-active { color: var(--navy); } /* lit, every row is one thing: the white box, its mark and word in navy, as Chat (Seth, Dec 23) */
 /* chat full screen covers the page: only Ask North reads as where you are, the page's row goes quiet (and comes back as the chat leaves) */
 .nav-active, .nav-row .nav-label, .nav-row .nav-ico svg { transition: opacity .25s ease, color .25s ease, stroke .25s ease; }
 .chat-full .nav-active { opacity: 0 !important; }
@@ -734,7 +734,7 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .rail-fly ul { list-style: none; margin: 0; padding: 0; }
 .rail-fly li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #545454; cursor: pointer; } /* the sidebar's row, its grey too (Seth, Dec 22: "shouldnt the more menu titles be the same color as the other ones?") */
 
-.rail-fly li.is-active { color: var(--coral); }
+.rail-fly li.is-active { color: var(--navy); }
 .rail-fly li kbd { margin-left: auto; }
 .tip:has(.tip-ask) { padding-bottom: 0; }
 .tip-ask.is-act { color: var(--navy); }
@@ -1071,8 +1071,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm-name b { font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -0.005em; overflow-wrap: break-word; text-wrap: balance; }
 .hm-name small { font-size: 12px; line-height: 15px; color: var(--ink); }
 .hm-cell .hm-lab, .hm-cell .hm-v { left: 13.5px; }
-.nav-sec .nav-row.is-active { color: var(--coral); }
-.nav-sec .nav-row.is-ask.is-active { color: var(--navy); } /* Chat keeps its own navy, lit or not */
+.nav-sec .nav-row.is-active { color: var(--navy); }
 .hm-cell { position: relative; background: var(--paper); box-shadow: inset 0 0 0 1px var(--paper); cursor: pointer; outline: none; transition: opacity .25s cubic-bezier(.22,1,.36,1), background .45s cubic-bezier(.22,1,.36,1); }
 .hm-cell .hm-lab { color: var(--sub-c, var(--ink)); }
 .hm-cell > * { opacity: var(--txt-o, 1); } /* while a square is still pale, its (possibly cream) type waits */
@@ -4451,10 +4450,12 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* hover: the cursor-grown fill (hover.js) */
 .chat-shell.is-float .chat-moving { display: none; } /* what you could ask is the full screen's; the pop-out is just the field */
 .sl-r.is-on { background: rgba(9, 53, 85, 0.07); }
+.side .sl-r.is-on { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); } /* the sidebar's own lit row, as a page's (.nav-active) */
 .sl-f { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 20px; color: var(--mute); }
 .sl-f > * + * { margin-left: -6px; }
 .sl-n { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-r.is-ask .sl-n, .sl-r.is-on .sl-n { font-weight: 600; color: var(--navy); }
+.side .sl-r.is-on .sl-n { font-weight: 500; }
 .sl-r.is-topic .sl-n { font-size: 13px; }
 .sl-c { flex: none; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 9px; background: var(--coral); color: #fff; font-size: 11px; font-weight: 600; font-style: normal; line-height: 1; }
 .sl-sub { padding: 2px 0 4px 36px !important; }
