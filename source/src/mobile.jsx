@@ -56,13 +56,14 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
     // what makes room for the keyboard (the chat home stepping aside) moves on this same beat, from the same moment
     const say = (v) => dispatchEvent(new CustomEvent("north:kb", { detail: { up: v } }));
     document.documentElement.dataset.kbfx = "1";
-    const raise = () => { if (up) return; up = true; say(true); put(window.innerHeight - kb, 0, 320);
+    const root0 = document.documentElement, covered = (v) => root0.classList.toggle("kb-up", v); // the keyboard covers the home line: what sits at the foot stops leaving room for it
+    const raise = () => { if (up) return; up = true; covered(true); say(true); put(window.innerHeight - kb, 0, 320);
       // no keyboard came (a hardware keyboard, an iPad): give the room back
-      setTimeout(() => { if (up && window.innerHeight - vv.height < 120) { up = false; if (!isField(document.activeElement)) say(false); put(window.innerHeight, 0, 260); } }, 900); };
-    const lower = () => { if (!up) return; up = false; say(false); put(window.innerHeight, 0, 320); };
+      setTimeout(() => { if (up && window.innerHeight - vv.height < 120) { up = false; covered(false); if (!isField(document.activeElement)) say(false); put(window.innerHeight, 0, 260); } }, 900); };
+    const lower = () => { if (!up) return; up = false; covered(false); say(false); put(window.innerHeight, 0, 320); };
     const isField = (n) => n && n.closest && n.closest("[data-kb]");
     const fit = () => { const cover = window.innerHeight - vv.height;
-      if (cover > 120) { KB.h = kb = Math.round(cover); if (!up) say(true); up = true; const dh = Math.abs(el.offsetHeight - vv.height); put(vv.height, vv.offsetTop, dh > 2 && dh < 200 && !vv.offsetTop ? 140 : 0); }
+      if (cover > 120) { KB.h = kb = Math.round(cover); if (!up) say(true); up = true; covered(true); const dh = Math.abs(el.offsetHeight - vv.height); put(vv.height, vv.offsetTop, dh > 2 && dh < 200 && !vv.offsetTop ? 140 : 0); }
       else if (up && !isField(document.activeElement)) lower();
       if (window.scrollY) window.scrollTo(0, 0); };
     const fin = (e) => { if (isField(e.target)) raise(); };

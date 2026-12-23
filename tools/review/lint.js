@@ -801,6 +801,18 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       if (process.env.LINT_SHOT) await q.screenshot({ path: `${process.env.LINT_SHOT}-${ph ? 'phone' : 'desk'}.png` });
       await c.close(); say(`${ph ? 'phone' : 'desk 1440'} / a long message sent`, bad); }
   }
+  // 62. the phone's chat bar: the conversation's last line rests clear of the fade over the bar, and with the keyboard up the bar sits on it,
+  // not a home line's room above it, with nothing showing under it (Seth, Dec 23: "our chat bar seems so far away ... sometimes the answer
+  // is fading away"). The keyboard is played by visualViewport, the only thing the app hears of it
+  if (AREAS.includes('chat') && !process.env.LINT_ONLY) { const c = await b.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }), q = await c.newPage(), bad = [];
+    await q.addInitScript(() => { const vv = visualViewport; let h = null; Object.defineProperty(vv, 'height', { get: () => h ?? innerHeight }); window.__kb = (v) => { h = v; vv.dispatchEvent(new Event('resize')); }; });
+    await q.goto(URL + '#chat'); await q.waitForTimeout(2600); const ed = () => q.locator('.nmc [contenteditable]:visible').last();
+    await ed().focus(); await q.keyboard.insertText('Why is Outbound behind?'); await q.keyboard.press('Enter'); await q.evaluate(() => document.activeElement.blur()); await q.waitForTimeout(7500);
+    bad.push(...await q.evaluate(async () => { const l = document.querySelector('.nmc-list'), w = document.querySelector('.nmc-barwrap'); if (!l || !w) return ['no conversation to check']; l.scrollTop = 1e6; await new Promise((r) => setTimeout(r, 500));
+      const last = l.firstElementChild.lastElementChild.getBoundingClientRect(), f = getComputedStyle(w, '::before'), fade = w.getBoundingClientRect().bottom - parseFloat(f.bottom) - parseFloat(f.height); return last.bottom > fade + 1 ? [`the last line stops ${Math.round(last.bottom - fade)}px inside the fade over the chat bar`] : []; }));
+    await ed().focus(); await q.evaluate(() => __kb(517)); await q.waitForTimeout(1000);
+    bad.push(...await q.evaluate(() => { const b0 = document.querySelector('.nmc-bar').getBoundingClientRect(), gap = Math.round(517 - b0.bottom); return gap > 12 || gap < 4 ? [`the chat bar sits ${gap}px over the keyboard (8)`] : []; }));
+    if (bad.length) { console.log('\nchat / the phone\'s chat bar'); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } await c.close(); }
   // Dec 22's corrections, each a kind (NIGHTLY 1b; LINT_ONLY=dec22: these alone)
   if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'dec22')) {
     const say = (where, bad) => { if (bad.length) { console.log(`\n${where}`); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } };
