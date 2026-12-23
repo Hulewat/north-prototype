@@ -569,7 +569,7 @@ time. The ones most often missed:
   line crossfades into the brief inside it ([`goals.jsx` · `NeedsYou`](source/src/goals.jsx)).
 - **Handing one off:** the tick lands and "Caleb has it" shows for a beat, then the line travels into In progress (one element in
   two places, a shared `layoutId`).
-- **Set aside (×)** removes a row with Undo for 6 seconds. It stays on its goal.
+- **Set aside (×)** removes a row; the toast says so, with Undo. It stays on its goal. Never words and an Undo inside the list.
 - The card, the rows, their dividers and their hover all sit in the ask bar's own box, both edges, 16px under it. Pointing at the card, or North listening
   (`html.is-vx`), brings its gradient alive: two sheets of soft clouds in
   the mark's light blues, made of noise like the grain, drift at their own paces (`say.sweep`, 26s for 1400px), so it never repeats. Hand off stays cream. A row's × comes up inside the row, left of its button.

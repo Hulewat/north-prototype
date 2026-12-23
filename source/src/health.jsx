@@ -342,12 +342,12 @@ function ArrCard({ M, p, style, dim, go }) {
             <span className="arrc-lab">Total ARR</span>
             <span className="arrc-v">$35.75M</span>
             <span className="arrc-pin"><AskChartIcon /><PinIcon id="ch-total" /></span>
-            <span className="arrc-sub">of the $40.03M plan · <b style={{ color: roleOf(inkOf("total"), hzOn) }}>89%</b></span>
+            <span className="arrc-sub">89% of the $40.03M plan</span>
           </div>
         </div>
         <div className="arrc-chart"><ArrChart M={M} p={p} Wv={800} Hv={214} /></div>
         <div className="arrc-stats2">
-          <div className="arrc-stat"><span>Net new ARR · Oct</span><b>$1.60M</b><small><em style={{ fontStyle: "normal", fontWeight: 600, color: roleOf(inkOf("netnew"), hzOn) }}>90%</em> of pace</small></div>
+          <div className="arrc-stat"><span>Net new ARR · Oct</span><b>$1.60M</b><small>90% of pace</small></div>
           <div className="arrc-stat"><span>Year-end gap · current trend</span><b>−${(YE.plan - YE.proj).toFixed(2)}M</b><small>{fmt(YE.proj)} projected · {Math.round((YE.proj / YE.plan) * 100)}% of plan</small></div>
         </div>
       </div>

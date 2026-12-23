@@ -860,8 +860,8 @@ function PrepRow({ p }) {
     </motion.li>);
 }
 export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
-  const st = useS(), [openK, setOpenK] = useState(null), [keep, setKeep] = useState(() => new Set()), [more, setMore] = useState(false), [tkOpen, setTkOpen] = useState(false), pm = useIP(), setPm = setIP, [aside, setAside] = useState(null), asT = useRef(0);
-  const onAside = (it) => { clearTimeout(asT.current); setAside(it); asT.current = setTimeout(() => setAside(null), 6000); };
+  const st = useS(), [openK, setOpenK] = useState(null), [keep, setKeep] = useState(() => new Set()), [more, setMore] = useState(false), [tkOpen, setTkOpen] = useState(false), pm = useIP(), setPm = setIP;
+  const onAside = (it) => dispatchEvent(new CustomEvent("north:toast", { detail: { t: "Set aside for later", undo: () => setGone(it.id, false) } })); // the system's toast, never words squeezed under the list (Seth, Dec 23: "this undo is wrong")
   const onAct = (k) => { setKeep((s0) => new Set([...s0, k])); setTimeout(() => setKeep((s0) => { const n = new Set(s0); n.delete(k); return n; }), 1900); };
   const items = needsOf(st, keep).filter((x) => !only || only.includes(x.id)).map((x) => (from[x.id] ? { ...x, from: from[x.id] } : x)), mine = items.filter((x) => !x.take), theirs = items.filter((x) => x.take);
   // three at a time: hers first, then the row of things the agents can take; anything past three waits under "N more"
@@ -918,9 +918,8 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       <ul>
         <AnimatePresence initial={false}>{[...prep.map((p) => <PrepRow key={p.k} p={p} />), ...shown.map(row)]}</AnimatePresence>
       </ul>
-      {(rest > 0 || more || aside) && <div className="nd-sub">
+      {(rest > 0 || more) && <div className="nd-sub">
         {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(every.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
-        <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
       </motion.div>}
       </AnimatePresence>

@@ -311,3 +311,4 @@ None yet.
 - (done Dec 21, v38) The plan card's "Needs your eyes" keeps a row after it's done: it now ticks off and folds out.
 - (done Dec 21, v38/v42) "Orin's list" opened on the Outbound chart: it now leads with the ranked list, its worth and the move.
 - (Seth, Dec 21 13:56, for tonight) On a smaller window, opening the sidebar while in the chat puts the sidebar behind the chat: it should open over or beside it, never under.
+- Dec 23: a lint for two styles in one sentence (a text line whose inline children differ in weight or colour), run on every page. Seth: "i hate hate hate when a sentence has two different stylings".
