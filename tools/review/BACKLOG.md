@@ -311,3 +311,5 @@ None yet.
 - (done Dec 21, v38) The plan card's "Needs your eyes" keeps a row after it's done: it now ticks off and folds out.
 - (done Dec 21, v38/v42) "Orin's list" opened on the Outbound chart: it now leads with the ranked list, its worth and the move.
 - (Seth, Dec 21 13:56, for tonight) On a smaller window, opening the sidebar while in the chat puts the sidebar behind the chat: it should open over or beside it, never under.
+- Dec 23: the Dashboard's GRR tile reads "pace 97.07% of 96.93%": the pace is over the goal. Check the sample numbers and what the line is meant to say (the real product copied it).
+- Dec 23: a chat's Topics in the side chat, and K over a chart whose tooltip is up: the bubble sits on the tooltip.
