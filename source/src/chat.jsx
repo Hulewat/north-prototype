@@ -105,9 +105,9 @@ const ANSWERS = {
   tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October's rate", "Sizing the three moves", "Working out what each one takes"],
     text: "The plan today clears $40M by $50K, which is one slipped deal. Swap a move or add your own, and see what holds.",
     card: { kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." }, follow: [] },
-  trySam: { topic: "Moving Sam back", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
+  trySam: { topic: "Move Sam back to Outbound", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
     text: "Outbound is $444K short of its target and Inbound is $280K over. Moving Sam back evens that out, and how far depends on what he books a day.",
-    card: { kind: "try", try: "sam", title: "Moving Sam back", sub: "Each team against its target, today and by Dec 31 with Sam back on Outbound. Sample data." }, follow: [] },
+    card: { kind: "try", try: "sam", title: "Move Sam back to Outbound", sub: "Each team against its target, today and by Dec 31. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
     text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy.",
     card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "40 demos a month have nobody to run them. One AE runs 20. Sample data." }, follow: [] },
@@ -314,7 +314,7 @@ const HISTORY = [
   { id: "w3", chat: "h:week", role: "north", topic: "Path to $40M", answer: { steps: [], text: "At October's net new rate, ending ARR lands at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (+$680K), expansion win rate to 45% (+$300K) and new logos on pace (+$160K)." } },
   // three calls to try, one of each kind (preview)
   { id: "t3u", chat: "h:try3", role: "user", text: "How many AEs should we hire?", topic: "How many AEs to hire", day: "Today" }, { id: "t3", chat: "h:try3", role: "north", topic: "How many AEs to hire", answer: { ...ANSWERS.tryHire, steps: [] } },
-  { id: "t2u", chat: "h:try2", role: "user", text: "Should I move Sam back?", topic: "Moving Sam back", day: "Today" }, { id: "t2", chat: "h:try2", role: "north", topic: "Moving Sam back", answer: { ...ANSWERS.trySam, steps: [] } },
+  { id: "t2u", chat: "h:try2", role: "user", text: "Should I move Sam back?", topic: "Move Sam back to Outbound", day: "Today" }, { id: "t2", chat: "h:try2", role: "north", topic: "Move Sam back to Outbound", answer: { ...ANSWERS.trySam, steps: [] } },
   { id: "t1u", chat: "h:try1", role: "user", text: "Can we get to $40M?", topic: "Getting to $40M", day: "Today" }, { id: "t1", chat: "h:try1", role: "north", topic: "Getting to $40M", answer: { ...ANSWERS.tryPath, steps: [] } },
 ];
 // Beyonce's conversations with people (sample): Heather waiting on the hiring plan, Jordan on Brightline's seats, and the

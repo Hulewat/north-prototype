@@ -125,14 +125,14 @@ function Path({ s, phone }) {
 
 // a team against its own target, before and after, in dollars (Seth, Dec 23: "no percentages"). Light blue is Sam, here and on his slider: what it has today, then what Sam adds, or what goes with him, faint. Both on one scale,
 // 0 to 140% of target, so the target stands in the same place on each, one full bar in coral
-function Team({ l, t, add, note, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(t.now + add), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
+function Team({ l, t, add, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(t.now + add), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
   return <div className="try-vs"><b>{l}</b><p><em><s>{cash(t.now)}</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{cash(b)}</em></p>
     <div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div>
-    <p className="try-cap"><span>{note}</span><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>{cash(t.goal)} target</b></p></div>; }
+    <p className="try-cap"><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>{cash(t.goal)} target</b></p></div>; }
 function Sam({ s, phone }) {
   const n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
   return <>
-    <div className="try-two"><Team l="Outbound" t={OUT} add={gain(s.d)} note={`+${cash(gain(s.d))} with Sam`} phone={phone} /><Team l="Inbound" t={INB} add={-INB.less} note="−$160K without Sam" phone={phone} /></div>
+    <div className="try-two"><Team l="Outbound with Sam" t={OUT} add={gain(s.d)} phone={phone} /><Team l="Inbound without Sam" t={INB} add={-INB.less} phone={phone} /></div>
     <div className="try-ask"><b>What Sam books a day on Outbound</b><em>{perDay(s.d)}</em></div>
     <div className="try-pull is-sam"><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
       <input type="range" min="0" max="7.5" step="0.1" value={s.d} aria-label="What Sam books a day on Outbound" onChange={(e) => set("sam", { d: +e.target.value, pick: false })} />
