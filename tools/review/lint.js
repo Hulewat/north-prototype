@@ -871,6 +871,29 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       if (!hs || hs.length < 4) bad.push('the ranked list drew no bars'); else { const ups = hs.filter((h, i) => i && h > hs[i - 1] + 2).length; if (ups > 1) bad.push(`a ranked list's bars go up ${ups} times: they aren't in the order of what they show (${hs.join(', ')})`); }
       say("desk 1440 / a ranked list's chart", bad);
       await c.close(); }
+    // 60. a question asked anywhere starts a new conversation and is answered there: never an older conversation's, never one with people in
+    // it, never swallowed by the page with nothing to show (found overnight, Dec 23: "Simulate a path to $40M" in a new chat landed in "Outbound
+    // behind pace", "What changed for Coastline this week?" in the group chat with Heather, and on Your Day it vanished: "this week" was
+    // read as the calendar's. Seth, Dec 22: "chat is a new chat"). And the calendar still answers what is only about the calendar
+    { const QS = ['Simulate a path to $40M', 'What changed for Coastline this week?', 'How did marketing do today?'], WAYS = [['Chat', '#dashboard'], ['K', '#dashboard'], ['the ask bar', '#your-day']], bad = [];
+      const list = (q) => q.evaluate(() => [...document.querySelectorAll('.rc-r')].map((e) => e.textContent.trim()));
+      for (const [way, at0] of WAYS) for (const t of QS) { const [c, q] = await at(1440, at0), was = await list(q);
+        if (way === 'Chat') { await q.locator('.side .nav-row.is-ask').first().click(); await q.waitForTimeout(1000); await q.locator('.chat-shell textarea:visible, .chat-shell [contenteditable=true]:visible').last().click(); }
+        else if (way === 'K') { await q.mouse.move(700, 450); await q.keyboard.press('k'); await q.waitForTimeout(700); }
+        else await q.locator('.is-day form.composer textarea:visible, .is-day form.composer [contenteditable=true]:visible').first().click();
+        await q.keyboard.type(t); await q.keyboard.press('Enter'); await q.waitForTimeout(3200);
+        const now = await list(q), lit = await q.evaluate(() => { const e = document.querySelector('.rc-r.is-on'); return e ? e.textContent.trim() : ''; });
+        if (now.length !== was.length + 1) bad.push(`"${t}" asked from ${way} ${lit ? `went into "${lit}"` : 'did nothing you can see'}, not a new conversation`);
+        else if (new Set(now).size !== now.length) bad.push(`"${t}" asked from ${way} left two conversations with one name`);
+        await c.close(); }
+      { const [c, q] = await at(1440, '#your-day'), was = (await list(q)).length; await q.locator('.is-day form.composer textarea:visible, .is-day form.composer [contenteditable=true]:visible').first().click(); await q.keyboard.type('Show me next week'); await q.keyboard.press('Enter'); await q.waitForTimeout(1600);
+        if ((await list(q)).length !== was) bad.push('"Show me next week" on Your Day started a conversation instead of moving the calendar'); await c.close(); }
+      say('desk 1440 / a question starts a new conversation', bad); }
+    // 61. a note about an answer's icons never covers the answer (found overnight, Dec 23: "Watch Path to $40M" sat on the last row's $160K)
+    { const [c, q] = await at(1440, '#home'); await q.evaluate(() => dispatchEvent(new CustomEvent('north:talk', { detail: { text: 'Simulate a path to $40M' } }))); await q.waitForTimeout(6500);
+      const bad = await q.evaluate(() => { const t = [...document.querySelectorAll('.ob-tip')].find((e) => e.getClientRects().length); if (!t) return ['the first answer drew no note to check']; const r = t.getBoundingClientRect(), out = new Set(), w = document.createTreeWalker(document.querySelector('.chat-shell'), NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const x = w.currentNode; if (!x.textContent.trim() || t.contains(x)) continue; const g = document.createRange(); g.selectNodeContents(x); for (const b of g.getClientRects()) if (b.width && b.left < r.right - 3 && b.right > r.left + 3 && b.top < r.bottom - 3 && b.bottom > r.top + 3) out.add(`the note "${t.textContent.trim().slice(0, 24)}" covers "${x.textContent.trim().slice(0, 30)}"`); } return [...out]; });
+      await c.close(); say("desk 1440 / an answer's note", bad); }
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);

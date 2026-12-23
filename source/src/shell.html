@@ -9932,6 +9932,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    the body-and-point outline and draws its hairline. No separate caret */
 .ob-tip { right: -6px; bottom: 100%; padding: 11px 10px 18px 14px; border-radius: 0; box-shadow: none; } /* 2px of box around the outline on every side */
 .ob-tip::after { content: none; display: none; }
+/* a note about an answer's icons hangs under them, in the room below: above, it covered the last row's number */
+.ob-tip.is-below { bottom: auto; top: 100%; padding: 17px 10px 12px 14px; transform-origin: calc(100% - var(--rx, 20px)) 0; }
 .ob-tip-shape { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .ob-tip > span, .ob-tip > .ob-tip-x { position: relative; }
 

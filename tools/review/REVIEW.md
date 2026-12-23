@@ -514,3 +514,11 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   we use the same toast as the system").
 - **What you open is on top**: a menu, the sidebar brought out over a narrow window or a page over a conversation is the top thing
   where it's drawn, and opening and closing it goes through turn() (lint 52; north-turns' "a finished job").
+
+### Light, and what answers you (Seth, Dec 22)
+- **Use the light North has** ("i like how the shimmer of the ask north is"): before drawing a new glow, tint or shimmer, look for the one
+  North already uses for that feeling. Pale aurora colours on a surface read as "unicorn kids": a surface's light is its own blues.
+- **A surface isn't a word**: a lit band crossing a card is "a streak" at any speed. On a surface the texture itself moves: big, soft, random.
+- **What North offers comes alive, a plain row just lights**: the hover says which it is, and the whole thing answers, never only its button.
+- **Look at every state of what you add** ("do you find this spacing weird"): both groups folded, one of them empty, the list long.
+- **The number says what it counts**: a bare figure beside a name (a team's 75) needs its unit or its comparison within reach.

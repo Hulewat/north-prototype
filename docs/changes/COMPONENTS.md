@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1148,8 +1148,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `mobile.jsx` | 30 | 61 | Dec 22 |
 | `meetings.jsx` | 28 | 72 | Dec 21 |
 | `motion-spec.js` **new** | 26 | 26 | Dec 22 |
+| `agents-concept.jsx` | 24 | 29 | Dec 23 |
 | `health.jsx` | 23 | 39 | Dec 19 |
-| `agents-concept.jsx` | 23 | 28 | Dec 22 |
 | `open-charts.jsx` | 23 | 25 | Dec 22 |
 | `mhome.jsx` | 21 | 41 | Dec 17 |
 | `dept.jsx` | 21 | 25 | Dec 17 |

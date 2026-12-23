@@ -157,7 +157,7 @@ export function huddleFor(key, topic, lead, ids, q = "") {
   const HO = (SEAT_HUDDLE[getWho()] || {})[key] || HUDDLE_OUT[key], out = HO && HO.lead === lead && ids.length === 3 ? HO : null;
   const decideLine = ((tk.synth || "").match(/Yours to decide:[^\n]*/) || [""])[0];
   const qq = (q || "").replace(/[?.!\s]+$/, "").trim(), isQ = /^(what|whats|what's|why|how|hows|how's|who|which|where|wheres|when|is|are|do|does|did|can|could|should|would|will|any)\b/i.test(qq);
-  const asked = (!qq ? `You asked for our read on ${/^check /i.test(topic) ? "this" : topic.charAt(0).toLowerCase() + topic.slice(1)}.` : isQ ? `You asked “${qq.charAt(0).toUpperCase() + qq.slice(1)}?”` : `You asked us to work out ${qq}.`) + " Here’s where we landed.";
+  const asked = (!qq ? `You asked for our read on ${/^check /i.test(topic) ? "this" : topic.charAt(0).toLowerCase() + topic.slice(1)}.` : isQ ? `You asked “${qq.charAt(0).toUpperCase() + qq.slice(1)}?”` : /^(run|work|model|figure|check|compare|show|find|look|pull|simulate|test|build|plan|draft|write|list|rank|size|map|get|make|give|tell|explain|see)\b/i.test(qq) ? `You asked us to ${qq.charAt(0).toLowerCase() + qq.slice(1)}.` : `You asked us to work out ${qq}.`) + " Here’s where we landed.";
   const own = tk[lead].t.replace(/^From the knowledge base:\s*/i, "").replace(/^On the marketing side,\s*/i, "");
   const t = out ? out.t : [others.map((a) => `${AGENTS[a].n}: “${tk[a].t}”`).join("\n"), `From me: ${own[0].toLowerCase() + own.slice(1)}`, decideLine].filter(Boolean).join("\n\n");
   return {

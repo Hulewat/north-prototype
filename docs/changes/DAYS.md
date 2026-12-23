@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 905 changes over 21 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 908 changes over 22 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Tue Dec 22, 2026](#tue-dec-22-2026) | 38 | 24 | 12 |
+| [Wed Dec 23, 2026](#wed-dec-23-2026) | 2 | 1 | 0 |
+| [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
@@ -28,9 +29,16 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Wed Dec 23, 2026
+
+2 changes.
+
+- [`d9559fe`](https://github.com/Hulewat/north-prototype/commit/d9559fe86ef646eb13ae23eb93e1f67323295e17) **checks** · lint 54-59: yesterday's corrections, each proven on the build from before its fix
+- [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669) **product**, **checks** · Sam's demo list names no brokerage that's an open deal elsewhere; the day's lessons carry their checks
+
 ## Tue Dec 22, 2026
 
-38 changes. North, taken apart published as v159.
+39 changes. North, taken apart published as v159.
 
 - [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9) **product**, **checks** · The drawer (a finished job opened from a conversation): comes and goes through turn()'s over mode, drawn first, an 8px glide; the ranked chart grows only once the turn is done (it repainted its grain every frame during the slide, which froze it); north-turns opens and closes it
 - [`a4dfee0`](https://github.com/Hulewat/north-prototype/commit/a4dfee04d80cc113ec109c235f2e22376a60a108) **design system**, **checks**, **docs**, **build** · Refresh with films (overnight Dec 22): every card, chat preview, rule picture and film from the product as shipped Dec 21
@@ -70,6 +78,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`ed5d093`](https://github.com/Hulewat/north-prototype/commit/ed5d093f9fa6666d03a42847ca3c3d167169a0d1) **design system**, **docs** · Design system rebuilt from v52
 - [`4a2967b`](https://github.com/Hulewat/north-prototype/commit/4a2967bdcf46b4461fcf2e051a0632163b9681c9) **design system** · The system carries the bubble fix
 - [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15) **design system** · The system's code samples, rebuilt after the bubble fix
+- [`0a386cc`](https://github.com/Hulewat/north-prototype/commit/0a386cc7a3da9d5da20736b98eb0e235317de88b) **design system**, **checks**, **docs** · North, taken apart v160: matches v53
 
 ## Mon Dec 21, 2026
 

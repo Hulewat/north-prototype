@@ -137,6 +137,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - hover: a soft tint, the mark rises out of its arch (as in the sidebar), and the blues wash across the words — [L745](../../source/src/shell.html#L745) `.tip-ask:hover { background-color: rgba(74,134,178,.07); }`
 - chart rules size every svg in the plot to 100% — [L751](../../source/src/shell.html#L751) `.tip-ask .north-logo { flex: none; width: 14px !important; height: 14px !important; } /* c`
 - docked: the page steps aside rather than being covered — [L767](../../source/src/shell.html#L767) `.chat-head { flex: none; display: flex; align-items: center; gap: 9px; height: 52px; paddi`
+- its lines fill, then it takes their width (snug.jsx); as a span it took the headings' balance and wrapped early — [L825](../../source/src/shell.html#L825) `.ch-bubble { text-wrap: pretty; /* its lines fill, then it takes their width (snug.jsx); a`
 - search (chat.jsx FindChats): in the middle of the page, over the ask field's own veil — [L861](../../source/src/shell.html#L861) `.fc-wrap { position: fixed; inset: 0; z-index: 320; display: flex; justify-content: center`
 - three faces, so every name starts on one edge — [L866](../../source/src/shell.html#L866) `.fc-f { flex: none; display: flex; align-items: center; width: 44px; } /* three faces, so `
 - chart cards in chat (Figma: Fia charts · chat set) — [L874](../../source/src/shell.html#L874) `/* chat chart cards — Figma 733:325166 (card 556 · inset 20 · tray 80) */`

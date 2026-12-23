@@ -310,7 +310,7 @@ Before a page is done, ask of every number on it:
 ## One transition (Seth, Dec 15)
 "Put every open and close through a single function that knows all the regions of the page, so nothing can be left out", then
 "bring the one transition and the jump check into the North prototype, starting with how chats and files open on desktop".
-- Every open and close of a page, Ask North (from the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a
+- Every open and close of a page, a chat (Chat in the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a
   page goes through `turn()` in source/src/turn.js, the one place that knows the screen's regions: the panel (the page, the chat
   filling it, a file page over it) and the talk (the chat's title, conversation and composer). What's about to change fades out
   (turn.leave, 180ms), the change is made while nothing can see it, and what's next fades in (turn.arrive, 240ms) once it's laid

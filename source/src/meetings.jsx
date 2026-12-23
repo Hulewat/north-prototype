@@ -552,6 +552,11 @@ export function findInCalendar(raw) {
   // a meeting, by its name or the word people use for it
   const m = MEETINGS.find((x) => t.includes(` ${x.t.toLowerCase()} `) || t.includes(x.t.toLowerCase())) || MEETINGS.find((x) => (ALIAS[x.k] || []).some((a) => t.includes(a)));
   if (!m && !d && !view) return null;
+  // only a sentence that's all calendar is the calendar's ("next week", "show me the pipeline review on Thursday"). One that asks
+  // anything more ("What changed for Coastline this week?") is a question, and goes to North instead of moving the calendar and
+  // saying nothing
+  const own = m ? ` ${m.t.toLowerCase()} ${(ALIAS[m.k] || []).join(" ")} ` : "", CALW = /^(a|an|and|any|at|the|on|in|of|for|to|from|my|me|i|im|we|our|it|its|is|are|am|was|do|does|have|has|got|go|jump|take|bring|open|show|see|view|look|find|pull|up|back|please|can|could|you|just|lets|what|whats|when|whens|wheres|where|which|next|last|previous|this|that|today|todays|tomorrow|tomorrows|yesterday|yesterdays|day|days|week|weeks|weekly|month|months|by|calendar|schedule|agenda|meeting|meetings|free|busy|with|sync|review|check|checkin|check-in|11|1:1|one|then|now|(sun|mon|tues|wednes|thurs|fri|satur)days?|\d{1,2}(st|nd|rd|th)?|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)$/;
+  if (t.trim().split(/\s+/).some((w) => !CALW.test(w) && !own.includes(w))) return null;
   let ev = null;
   if (m) {
     if (d) { const days = span === "week" ? [0, 1, 2, 3, 4, 5, 6].map((i) => addD(monOf(d), i)) : [d, ...[1, 2, 3, 4, 5, 6].map((i) => addD(d, i))]; const day = days.find((x) => occurs(m, x)); if (day) d = day; }

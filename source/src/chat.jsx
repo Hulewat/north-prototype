@@ -1505,14 +1505,14 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
               )}
               <AnimatePresence>
                 {hintGc && onContinue && !gcOn && gcX != null && (
-                  <motion.div key="gtip" className="ob-tip is-at" role="note" style={{ "--rx": `${gcX + 4}px` }}
-                    initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+                  <motion.div key="gtip" className="ob-tip is-at is-below" role="note" style={{ "--rx": `${gcX + 4}px` }}
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
                     <TipShape /><span><b>Share in Google Chat</b>Send one answer, a chart or a whole topic to a channel or a DM. North drafts the message.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
                   </motion.div>
                 )}
                 {hintWatch && onWatch && !watching && (
-                  <motion.div key="wtip" className="ob-tip" role="note" initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+                  <motion.div key="wtip" className="ob-tip is-below" role="note" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
                     <TipShape /><span><b>Watch {m.topic}</b>Get an update in this chat when the numbers change.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
                   </motion.div>
@@ -1581,7 +1581,8 @@ function TipShape() {
     const el = ref.current?.parentElement; if (!el) return;
     const read = () => {
       const w = el.offsetWidth, H = el.offsetHeight, rx = parseFloat(getComputedStyle(el).getPropertyValue("--rx")) || 20;
-      const d = tipPath(w, H, Math.min(w - 14, Math.max(14, w - rx - 2))); // the box sits 2px wider on the right
+      const down = tipPath(w, H, Math.min(w - 14, Math.max(14, w - rx - 2))); // the box sits 2px wider on the right
+      const d = el.classList.contains("is-below") ? down.replace(/([V,])([\d.]+)/g, (_, c, y) => `${c}${+(H - y).toFixed(2)}`) : down; // under its icon: the same shape, its point up
       el.style.clipPath = `path("${d}")`; setG({ w, H, d });
     };
     read(); const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
@@ -2852,13 +2853,15 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const carried = carryEl ? chatCardFor(qt, carryEl.dataset.id || qt.id || null) : null;
     if (carried && !a.pending) a = { ...a, card: carried };
     setMsgs((ms) => {
-      const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup); // a Watching catch-up counts as where you are
-      const topic = cont || a.topic || (prev && prev.topic) || "Today";
+      // the subject you're on is this conversation's, never the last thing said in another one: in a new chat there isn't one
+      // yet, so the question names it (Seth, Dec 22: "chat is a new chat")
+      const prev = [...ms].reverse().find((m) => (m.role === "user" || m.catchup) && (m.chat == null || m.chat === hereId)); // a Watching catch-up counts as where you are
+      const topic = cont || a.topic || (prev && prev.topic) || (chatRef.current === "__new" ? titleOf(ask) : "Today");
       return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today", }, { id, role: "north", answer: a, topic, fresh: true, last: true }];
     });
     // no flight: the chat forms and the chart draws in where it belongs (a tile turning into a chart mid-air read as a mistake)
     if (goLive) {
-      const pt = cont || [...msgsRef.current].reverse().find((m) => (m.role === "user" && m.id !== id + "u") || m.catchup)?.topic || null;
+      const pt = cont || [...msgsRef.current].reverse().find((m) => ((m.role === "user" && m.id !== id + "u") || m.catchup) && (m.chat == null || m.chat === hereId))?.topic || null;
       const land = (ans0) => { const ans = mv ? { ...ans0, move: mv } : ans0; setMsgs((ms) => ms.map((m) => (m.id === id ? { ...m, answer: carried && !ans.card ? { ...ans, card: carried } : ans, topic: ans.topic || m.topic } : m.id === id + "u" ? { ...m, topic: ans.topic || m.topic } : m))); };
       askLive(ask, qt, pt).then(land).catch(() => {
         const s0 = onChart ? followOn(explainFor(qt, metrics), text) : answerFor(ask, qt, cont);
@@ -3796,9 +3799,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       ms.forEach((m) => {
         if (m.chat != null) { out.push(m); return; }
         if (m.proactive || m.catchup) { const prev = [...out].reverse().find((x) => x.topic === m.topic && x.chat), c = prev ? prev.chat : newChatId(); out.push({ ...m, chat: c }); if (m.catchup) cur = c; return; }
-        // asking what you already asked goes back to that conversation, picked up again, instead of a second one with the same
-        // name (Seth, Dec 21 audit: "two Outbound behind pace")
-        if (cur === "__new" && m.role === "user" && m.topic) { const same = [...out].reverse().find((x) => x.chat && x.topic === m.topic && x.role === "user"); if (same) { cur = same.chat; out.push({ ...m, chat: cur }); return; } }
+        // a question in a new chat starts a new conversation (Seth, Dec 22: "chat is a new chat"). Only the very same question
+        // goes back to the one it was asked in, and never into one with people in it; a second one on a subject that already
+        // has a conversation is named by its question, so the list never shows two with one name
+        if (cur === "__new" && m.role === "user" && m.topic) {
+          const plain = (t) => (t || "").toLowerCase().replace(/[^a-z0-9$]+/g, " ").trim(), ppl = (c) => out.some((x) => x.chat === c && (x.role === "person" || x.role === "pjoin"));
+          const same = plain(m.text) && [...out].reverse().find((x) => x.chat && x.role === "user" && plain(x.text) === plain(m.text) && !ppl(x.chat));
+          if (same) { cur = same.chat; out.push({ ...m, chat: cur }); return; }
+          if (out.some((x) => x.chat && x.topic === m.topic)) { cur = newChatId(); out.push({ ...m, chat: cur, retitle: titleOf(m.text) }); return; } }
         if (!cur || cur === "__new") { const lc = cur === "__new" ? null : latestChat(out), lm = lc && [...out].reverse().find((x) => x.chat === lc && x.role === "user");
           cur = lc && lm && (lm.day || "Today") === "Today" ? lc : newChatId(); } // a new day starts a new chat
         out.push({ ...m, chat: cur }); });

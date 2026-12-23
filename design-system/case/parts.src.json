@@ -337,8 +337,8 @@
       "name": "Ask bubble",
       "move": "Become",
       "rule": "Point at a tile and press K: the bubble opens at the pointer, already about that tile, and you type straight into it. The corner on the pointer stays at 4px, so you can see where it came from.",
-      "used": "Anywhere: press K or choose Ask North",
-      "trigger": "K, or Ask North in the sidebar.",
+      "used": "Anywhere: press K",
+      "trigger": "K, from anywhere.",
       "close": "Esc folds it back into the pointer.",
       "code": [
         {
