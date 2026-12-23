@@ -394,6 +394,10 @@ table does nothing. A new chat starts empty: no subject carries over.
 Some calls open as something you try before you decide, not an answer to accept (Seth, Dec 23). Three examples, all sample data:
 Getting to $40M (swap, remove or add moves), Move Sam back to Outbound (a slider), How many AEs to hire (one, two or three).
 It's the full chat's card with controls under the chart ([`tryit.jsx` · `TryIt`](source/src/tryit.jsx)).
+Swapping a move shows only that move: the rest of the plan folds away, and under it are what you could run instead (an icon, its name,
+what it adds, one full-width row each; never one that adds nothing) and Remove on its own row. On the phone a finger does what the
+pointer does: slide along the bars to read each part, on the caption's line under them, and the slider follows from wherever you
+touch it. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
 
 - **The headline is the number that decides it,** and it counts to its new value. It never says a verdict ("Enough demos").
 - **Every choice changes the chart, in place.** Marks slide and the chart opens wider when more is added; nothing repaints, and the chat holds still.

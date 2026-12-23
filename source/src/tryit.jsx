@@ -27,7 +27,7 @@ const MOVES = {
   logo: { l: "New logos on pace", v: 160, who: "Dustin", cost: "Waits on Dustin’s HubSpot sync, which goes ahead of the Portal setups", re: /logo|new business|hubspot/ },
   save: { l: "Save the 4 quiet renewals", v: 160, who: "Jordan", cost: "Jordan calls four accounts nobody has spoken to in 60 days", re: /renew|churn|retention|quiet|save|at.?risk|brightline/, note: "Saving those 4 renewals is the same money as new logos, and it doesn’t wait on the HubSpot sync." },
   fup: { l: "Follow up Sam’s lost demos", v: 250, who: "Orin", cost: "Orin sends 11 emails in Sam’s name", re: /lost|follow|demo|no.?show/ },
-  pull: { l: "Close January deals early at 10% off", v: 220, who: "Caleb", cost: "January starts $220K behind", re: /discount|early|january|pull|q1|% off|forward|promo/, note: "Closing January’s deals early is January’s money. You make this year and start the next one $220K down." },
+  pull: { l: "Close January early at 10% off", v: 220, who: "Caleb", cost: "January starts $220K behind", re: /discount|early|january|pull|q1|% off|forward|promo/, note: "Closing January’s deals early is January’s money. You make this year and start the next one $220K down." },
   hire: { l: "Hire two AEs", v: 0, who: "Heather", cost: "$24K a month, from January", re: /hire|hiring|aes?\b|reps?\b|headcount|recruit/, note: "Hiring adds nothing by Dec 31. A new AE takes 90 days to ramp, so this is next year’s number." } };
 const MAX = 5, PICK = ["out", "exp", "logo", "save"];
 const moveOf = (s, k) => MOVES[k] || s.own[k];
@@ -79,16 +79,21 @@ function useTween(to) { const [v, setV] = useState(to), r = useRef(to);
   return v; }
 
 // the chart answers the pointer, as every chart does: point at a bar and its part's name and figure come up in the product's tooltip while the
-// rest steps back to 45%. Each tick carries its part (data-k); on the phone a tap shows it for a moment
-function Read({ tips, className, children }) {
-  const ref = useRef(null), t = useRef(0), [h, setH] = useState(null), tip = h && tips[h.k];
+// rest steps back to 45%. Each tick carries its part (data-k); on the phone your finger reads it
+function Read({ tips, className, phone, children }) {
+  const ref = useRef(null), [h, setH] = useState(null), tip = h && tips[h.k];
   const at = (e) => { const box = ref.current.getBoundingClientRect(), xs = [...ref.current.querySelectorAll("[data-k]")]; let best = null, d = 1e9;
     xs.forEach((x) => { const r = x.getBoundingClientRect(), c = Math.abs(r.left + r.width / 2 - e.clientX); if (r.width > 0.5 && c < d) { d = c; best = x; } }); const k = best && best.dataset.k; if (!k || !tips[k]) { setH(null); return; }
-    const mine = xs.filter((x) => x.dataset.k === k).map((x) => x.getBoundingClientRect()), l = Math.min(...mine.map((r) => r.left)), rt = Math.max(...mine.map((r) => r.right)); setH({ k, x: Math.max(74, Math.min(box.width - 74, (l + rt) / 2 - box.left)) }); };
+    const mine = xs.filter((x) => x.dataset.k === k).map((x) => x.getBoundingClientRect()), l = Math.min(...mine.map((r) => r.left)), rt = Math.max(...mine.map((r) => r.right)); setH({ k, x: Math.max(74, Math.min(box.width - 74, (l + rt) / 2 - box.left)), p: Math.round(Math.max(0, Math.min(1, ((l + rt) / 2 - box.left) / box.width)) * 100) }); };
   useEffect(() => { ref.current && ref.current.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("is-off", !!tip && x.dataset.k !== h.k)); });
-  useEffect(() => () => clearTimeout(t.current), []);
-  return <div ref={ref} className={`try-read ${className || ""}`} onPointerMove={(e) => e.pointerType === "mouse" && at(e)} onPointerLeave={(e) => e.pointerType === "mouse" && setH(null)} onClick={(e) => { at(e); clearTimeout(t.current); if (matchMedia("(hover: none)").matches) t.current = setTimeout(() => setH(null), 1800); }}>{children}
-    <AnimatePresence>{tip && <motion.div key="t" className="tip tip-level try-tip" role="tooltip" initial={{ opacity: 0, scale: 0.96, left: h.x }} animate={{ opacity: 1, scale: 1, left: h.x }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: 0.18, left: { type: "spring", visualDuration: 0.2, bounce: 0 } }} style={{ x: "-50%", transformOrigin: "50% 100%" }}><TipBody id={h.k} eyebrow={tip[0]} title={tip[1]} act={false} /></motion.div>}</AnimatePresence></div>; }
+  // on a phone your finger does what the pointer does: slide along the bars and it reads each part. It stays when you lift, until you tap that part again, tap elsewhere or scroll (as mchat.jsx useScrub)
+  const fin = useRef(null);
+  useEffect(() => { if (!h || !h.kept) return; const off = (e) => ref.current && !ref.current.contains(e.target) && setH(null), sc = () => setH(null); addEventListener("pointerdown", off, true); addEventListener("scroll", sc, true); return () => { removeEventListener("pointerdown", off, true); removeEventListener("scroll", sc, true); }; }, [h && h.kept]);
+  return <div ref={ref} className={`try-read ${className || ""}${phone && tip ? " is-read" : ""}`} onPointerMove={(e) => { if (e.pointerType === "mouse") at(e); else if (fin.current) { fin.current.moved = fin.current.moved || Math.abs(e.clientX - fin.current.x) > 6; at(e); } }} onPointerLeave={(e) => e.pointerType === "mouse" && setH(null)}
+    onPointerDown={(e) => { if (e.pointerType === "mouse") return; e.currentTarget.setPointerCapture(e.pointerId); fin.current = { x: e.clientX, was: h && h.kept ? h.k : null }; at(e); }}
+    onPointerUp={(e) => { const f = fin.current; fin.current = null; if (f) setH((n) => (!n || (!f.moved && f.was === n.k) ? null : { ...n, kept: true })); }} onPointerCancel={() => { fin.current = null; setH(null); }}>{children}
+    {/* the phone says it on the caption's own line under the bars, as its ARR chart does: a box would sit on the number it explains */}{phone && <AnimatePresence initial={false}>{tip && <motion.span key="r" className="try-now" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: TM.out }} style={{ left: `${h.p}%`, x: `-${h.p}%` }}>{tip[0]} {tip[1]}</motion.span>}</AnimatePresence>}
+    <AnimatePresence>{tip && !phone && <motion.div key="t" className="tip tip-level try-tip" role="tooltip" initial={{ opacity: 0, scale: 0.96, left: h.x }} animate={{ opacity: 1, scale: 1, left: h.x }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: 0.18, left: { type: "spring", visualDuration: 0.2, bounce: 0 } }} style={{ x: "-50%", transformOrigin: "50% 100%" }}><TipBody id={h.k} eyebrow={tip[0]} title={tip[1]} act={false} /></motion.div>}</AnimatePresence></div>; }
 
 const Big = ({ v }) => <div className="cc-big try-big"><span>{v}</span></div>;
 
@@ -103,17 +108,23 @@ function PathPlot({ s, plan, phone }) {
   if (acc > PLAN && own[pi + 1] === -2) own[pi + 1] = plan.length - 1;
   const x = pi * P + TW / 2, trying = plan !== s.plan;
   const tips = { base: ["October’s rate, no moves", lands(0)], plan: ["The plan", "$40.03M"], ...Object.fromEntries(plan.map((k, r) => [`m${r}`, [moveOf(s, k).l, `+${money(worth(s, k, plan))}`]])) };
-  return <div className="try-land"><Read tips={tips}><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Lands at ${lands(total(s, plan))} against the $40.03M plan`}>
+  return <div className="try-land"><Read phone={phone} tips={tips}><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Lands at ${lands(total(s, plan))} against the $40.03M plan`}>
     {own.map((o, i) => <g key={i} data-k={i === pi ? "plan" : o === -1 ? "base" : o >= 0 ? `m${o}` : ""}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" />
       <rect className="try-tk" x={i * P} y="0" width={TW} height={TH} rx="1" fill={i === pi ? C.coral : o < 0 ? C.navy : colOf(o)} filter="url(#grain)" style={{ transform: `scaleY(${i === pi || o > -2 ? 1 : 0})`, opacity: trying && i !== pi && o >= 0 && !s.plan.includes(plan[o]) ? 0.4 : 1, "--d": Math.abs(i - pi) }} /></g>)}
   </svg></Read><p><span>{lands(0)} as is</span><b style={{ left: `${(x / 723) * 100}%` }}>$40.03M plan</b><span>$41M</span></p></div>; }
 const COLS = [SERIES[1], SERIES[2], SERIES[3], C.purpleT, C.marketing] /* five at most, five colours: one never means two moves */, colOf = (r) => COLS[r % COLS.length];
 
 // the row opens to buttons, each with what it would bring in this one's place, then Remove (Seth, Dec 23: "make it feel like buttons")
-function Others({ s, k, on, onPick, onOut }) { const hit = Object.keys(MOVES).filter((x) => !s.plan.includes(x));
+const MI = { out: <path d="M5.6 2.5 7 5.6 5.4 6.9a7.6 7.6 0 0 0 3.7 3.7L10.4 9l3.1 1.4v2a1.2 1.2 0 0 1-1.3 1.2A10.6 10.6 0 0 1 2.4 3.8 1.2 1.2 0 0 1 3.6 2.5h2Z" />, exp: <path d="M2 11.5 6 7.5 8.5 10 14 4.5M10 4.5h4v4" />, logo: <path d="M3.5 13.5v-11h6v11M9.5 6.5h3v7M2 13.5h12M5.5 5h2M5.5 7.5h2M5.5 10h2" />,
+  save: <path d="M13.2 6.5A5.5 5.5 0 0 0 3.3 5.2M3 2.5v3h3M2.8 9.5a5.5 5.5 0 0 0 9.9 1.3M13 13.5v-3h-3" />, fup: <path d="M2 4h12v8.5H2zM2.3 4.4 8 8.8l5.7-4.4" />, pull: <path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3" />, hire: <path d="M6.5 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2 13.5a4.5 4.5 0 0 1 9 0M12.5 5.5v4M10.5 7.5h4" />,
+  rm: <path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4" /> };
+const MoveIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MI[k]}</svg>;
+// what you could run instead: full-width rows with the plan's own lines, each with what it is and what it's worth under the plan's figures.
+// Remove isn't a choice among them, so it has its own row (Seth, Dec 23: "make it lines full width and have an icon, also remove should be on its own")
+function Others({ s, k, on, onPick, onOut }) { const hit = Object.keys(MOVES).filter((x) => !s.plan.includes(x) && MOVES[x].v > 0); // one that adds nothing isn't worth reading: you can still type it
   return <div className="try-others" onPointerLeave={() => on(null)}>
-    {hit.map((x) => { const w = worth(s, x, s.plan.map((y) => (y === k ? x : y))); return <button type="button" className="try-b is-out" key={x} onPointerEnter={(e) => e.pointerType === "mouse" && on(x)} onClick={() => { on(null); onPick(x); }}>{MOVES[x].l}<em>{w ? `+${money(w)}` : "$0"}</em></button>; })}
-    <button type="button" className="try-b is-out" onPointerEnter={() => on(null)} onClick={onOut}>Remove</button></div>; }
+    {hit.map((x) => { const w = worth(s, x, s.plan.map((y) => (y === k ? x : y))); return <button type="button" key={x} onPointerEnter={(e) => e.pointerType === "mouse" && on(x)} onClick={() => { on(null); onPick(x); }}><MoveIco k={x} /><b>{MOVES[x].l}</b><em>{w ? `+${money(w)}` : "$0"}</em></button>; })}
+    <button type="button" className="is-rm" onPointerEnter={() => on(null)} onClick={onOut}><MoveIco k="rm" /><b>Remove</b></button></div>; }
 
 // adding, as the meeting card adds someone (asks.jsx): a plus and its words, and what you can add opens under it
 const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
@@ -128,28 +139,31 @@ function Path({ s, phone }) {
     <Big v={lands(now)} />
     <PathPlot s={s} plan={plan} phone={phone} />
     <ul className="try-rows is-plan"><AnimatePresence initial={false}>{s.plan.map((k, i) => { const m = moveOf(s, k), w = worth(s, k), at = open === k;
+      if (open && !at) return null; // swapping one is all you see: the rest of the plan steps out and comes back when you pick or cancel (Seth, Dec 23: "the breakdown is a lot to take in")
       return <motion.li key={k} className={at ? "is-open" : ""} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
         <div className="try-r" role="button" tabIndex={0} aria-expanded={at} onClick={() => { setHov(null); setOpen(at ? null : k); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(at ? null : k); } }}>
           <i className="grain" style={{ background: colOf(i) }} /><b>{m.l}</b><em>{w ? `+${money(w)}` : "$0"}</em><span className="try-swap">{phone ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-label={at ? "Cancel" : "Swap"}>{at ? <path d="m4 4 8 8M12 4l-8 8" /> : <path d="M3 5.5h9M9.5 3 12 5.5 9.5 8M13 10.5H4M6.5 8 4 10.5 6.5 13" />}</svg> : at ? "Cancel" : "Swap"}</span></div>
-        <AnimatePresence initial={false}>{at && <motion.div key="o" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><Others s={s} k={k} on={setHov} onPick={(x) => put(s.plan.map((y) => (y === k ? x : y)), x)} onOut={() => put(s.plan.filter((y) => y !== k), null)} /></motion.div>}</AnimatePresence></motion.li>; })}</AnimatePresence>
+        <AnimatePresence initial={false}>{at && <motion.div key="o" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><Others s={s} k={k} on={setHov} onPick={(x) => put(s.plan.map((y) => (y === k ? x : y)), x)} onOut={() => put(s.plan.filter((y) => y !== k), null)} /></motion.div>}</AnimatePresence></motion.li>; })}
       {/* a move of your own is typed right in the row, nothing to open; what North already knows is behind Swap (Seth, Dec 23: "add a move should just be text box") */}
-      <li className="is-add"><form className="try-r is-own" onSubmit={(e) => { e.preventDefault(); add(); }} onClick={(e) => e.currentTarget.querySelector("input").focus()}><i>{PLUS}</i>
+      {!open && <motion.li key="add" className="is-add" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><form className="try-r is-own" onSubmit={(e) => { e.preventDefault(); add(); }} onClick={(e) => e.currentTarget.querySelector("input").focus()}><i>{PLUS}</i>
         <input data-kb="" value={q} onChange={(e) => setQ(e.target.value)} onFocus={(e) => { setOpen(null); setHov(null); setInF(true); const t = e.currentTarget; phone && setTimeout(() => t.isConnected && t.scrollIntoView({ block: "center", behavior: "smooth" }), 420); }} onBlur={() => setInF(false)} placeholder={inF ? "3 deals at $50K" : "Add a move"} aria-label="Add a move" enterKeyHint="done" autoComplete="off" />
-        {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></li></ul>
+        {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></motion.li>}</AnimatePresence></ul>
   </>; }
 
 // a team against its own target, before and after, in dollars (Seth, Dec 23: "no percentages"). Light blue is Sam, here and on his slider: what it has today, then what Sam adds, or what goes with him, faint. Both on one scale,
 // 0 to 140% of target, so the target stands in the same place on each, one full bar in coral
 function Team({ l, t, add, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(t.now + add), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
   return <div className="try-vs"><b>{l}</b><p><em><s>{cash(t.now)}</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{cash(b)}</em></p>
-    <Read tips={{ now: [add < 0 ? "Without Sam" : "Today", cash(add < 0 ? t.now + add : t.now)], add: ["Sam adds", `+${cash(add)}`], less: ["Goes with Sam", `−${cash(-add)}`], goal: ["Target", cash(t.goal)] }}><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} data-k={i === gi ? "goal" : at(i) <= Math.min(a, to) ? "now" : at(i) <= to ? "add" : at(i) <= a ? "less" : ""} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div></Read>
+    <Read phone={phone} tips={{ now: [add < 0 ? "Without Sam" : "Today", cash(add < 0 ? t.now + add : t.now)], add: ["Sam adds", `+${cash(add)}`], less: ["Goes with Sam", `−${cash(-add)}`], goal: ["Target", cash(t.goal)] }}><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} data-k={i === gi ? "goal" : at(i) <= Math.min(a, to) ? "now" : at(i) <= to ? "add" : at(i) <= a ? "less" : ""} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div></Read>
     <p className="try-cap"><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>{cash(t.goal)} target</b></p></div>; }
 function Sam({ s, phone }) {
   const n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
+  // the bars follow your finger from wherever you touch them: a phone's own slider only moves by its thumb, which nobody can see here
+  const go = (e) => { const r = e.currentTarget.getBoundingClientRect(); set("sam", { d: Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 75) / 10, pick: false }); }, on1 = useRef(false);
   return <>
     <div className="try-two"><Team l="Outbound with Sam" t={OUT} add={gain(s.d)} phone={phone} /><Team l="Inbound without Sam" t={INB} add={-INB.less} phone={phone} /></div>
     <div className="try-ask"><b>What Sam books a day on Outbound</b><em>{perDay(s.d)}</em></div>
-    <div className="try-pull is-sam"><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
+    <div className="try-pull is-sam" onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); on1.current = true; go(e); }} onPointerMove={(e) => on1.current && go(e)} onPointerUp={() => { on1.current = false; }} onPointerCancel={() => { on1.current = false; }}><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
       <input type="range" min="0" max="7.5" step="0.1" value={s.d} aria-label="What Sam books a day on Outbound" onChange={(e) => set("sam", { d: +e.target.value, pick: false })} />
       <p><span>$0</span><span>$7.5K before Oct 14</span></p></div>
   </>; }
@@ -163,7 +177,7 @@ function Hire({ s, phone }) {
   const block = (k, n) => <span className="try-lb">{Array.from({ length: n / per }, (_, i) => <i key={i} data-k={k} className={`grain${k === "have" ? " is-on" : ""}`} style={{ "--d": 0 }} />)}</span>;
   return <>
     <Big v={`${Math.round(big)} demos`} />
-    <div className={`try-need${s.n > 2 ? " is-open" : ""}`}><Read tips={{ have: ["Demos we have a month", "40"], ...(d < 0 ? { gap: ["Missing", `${-d} demos`] } : {}), goal: [["", "One needs", "Two need", "Three need"][s.n], `${need} demos`] }}>
+    <div className={`try-need${s.n > 2 ? " is-open" : ""}`}><Read phone={phone} tips={{ have: ["Demos we have a month", "40"], ...(d < 0 ? { gap: ["Missing", `${-d} demos`] } : {}), goal: [["", "One needs", "Two need", "Three need"][s.n], `${need} demos`] }}>
       <div className="try-room"><span>{block("have", HAVE)}</span><span>{block("gap", FULL)}</span><motion.i className="try-goal grain" data-k="goal" initial={false} animate={{ left: `${(need / per - 1) * P}%`, width: `${P * 0.69}%` }} transition={TM.slide} /></div></Read>
       <p className="try-cap"><span>We have {HAVE}</span><motion.b initial={false} animate={{ left: `${(need / per - 1) * P + P * 0.345}%`, x: s.n > 1 ? "-88%" : "-50%" }} transition={TM.slide}>Needed</motion.b></p></div>
     <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>

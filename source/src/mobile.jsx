@@ -182,7 +182,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
   const down = (e) => { if (!root.current || !root.current.contains(e.target) || e.target.closest('[class*="dialkit"], .tune-ui')) return; // the panel isn't the phone
-    if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page, .mday-wk, .mmt, .msheet, .mg-tc, .mch-hm")) return;
+    if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page, .mday-wk, .mmt, .msheet, .mg-tc, .mch-hm, .try-read, .try-pull")) return;
     // anything that scrolls sideways (Work's tabs, the board, a wide table) keeps the swipe: scrolling it back to the start
     // must never pull the menu in
     for (let a = e.target; a && a !== root.current; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if ((ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1) return; }
@@ -286,7 +286,7 @@ const TEAMS = [[C.purpleT, "Sales", 75], [C.marketing, "Marketing", 100], [C.pur
 // what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
 const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend", "Booked ARR · Outbound", "Why is Outbound behind?"], ["ring", "Where Sales’ $864K gap sits", "Is the rest of Sales behind too?"]];
 // earlier chats (desktop's history for this seat), under this session's own
-const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["Path to $40M", "Can we still get to $40M?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
+const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
 // rows: rise in from the left one after another as the menu opens; leave the same way, bottom first, quicker

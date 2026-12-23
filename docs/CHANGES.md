@@ -6,7 +6,7 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **946 changes** (merges aside): 218 up to the Dec 2 handoff and 728 since. 612 of them are in the
+Since Nov 18, main has taken **949 changes** (merges aside): 218 up to the Dec 2 handoff and 731 since. 613 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
 **Dec 23, 2026**.
 
@@ -124,7 +124,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom), its close moved onto the title's row, in the rows' column, its faces dropped (the taker's name once, the line its full width) and its rows numbered; the meeting card's family writes its words in graphite, navy only for its moves |
 | Dec 21 | 75 | talking with North (#16); the phone catching up (#17); a date never breaks from its month (`keepDates`); the at-risk job drawn as North's ruler under a ceiling; the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
 | Dec 22 | 34 | the quieter shell (#18): Chat, More's pop-out, search in the middle, groups that fold; Your Day down to what needs you; the drawer from below; the ranked list in order of money; v52: the sidebar folds in 0.3s and restyles far less (no bare `:has()`: the build refuses one), Your Day's list sits in the ask bar's box, 16px under it, and the hand-off card comes alive with soft clouds of its own blues when you point at it or North listens (`shell.html` `.ho-lt`, `motion-spec` `turn.side`, `say.sweep`); v53: a message's bubble is as wide as its words, desktop and phone (`snug.jsx`) |
-| Dec 23 | 39 | how North answers (#19); a call you can try (#20); bars that take a target per month (`tgt` as a list); the month calendar on its lines (`.mg-calc-v .mg-mo`: two things shared the name `.mg-mo`); Set aside says so in the toast, with Undo; one style per line on Company Health; the phone's chat bar on the keyboard |
+| Dec 23 | 43 | how North answers (#19); a call you can try (#20); bars that take a target per month (`tgt` as a list); the month calendar on its lines (`.mg-calc-v .mg-mo`: two things shared the name `.mg-mo`); Set aside says so in the toast, with Undo; one style per line on Company Health; the phone's chat bar on the keyboard; swapping a move shows only that move; charts you can drag on the phone without opening the menu; a clicked row lets go of its hover (`hover.js`) |
 
 ## The checks
 

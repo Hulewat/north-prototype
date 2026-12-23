@@ -1406,8 +1406,11 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       else if (follow.current) glide(); // the content grew (words, a chart): ease up with it
       check(); });
     ro.observe(el); ro.observe(box); return () => { ro.disconnect(); stopGlide(); }; }, [thread]);
-  const lastMe = msgs.filter((m) => m.me).length;
-  useLayoutEffect(() => { cap.current = null; held.current = false; follow.current = true; glide(); }, [lastMe]);
+  const lastMe = msgs.filter((m) => m.me).length, tryId = lastMe === 1 && msgs.some((m) => /^try/.test(m.k || "")) ? msgs[0].id : 0;
+  useLayoutEffect(() => { cap.current = null; held.current = false; follow.current = true;
+    // a call you can try opens at its question, never past it: the question and North's answer are what make the card make sense (as chat.jsx pickChat0)
+    if (tryId) { follow.current = false; held.current = true; stopGlide(); list.current.scrollTop = 0; return; }
+    glide(); }, [lastMe, tryId]);
   useEffect(() => { const f = (e) => { cap.current = e.detail; glide(); }; addEventListener("north-m:cap", f); return () => removeEventListener("north-m:cap", f); }, []);
   // a card changing in place (the plan handing off, opening a row) asks the thread to stay where it is, as desktop's chat does: the
   // conversation stops following its bottom, so it doesn't glide under the rows as they move (Seth, Dec 20: "the mobile animation
@@ -1619,7 +1622,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const firstDone = msgs.some((m) => m.turn && !m.working);
   const building = msgs.some((m) => m.build && !m.done);
   const conv = chat.kind === "people" ? [`Message ${chat.people.join(" and ")}…`] : chat.kind === "sync" ? (msgs.some((m) => m.handback) ? ["Tell Orin what to change…"] : ["Jump in, or @ an agent…"]) : null;
-  const phs = conv ? conv : planOn ? ["Say who does what, or “hand them off”…"] : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
+  const phs = conv ? conv : planOn ? ["Say who does what…"] : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
     : firstDone && !AT.used ? ["Type @ to bring in an agent…", "Ask North anything…", "@Riley what should we plan for?", "Convene the team on the plan"]
     : ["Ask North anything…", "Why is Outbound behind?", "@Calvin which accounts are at risk?", "Convene the team on the plan"];
   // closing a chart: measure the card where it sits now and fold into that, so the box lands exactly on it (no hop at the end)

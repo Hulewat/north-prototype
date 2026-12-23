@@ -283,7 +283,7 @@ export function MKeys({ onOpen, items }) {
     <div className="mhm-keys">{ks.map((k, i) => (
       <motion.button type="button" key={k.id} className="mhm-key" onClick={(e) => onOpen("metric", k.m, e.currentTarget)} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.36, ease: EASE, delay: i * 0.04 }}>
         <span className="mhm-key-s"><span>{k.l}</span><b>{k.v}</b></span>
-        <span className="mhm-key-f"><span>{k.foot}</span>{k.pct && <em style={k.col || hzOn ? { color: roleOf(k.col, hzOn) } : null}>{k.pct}</em>}</span>
+        <span className="mhm-key-f"><span>{k.foot}</span>{k.pct && <em style={k.col || hzOn ? { color: roleOf(k.col, hzOn) } : null}>{/^\$.* under$/.test(k.pct) ? "Under" /* half a phone wide: the ceiling itself, whole, says more than how far under it */ : k.pct}</em>}</span>
       </motion.button>))}</div>);
 }
 
