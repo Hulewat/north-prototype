@@ -4035,7 +4035,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                 {msgs.map((m, i) => !vis(m) ? null : m.role === "user" ? (
                   <React.Fragment key={m.id}>
                   {startsTopic(i) && (
-                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}${(chats.find((x) => x.id === chat) || {}).title === m.topic && !isReopen(i) ? " is-title" : ""}`} data-topic={m.topic} data-day={m.day}>
+                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}${((chats.find((x) => x.id === chat) || {}).title === m.topic || m.retitle) && !isReopen(i) ? " is-title" : ""}`} data-topic={m.topic} data-day={m.day}>
                       <b>{m.topic}</b><span>{m.day}{isReopen(i) ? " · picked up again" : ""}</span>{watched.has(m.topic) && <em className="ch-topic-w">Watching</em>}
                     </div>
                   )}
