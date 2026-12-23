@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -248,7 +248,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Rule | Since | Last changed |
 |---|---|---|
 | "Put every open and close through a single function that knows all the regions of the page, so nothing can be left out", then "bring the one… | Dec 15 | Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) |
-| Every open and close of a page, Ask North (from the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a page goes through… | Dec 15 | Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) |
+| Every open and close of a page, a chat (Chat in the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a page goes through… | Dec 15 | Dec 23 · [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd) |
 | The sidebar and the chat's list of conversations never turn: the row you picked lights at once, the way a sidebar does. | Dec 15 | Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) |
 | A layer that arrives over another grows or slides out of what you clicked (a file page from its row, a file beside the talk from the talk's edge), and… | Dec 15 | Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) |
 | A file beside the talk takes its room from the right, and the talk's column stays centred in what's left on the same frame. Where there isn't room for… | Dec 15 | Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) |
@@ -410,6 +410,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 23 | [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd) | Overnight: a question in a new chat starts a new conversation, never an older one's; the calendar only answers calendar questions; the Watch note hangs under its icon; lint 60 and 61; system films and pictures refreshed | One transition | +1 −1 |
 | Dec 20 | [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) | One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line… | Buttons | +4 −0 |
 | Dec 20 | [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black') | Saying it to what needs you | +5 −1 |
 | Dec 20 | [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) | The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic') | Saying it to what needs you | +3 −1 |

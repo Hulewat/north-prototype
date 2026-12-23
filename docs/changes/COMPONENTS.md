@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -40,7 +40,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [ChatHome](#chathome) | Chat | 4 | 8 | Dec 15 |
 | [Thread](#thread) | Chat | 20 | 29 | Dec 21 |
 | [ConversationList](#conversationlist) | Chat | 28 | 40 | Dec 22 |
-| [Answer](#answer) | Chat | 12 | 13 | Dec 21 |
+| [Answer](#answer) | Chat | 13 | 14 | Dec 23 |
 | [AnswerActions](#answeractions) | Chat | 10 | 11 | Dec 21 |
 | [DraftCard](#draftcard) | Chat | 39 | 39 | Dec 22 |
 | [GoogleChat](#googlechat) | Chat | 16 | 18 | Dec 22 |
@@ -920,8 +920,9 @@ Chat. Lives in `chat.jsx` ChatsRail, any line naming `.chs-…`. [Its README](..
 
 ## Answer
 
-Chat. Lives in `chat.jsx` Answer, any line naming `.ch-north-msg`, `.ch-north-body`, `.ch-update`, `.ch-opts`. [Its README](../../design-system/project/components/Answer/README.md). 12 changes since the Dec 2 handoff, 13 in all.
+Chat. Lives in `chat.jsx` Answer, any line naming `.ch-north-msg`, `.ch-north-body`, `.ch-update`, `.ch-opts`. [Its README](../../design-system/project/components/Answer/README.md). 13 changes since the Dec 2 handoff, 14 in all.
 
+- Dec 23 · [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd) Overnight: a question in a new chat starts a new conversation, never an older one's; the calendar only answers calendar questions; the Watch note hangs under its icon; lint 60 and 61; system films and pictures refreshed
 - Dec 21 · [`e33ceea`](https://github.com/Hulewat/north-prototype/commit/e33ceeaa20a998c47d74cc2a052379079ff752a1) Voice, for real: asked out loud, North answers out loud from the card itself (counts, who takes what, its recommendation for each item), lights what it says, then listens for your reply; any answer asked out loud is spoken
 - Dec 21 · [`105a6c0`](https://github.com/Hulewat/north-prototype/commit/105a6c000be556c8aa7739f5c1d3185735df6915) The answer's row of icons as it was (Copy, Export, Share, Google Chat, Watch, Riley's face); its menus as they were
 - Dec 21 · [`dea4e8f`](https://github.com/Hulewat/north-prototype/commit/dea4e8f05444bfbdb4c8f20d0a195d62aa7b339f) Share's menu: an icon and a name each; Riley back in the row of icons
@@ -1134,8 +1135,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 281 | 459 | Dec 22 |
-| `chat.jsx` | 89 | 118 | Dec 22 |
+| `shell.html` | 282 | 460 | Dec 23 |
+| `chat.jsx` | 90 | 119 | Dec 23 |
 | `App.jsx` | 67 | 117 | Dec 22 |
 | `files.jsx` | 63 | 70 | Dec 22 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
@@ -1146,7 +1147,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `ds.jsx` **new** | 32 | 32 | Dec 20 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `mobile.jsx` | 30 | 61 | Dec 22 |
-| `meetings.jsx` | 28 | 72 | Dec 21 |
+| `meetings.jsx` | 29 | 73 | Dec 23 |
 | `motion-spec.js` **new** | 26 | 26 | Dec 22 |
 | `agents-concept.jsx` | 24 | 29 | Dec 23 |
 | `health.jsx` | 23 | 39 | Dec 19 |
@@ -1167,9 +1168,9 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `arr.jsx` | 8 | 22 | Dec 17 |
 | `account.jsx` | 8 | 9 | Dec 15 |
 | `turn.js` **new** | 8 | 8 | Dec 22 |
+| `agents.jsx` | 7 | 12 | Dec 23 |
 | `agents-concept.css` | 7 | 8 | Dec 21 |
 | `hover.js` | 6 | 18 | Dec 22 |
-| `agents.jsx` | 6 | 11 | Dec 15 |
 | `voice.jsx` | 6 | 7 | Dec 21 |
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |

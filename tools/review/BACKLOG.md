@@ -9,6 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 23 overnight) Without Claude, "What changed for Coastline this week?" is answered with whatever scores nearest (Jordan and
+  Caleb's onboarding call on the phone, ARR movement from a page): an account's or a team's name should win over the other words ("How did marketing do today?" gets Felix ARR). The account's
+  own page has what changed (account.jsx ROOMS); answer from that.
 - (Dec 22 overnight) lint 50-52 each look where the correction was: 50 at the ranked list's page (1024, 1440, 2560), 51 at Your Day and the phone, 52 at 900 with Ask North open. Widen 50 to every file page whose header has a move over capped content (Work's files and tasks, the other finished jobs), and 52 to every menu and drawer opened over the full chat.
 - (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing. Dec 22 overnight (north-turns --all, 186 opens and closes): the same at 1920 (conversations 6-8px, Work › Marketing's page 7px) and 2560 (conversations snap and "start moving late" 4 times); the finished job's new 8px glide (the drawer, turn()'s `over`) snaps once at 2560 and is clean 1024 to 1920. Same class: one long first frame swallows a short glide. Once, "a conversation › Ask North: composer snaps 386px" at 2560; alone it's clean on main and the branch, so watch for it before chasing it.
 - (Dec 21 overnight) case-align --all can't finish: alone, the first run's page crashed (three renderers at 1.2-1.4GB each on an
@@ -196,6 +199,10 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- Dec 23: a question in a new chat starts a new conversation (chat.jsx; it joined an old one with the same or a borrowed subject);
+  Your Day's calendar only answers calendar sentences (meetings.jsx findInCalendar; it swallowed questions with "this week" or a
+  team's name in them); the notes on an answer's icons hang under them; "You asked us to run the scenario…" reads as a sentence.
+  Lint 54 to 61 new. The Sidebar's README in the system matches the sidebar that shipped.
 - Dec 23: Sam's demo list no longer names two brokerages that are open deals elsewhere (Tidewater, Pine Hollow). The phone's call lines
   already lost their tick in the day (mchat.jsx), so that item is closed.
 - (Dec 22) The full checks (Tonight item 1) on main as shipped Dec 21 plus the drawer: the refresh with films, every lint area with `--all` (one finding: the plan's card in flight at 360 let its two-line words spill, clipped; lint now skips stand-ins in flight), north-turns --all, heavy --all, case-smoke --all, case-align, case-turns, case-motion, case-scroll --all, case-ask, focus, foundation, doccheck, tokens. Three new lint checks from Dec 21's corrections (50: a page's move ends on its content's right edge; 51: the system toast centred over the bar; 52: what you open is on top), each proven on the build before its fix.

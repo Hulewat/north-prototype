@@ -1513,7 +1513,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
                 )}
                 {hintWatch && onWatch && !watching && (
                   <motion.div key="wtip" className="ob-tip is-below" role="note" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-                    <TipShape /><span><b>Watch {m.topic}</b>Get an update in this chat when the numbers change.</span>
+                    <TipShape /><span><b>Watch {m.answer && m.answer.topic ? m.topic : "this"}</b>Get an update in this chat when the numbers change.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
                   </motion.div>
                 )}

@@ -2379,7 +2379,7 @@ function RankChart({ rows }) {
   // froze the page's arrival half way (Dec 22 overnight: the drawer "not working")
   useEffect(() => { let raf, t0; const f = (t) => { // opened over the conversation: from turn.chart of the way through the page's rise, with no wait of its own
     if (t0 == null && turnBusy()) { const go = overDrawFrom(); if (go != null && t >= go) t0 = t - 200; else { raf = requestAnimationFrame(f); return; } } t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 1000)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
-  const soft = mix(TK.navyFill, "#ffffff", 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
+  const soft = mix(TK.navyFill, TK.white, 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
   // its tip is the charts' own (visuals.jsx TipBody, as the team pages' bars): who, what they're worth, when they last moved. Never under
   // 200 tall: below it the tip goes to its one-line form (open-charts.jsx ColumnTip, for a heatmap square), which dropped the amount
   // (Seth, Dec 22: "this hover state is not correct ... it doesn't even have the amount"). No "Click to ask North": this page sits over
