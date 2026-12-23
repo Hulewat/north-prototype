@@ -1378,6 +1378,9 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   // chart lands, the conversation eases up with it (no blank room, no recalculating, nothing pinned to the top that has to
   // be scrolled away from). When the keyboard rises or the bar grows, the bottom stays exactly where it was. Scroll up
   // yourself and it stops following; come back near the bottom, tap the arrow or send, and it follows again
+  // the bar's height, for the room the conversation leaves over it (shell.html --bar-h): it grows with what you type and what you're asking about
+  const barRef = useRef(null);
+  useLayoutEffect(() => { const b = barRef.current, r = b && b.parentElement; if (!r) return; const f = () => r.style.setProperty("--bar-h", `${b.offsetHeight}px`); f(); const ro = new ResizeObserver(f); ro.observe(b); return () => ro.disconnect(); }, []);
   const inner = useRef(null), follow = useRef(true), held = useRef(false), [down, setDown] = useState(false), glideTo = useRef(null), glideRaf = useRef(0);
   const cap = useRef(null), CAP_TOP = 92; // a chart's title lands 92px from the top: just under the header
   const end = () => { const el = list.current; return el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0; };
@@ -1634,7 +1637,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
         <span className="nmc-top-r"><WatchBtn onClick={() => setWl(true)} />{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>
-      <div className="nmc-barwrap"><Toast />
+      <div className="nmc-barwrap" ref={barRef}><Toast />
         <AnimatePresence initial={false}>{quote && <motion.div key={quote} className="nmc-ctx" initial={{ opacity: 0, height: 0, marginBottom: 0 }} animate={{ opacity: 1, height: 36, marginBottom: 8 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
           <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" aria-hidden="true"><path d="M2 10V6.5M4.7 10V3.5M7.3 10V5.5M10 10V2" /></svg><span>{quote}</span>
           <button type="button" aria-label="Remove what this is about" {...keep(() => setQuote(null))}><svg width="10" height="10" viewBox="0 0 10 10" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
