@@ -719,5 +719,52 @@
         "empty list"
       ]
     }
-  }
+  },
+  "questions": [
+    {
+      "q": "Are we on track this month?",
+      "use": "Line",
+      "why": "This month's running total against the line it should be on."
+    },
+    {
+      "q": "Are we growing?",
+      "use": "Column",
+      "why": "One value per month, side by side."
+    },
+    {
+      "q": "What is it made of, month by month?",
+      "use": "StackedColumn",
+      "why": "Each month split into its parts, or gains over losses."
+    },
+    {
+      "q": "What is it made of today?",
+      "use": "Ring",
+      "why": "Parts of one whole."
+    },
+    {
+      "q": "Who or what is biggest?",
+      "use": "HorizontalBars",
+      "why": "A handful of things ranked, longest first."
+    },
+    {
+      "q": "How close are we, and what gets us there?",
+      "use": "TickBar",
+      "why": "What you have, what each part adds, and the goal on one bar."
+    },
+    {
+      "q": "Is this rate where it should be?",
+      "use": "Ruler",
+      "why": "One rate on its scale, with its target marked."
+    },
+    {
+      "q": "Which day did it change?",
+      "use": "DailyTicks",
+      "why": "A bar a day, so the day stands out."
+    },
+    {
+      "q": "Which team needs help?",
+      "use": "Heatmap",
+      "why": "Every measure a team owns at once, against its pace."
+    }
+  ]
 }

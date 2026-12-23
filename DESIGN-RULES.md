@@ -390,6 +390,21 @@ Linear's inbox, Superhuman, Slack's sidebar, Glass, Ramp, Notion AI.
 ## Every chart is live, decks included
 A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the pointer with North's chart flag (navy line, navy flag: "label · value  Ask ›"), and what isn't hovered steps back. Clicking asks North about that point in a window over the page, or, when the chart is of the deck's own slides (a talk's dial, a board deck's runs), goes to that slide. Thumbnails and tiles stay still: they're for picking, not reading. A new chart adds its own hit-test to `LIVE` in covers.jsx, or its own hover if it's HTML (a slide's deal bar, a table's rows).
 
+## Picking a chart (Seth, Dec 23: "can we save this kind of thinking for all the charts moving forward")
+Two charts took five rounds between them because each started from the numbers it had, not the question it was asked. Which chart answers
+which question is in design-system/project/choose.json ("questions"); the system's Choosing a chart page shows them, with those two before and after.
+- **Start from the question.** Say it in one sentence, the way the person would. That sentence picks the chart, and its short form is the title ("Move Sam back to Outbound").
+- **One card, one question.** A second decision, however related, gets its own card ("what is Sam in here?" on how many AEs to hire).
+- **A move shows before and after.** Every team or number it touches gets its own bar, today and after, each against its own target. Never one plan's total against another's.
+- **Real units, and the target says its number.** $1.31M to $1.15M against a $1.03M target, 40 of 40 demos. A percent never stands alone; the reader has to know what it's a percent of.
+- **A color means one thing on the whole card.** Navy is what's there today, light blue is what the change adds, the same blue faint is what leaves, coral is only the target. The control that changes a part wears that part's color.
+- **Say it on the chart, once.** The name over a bar says which case it is ("Outbound with Sam"), and a part's name sits under that part. No key when the label can sit there, and no line under it saying it again.
+- **Ask only what the person knows.** A control is one real thing they can judge (what Sam books a day, how many AEs). Never make them guess what North should work out ("holds, slips or drops a third").
+- **Break a number into things that add up to it.** A bar is a thing you can count (a demo, $25K) where it can be, each part belongs to someone, and what's left over is named ("20 with nobody").
+- **The good answer has to look good.** Set it to the best case: if it still looks like a miss, it's the wrong chart or the wrong comparison.
+- **Nothing made up passes as real.** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull.
+- **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.
+
 ## A list beside a chart says how it relates, and adds up
 Seth couldn't tell how "Moved NRR most this month" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts can't explain a company of 2,717.
 - The heading is a row: what the list explains on the left ("Sep → Oct", or "October" for a split of October), its total on the right, the same type.

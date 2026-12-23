@@ -33,7 +33,7 @@ for (const p of src.parts) for (const tr of p.tracks) {
 for (const mv of src.moves || []) mv.timings = mv.tokens.map((k) => { const t = TOK[k]; if (!t) { problems.push(`move ${mv.id}: unknown token ${k}`); return null; } return { key: k, label: t.label, type: t.type, duration: t.duration ?? t.visualDuration ?? null, value: t.value ?? null, ease: t.ease ?? null, bounce: t.bounce ?? null }; }).filter(Boolean);
 // DESIGN-RULES.md, section by section; the ones about how we work (not what the product does) stay out
 const SHORT = { "Additions to the house style": "House style", "Say the verb, North brings the rest": "Say the verb", "Desktop is not the phone, the other way round too": "Desktop and phone",
-  "Every chart is live, decks included": "Live charts", "A list beside a chart says how it relates, and adds up": "Lists beside charts", "Team pages: same bones, each team's own heart": "Team pages" }; // the rail's names
+  "Every chart is live, decks included": "Live charts", "Picking a chart": "Picking a chart", "A list beside a chart says how it relates, and adds up": "Lists beside charts", "Team pages: same bones, each team's own heart": "Team pages" }; // the rail's names
 const SKIP = ["Check as", "Build and verify", "Overrides", "Signature moments", "Compare against", "Phone"];
 const md = fs.readFileSync(path.join(ROOT, "DESIGN-RULES.md"), "utf8").split(/^## /m).slice(1);
 src.rules = md.map((sec) => { const [head, ...rest] = sec.split("\n"), title = head.split(" (")[0].trim(), body = rest.join("\n").trim();

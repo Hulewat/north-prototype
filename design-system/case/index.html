@@ -700,6 +700,15 @@ pre.spec-out .s { color: var(--teal); }
 .side .md h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* a foundation: a page of the system, on the stage, left on the caption's edge */
 .fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: var(--top) var(--gx) 64px; } /* its header where every header sits */
+/* choosing a chart: the question first, over the chart that answers it, three across; then two pairs, before and after */
+.qc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 40px; margin-top: 12px; }
+.qc-c { display: block; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; }
+.qc-v { position: relative; display: block; height: 180px; margin-bottom: 16px; overflow: hidden; }
+.qc-v iframe { position: absolute; left: 0; top: 0; width: 640px; height: 900px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity .6s var(--soft); } .qc-v iframe.is-in { opacity: 1; }
+.qc-c b { display: block; font-size: 15px; line-height: 22px; font-weight: 500; } .qc-w { display: block; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.qc-pr { margin: 20px 0 48px; } .qc-pr h5 { margin: 0 0 16px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--navy); } .qc-pr > div { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.qc-pr figure { margin: 0; min-width: 0; } .qc-pr img { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; } .qc-pr figcaption { margin-top: 14px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; } .qc-pr figcaption b { display: block; font-weight: 500; color: var(--navy); }
+@container (max-width: 900px) { .qc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* a section of components as a bento: its name and what it's for in a box of its own, every component in its own box, the
    product's own and live. Click one and it grows open where it is, over the rest, the way a chart opens on its grid */
 .sx-doc { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--paper); container-type: size; }
@@ -1165,7 +1174,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (first) { card.style.transition = "none"; card.style.left = left + "px"; card.style.top = top + "px"; const o = from || { x: left + cw / 2, y: top + ch }; card.style.transformOrigin = `${o.x - left}px ${o.y - top}px`; void card.offsetWidth; card.style.transition = ""; card.classList.add("is-on"); }
     else { card.style.left = left + "px"; card.style.top = top + "px"; } };
   const rvC = (v, T, k = 0) => { const m = String(v).match(/^var\(--([\w-]+)\)$/), t = m && k < 4 && (T.color?.tokens || []).find((y) => y.name === m[1]); return t ? rvC(t.value.light, T, k + 1) : v; }; /* a role token (words, move…) is the colour it names, so it joins that colour's box */
-  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["crew", "Crew"], ["new", "Make a component"]]; /* what to show is the Rules */
+  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["charts", "Choosing a chart"], ["crew", "Crew"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
   const SECS = {}, SEC_OF = {}; /* sections of components: s-<name> -> its components; and which section each component is in */
   // the rail is short: Overview and four sections. A section opens in place (North's own Teams row), one at a time, and opens by itself
@@ -1927,7 +1936,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const stem = (w) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w), toks = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9%$]+/g, " ").split(" ").filter(Boolean).map((w) => stem(SYN[w] || w));
     let IX = null; const build = () => { const L = [], add = (id, name, where, text, go) => L.push({ id, name, where, text: String(text || "").slice(0, 1500), n: toks(name), t: new Set(toks(name + " " + (text || ""))), go: go || (() => nav(id)) });
       const ct = (KIT.tokens.color && KIT.tokens.color.tokens) || [], mt = (KIT.motion && KIT.motion.tokens) || [];
-      const FT = { readme: "what this is start intro about the system", colour: ct.map((x) => x.name + " " + (x.usage || "")).join(" "), type: "type font size weight line height text letter", space: "spacing radius corner padding gap grid gutter",
+      const FT = { charts: "choosing a chart which chart pick right graph question data visualization breakdown break down compare before after target " + (KIT.questions || []).map((x) => x.q + " " + x.why).join(" "), readme: "what this is start intro about the system", colour: ct.map((x) => x.name + " " + (x.usage || "")).join(" "), type: "type font size weight line height text letter", space: "spacing radius corner padding gap grid gutter",
         motion: "motion ease spring duration timing curve " + mt.map((x) => x.label).join(" "), crew: "crew agents team lead " + CREW.map((t) => [t.n, t.role, ...t.subs.map((x) => x[0])].join(" ")).join(" "), new: "make new component build create add" };
       add("overview", "Overview", "North, taken apart", "home start crew agents north bento");
       KDOC.forEach(([d, nm]) => add("f-" + d, nm, "Foundations", FT[d]));
@@ -3224,6 +3233,16 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<div class="sp-bd"><div class="dw" id="spDw"></div><div class="dwi" id="spIn"></div></div>`
         + `<h6>Radius</h6><div class="rd"><div class="dw" id="rdDw"></div><div class="rd-l">${(T.radius?.tokens || []).map((x) => `<button class="rr" data-k="${esc(x.name)}" data-v="${parseFloat(x.value)}"><i style="${smp[x.name] || "width:40px;height:28px"};border-radius:${esc(x.value)}"></i><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span></button>`).join("")}<div class="dwf" id="rdF"></div></div></div>`
         + `<h6>Shadow</h6><div class="shs">${(T.shadow?.tokens || []).map((x) => `<button class="sh" data-k="${esc(x.name)}"><div class="sh-v">${SHV[x.name] ? SHV[x.name](x.value) : `<i style="width:64px;height:40px;border-radius:8px;box-shadow:${esc(x.value)}"></i>`}</div><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span><code>${esc(shDesc(x.value))}</code></button>`).join("")}</div>`; }
+    /* which chart answers which question (choose.json "questions"), each the product's own and live; then two charts we got wrong first, before
+       and after; then the rules they left behind, read from DESIGN-RULES.md "Picking a chart" */
+    if (f === "charts") { sub = "Start from the question, not the numbers. Say it the way a person would ask it, and that picks the chart.";
+      const rl = (DATA.rules || []).find((r) => r.id === "picking-a-chart") || { items: [] }, bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/, (m, b) => `<b>${b}</b>`), say = (x) => x.replace(/\s*\((?:Seth[^)]*|`[^)]*`)\)/g, "").replace(/`([^`]+)`/g, "$1");
+      const pair = (k, q, was, now) => `<div class="qc-pr"><h5>${esc(q)}</h5><div><figure><img src="img/choose/${k}-before.png" alt="Before: ${esc(was)}" loading="lazy"><figcaption><b>Before</b><span>${esc(was)}</span></figcaption></figure><figure><img src="img/choose/${k}-after.png" alt="After: ${esc(now)}" loading="lazy"><figcaption><b>After</b><span>${esc(now)}</span></figcaption></figure></div></div>`;
+      body = `<div class="qc">${(KIT.questions || []).map((x) => `<button class="qc-c" data-id="c-${esc(x.use)}" data-kit="${esc(x.use)}"><span class="qc-v"><iframe scrolling="no" tabindex="-1" title="${esc(human(x.use))}"></iframe></span><b>${esc(x.q)}</b><span class="qc-w">${esc(human(x.use))}. ${esc(x.why)}</span></button>`).join("")}</div>`
+        + `<h6>Two we got wrong first</h6>`
+        + pair("sam", "Should Sam move back to Outbound?", "Two plans side by side in dollars. Neither says how a team is doing, and the last control asks you to guess.", "Each team today and after, against its own target. Light blue is Sam everywhere, and you set the one thing you'd know.")
+        + pair("hire", "How many AEs should we hire?", "Sam's move is a second decision hiding in the first, and nobody could say what 60 was.", "One question. A bar is a demo, each AE's 20 are named under them, and a full chart is the goal.")
+        + `<h6>How to think it through</h6>` + rl.items.map((x) => { const m = say(x).match(/^\*\*(.+?)\*\*\s*(.*)$/) || [0, "", x]; return `<div class="tk nt"><b>${esc(m[1].replace(/\.$/, ""))}</b><span>${bold(m[2])}</span></div>`; }).join(""); }
     if (f === "crew") { sub = "The agents who do the work: seven leads, each with a team under them, as they stand in the product's team photos. Every name and job here is the product's own (agents-team.jsx).";
       body = CREW.map((t) => `<section class="cr" data-team="${t.k}"><div class="btm cr-ph" data-team="${t.k}" style="--bg:${t.bg};--nk:${t.ink}"><span class="nmh" data-label="${esc(t.role)}">${esc(t.role)}</span></div>`
         + `<div class="cr-l"><div class="cr-r" data-k="lead"><b>${esc(t.n)}</b><span>Lead, with ${t.subs.length} agents</span></div>${t.subs.map(([n, d, k]) => `<div class="cr-r" data-k="${k.includes(":") ? "" : k}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div></section>`).join(""); }
@@ -3233,6 +3252,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     fdoc.innerHTML = PH(title, sub) + body;
     { const grid = fdoc.querySelector(".cgr"); if (grid) heatOpen(grid, [...grid.querySelectorAll(".cb")]); }
     if (f === "space") wireSpace(T);
+    if (f === "charts") fdoc.querySelectorAll(".qc-c").forEach((c) => { growHover(c); c.onclick = () => nav(c.dataset.id); const fr = c.querySelector("iframe"), v = c.querySelector(".qc-v");
+      const fit = () => { const d = fr.contentDocument, b = d && d.querySelector(KBLK); if (!b) return; const fg = b.querySelector(":scope > :last-child") || b, R = fg.getBoundingClientRect(); if (R.width < 20 || R.height < 20) return; const W = v.clientWidth, H = v.clientHeight, s = Math.min(1, W / R.width, H / R.height); fr.style.transform = `translate(${-R.left * s}px,${(H - R.height * s) - R.top * s}px) scale(${s})`; fr.classList.add("is-in"); };
+      fr.onload = () => { const d = fr.contentDocument, st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:0!important}.ds-blk~.ds-blk,.dsx-f~.dsx-f,.dsx-more,.ds-cap,.dsx-f>:first-child,.ds-more-b{display:none!important}"; d.head.append(st); [250, 1000, 2400].forEach((ms) => setTimeout(fit, ms)); };
+      fr.src = `kit/components/${c.dataset.kit}/preview.html`; });
     if (f === "crew") { fdoc.querySelectorAll(".cr-ph").forEach(teamPhoto); fdoc.querySelectorAll(".cr-r").forEach((r) => { growHover(r); const ph = r.closest(".cr").querySelector(".cr-ph"); r.onpointerenter = () => teamHot(ph, r.dataset.k || null); r.onpointerleave = () => teamHot(ph, null); }); }
     // arriving from a box that opened this page at one thing: that thing, in view and lit (a step picked, a move playing)
     if (FOCUS && FOCUS.f === f) { const F0 = FOCUS; FOCUS = null; requestAnimationFrame(() => { const el = F0.k ? fdoc.querySelector(`[data-k="${CSS.escape(F0.k)}"]`) : F0.d ? fdoc.querySelector(`.mo-c[data-d="${CSS.escape(F0.d)}"]`) : F0.t ? fdoc.querySelector(`[data-team="${CSS.escape(F0.t)}"]`) : null; if (!el) return;
