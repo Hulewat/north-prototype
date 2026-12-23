@@ -184,6 +184,13 @@ const WRAP_CHECKS = () => { const out = [];
   // a foot whose verdict went to its own line: the foot is one line, the verdict whole at its end
   for (const f of document.querySelectorAll('.mt-foot, .mhm-key-f, .mhm-goal-f, .agt-cb')) { if (!vis(f)) continue; const kids = [...f.children].filter(vis); if (kids.length < 2) continue;
     const bx = kids.map((k) => k.getBoundingClientRect()); if (bx.some((a) => bx.some((q) => q.top >= a.bottom - 2))) { /* one sits wholly under another: two lines */ out.push(`a foot on two lines (one line, its verdict whole at the end): ${name(f)}`); if (++hit > 6) break; } }
+  // 54. a box that hugs words is no wider than them (lint 53's kind, everywhere): two lines or more in a tinted box of its own that sits
+  // short of its parent, ending well before the box does. A span takes the headings' balanced lines and wraps early; snug.jsx fits it
+  { let h54 = 0; for (const e of document.querySelectorAll('span, p, div, blockquote, li')) { if (h54 > 3) break; if (!vis(e) || !e.textContent.trim() || [...e.children].some((k) => !/^(B|I|EM|STRONG|SPAN|A|BR|CODE)$/.test(k.tagName) || getComputedStyle(k).display !== 'inline')) continue;
+    const c = getComputedStyle(e), bg = c.backgroundColor.match(/[\d.]+/g) || []; if (c.display === 'inline' || (bg.length === 4 && +bg[3] < 0.02) || !bg.length || /center|right|end/.test(c.textAlign) || e.closest('svg, .tip, [role="tooltip"], textarea, [contenteditable], [class*="dialkit"]')) continue;
+    const r = e.getBoundingClientRect(), pe = e.parentElement, pr = pe.getBoundingClientRect(); if (r.width < 120 || r.width > pr.width - 24) continue; // it fills its parent: a block, not a hug
+    const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((x) => x.width > 0); if (!rs.length || new Set(rs.map((x) => Math.round(x.top / 4))).size < 2) continue;
+    const gap = Math.round(r.right - parseFloat(c.paddingRight) - Math.max(...rs.map((x) => x.right))); if (gap > 28) { out.push(`a box ${gap}px wider than its words (fit it: snug.jsx): ${name(e)}`); h54++; } } }
   // 46. a date never breaks from its month: "Nov" ends a line and "14." starts the next (Seth, Dec 20, the report's "Their answer's
   // due by Nov / 14."). Every run of text, spans inside a line included (lint 23 skips mixed lines, which is how it got past)
   { let h46 = 0; const MON = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d{1,2})\b/g; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -793,6 +800,77 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       } catch (e) { bad = [`couldn't send a message: ${String(e.message).split('\n')[0].slice(0, 100)}`]; }
       if (process.env.LINT_SHOT) await q.screenshot({ path: `${process.env.LINT_SHOT}-${ph ? 'phone' : 'desk'}.png` });
       await c.close(); say(`${ph ? 'phone' : 'desk 1440'} / a long message sent`, bad); }
+  }
+  // Dec 22's corrections, each a kind (NIGHTLY 1b; LINT_ONLY=dec22: these alone)
+  if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'dec22')) {
+    const say = (where, bad) => { if (bad.length) { console.log(`\n${where}`); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } };
+    const at = async (w, hash, h = 900) => { const c = await b.newContext({ viewport: { width: w, height: h } }), q = await c.newPage(); q.on('pageerror', (e) => errs.push(e.message)); await q.goto(URL + hash); await q.waitForTimeout(3000); return [c, q]; };
+    // 55. nothing repaints on its own while the sidebar moves (Seth, Dec 22: "the closing of the sidebar and opening ... feels heavy"): an
+    // endless animation of anything but transform and opacity redraws its box every frame, and must rest while html has side-anim
+    { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), q = await c.newPage();
+      for (const hash of ['#home', '#your-day', '#dashboard', '#work', '#agents', '#company-health', '#arr-movement', '#settings', '#dept-sales', '#dept-marketing', '#dept-onboarding', '#dept-customer-value', '#dept-revops', '#dept-product-eng']) {
+        await q.goto('about:blank'); await q.goto(URL + hash); await q.waitForTimeout(2600);
+        const bad = await q.evaluate(() => { document.documentElement.classList.add('side-anim'); const out = new Set();
+          for (const a of document.getAnimations()) { const t = a.effect && a.effect.getTiming(), e = a.effect && a.effect.target; if (!t || t.iterations !== Infinity || !e || a.playState !== 'running') continue;
+            const r = e.getBoundingClientRect(), pe = a.effect.pseudoElement || ''; if (r.width * r.height < 8000 || r.bottom < 0 || r.top > innerHeight || getComputedStyle(e).visibility === 'hidden') continue;
+            const props = new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !/^(offset|computedOffset|easing|composite|transform|opacity|translate|scale|rotate)$/.test(k)));
+            if (props.size) out.add(`repaints ${Math.round(r.width)} by ${Math.round(r.height)} every frame while the sidebar moves (${[...props].join(', ')}): ${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ').slice(0, 2).join('.')}${pe}`); }
+          document.documentElement.classList.remove('side-anim'); return [...out].slice(0, 4); });
+        say(`desk 1440 / ${hash}`, bad); }
+      await c.close(); }
+    // 56. the sidebar's own grammar: what pops out of it wears its rows (same colour, size, weight), a group's name takes the rows' hover, no
+    // chevron anywhere in it, folded names sit a row apart, a conversation you're in is the one lit row, and opening an unread one reads it
+    // (Seth, Dec 22: "shouldnt the more menu titles be the same color"; "right now it turns blue"; "no chevron"; "do you find this spacing
+    // weird"; "should ask north be highlighted still"; "when i click on a chat that is unread it doesn't go away")
+    for (const w of [1024, 2560]) { const [c, q] = await at(w, '#home'); const bad = [];
+      const face = (sel) => q.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length); if (!e) return null; const s = getComputedStyle(e); return [s.color, s.fontSize, s.fontWeight].join(' '); }, sel);
+      const rowF = await face('.side .nav-row:not(.is-active):not(.is-more):not(.is-ask) .nav-label'), grpF = await face('.side .rc-h span');
+      await q.locator('.side .nav-row.is-more').first().click().catch(() => {}); await q.waitForTimeout(700);
+      const flyF = await face('.efly.rail-fly li:not(.is-active)'), flyG = await face('.efly.rail-fly b');
+      if (!flyF) bad.push('More never opened'); else { if (rowF && flyF !== rowF) bad.push(`More's rows aren't the sidebar's (${flyF}, the sidebar ${rowF})`); if (grpF && flyG && flyG !== grpF) bad.push(`More's group name isn't the sidebar's (${flyG}, the sidebar ${grpF})`); }
+      await q.keyboard.press('Escape'); await q.mouse.move(w / 2, 500); await q.waitForTimeout(500);
+      const chev = await q.evaluate(() => [...document.querySelectorAll('.side .nav-row svg path, .side .rc-h svg path')].filter((p) => p.getClientRects().length).map((p) => p.getBBox()).filter((x) => { const r = Math.min(x.width, x.height) / Math.max(x.width, x.height); return Math.max(x.width, x.height) <= 7 && r > 0.4 && r < 0.62; }).length);
+      if (chev) bad.push(`${chev} chevron${chev === 1 ? '' : 's'} in the sidebar`);
+      const gb = q.locator('.side .rc-h button').first(); if (await gb.count()) { await gb.hover(); await q.waitForTimeout(500);
+        if (!await q.evaluate(() => !!document.querySelector('.side .rc-h .hv-fill'))) bad.push("a group's name lights its own way, not the rows' (hover.js)");
+        const un = await q.evaluate(() => { const r = [...document.querySelectorAll('.side .rc-r.is-ask')].filter((x) => x.getClientRects().length); if (!r.length) return -1; r[0].setAttribute('data-l56', '1'); r[0].click(); return r.length; });
+        if (un > 0) { await q.waitForTimeout(1600); const st = await q.evaluate(() => { const r = document.querySelector('[data-l56]'); const lit = [...document.querySelectorAll('.side .nav-row, .side .rc-r')].filter((x) => x.getClientRects().length && !x.matches(':hover')).filter((x) => { const s = getComputedStyle(x).backgroundColor.match(/[\d.]+/g) || []; return !!x.querySelector('.nav-active') || (s.length === 3) || (s.length === 4 && +s[3] > 0.03) || getComputedStyle(x, '::before').opacity > 0.5 && getComputedStyle(x, '::before').content !== 'none' && /rgb/.test(getComputedStyle(x, '::before').backgroundColor) && !/, 0\)/.test(getComputedStyle(x, '::before').backgroundColor); }).map((x) => x.textContent.trim().slice(0, 20)); return { still: r ? !!r.querySelector('.sl-c') : null, lit }; });
+          if (st.still) bad.push('an unread conversation keeps its count once you open it'); if (st.lit.length > 1) bad.push(`${st.lit.length} rows lit at once in a conversation: ${st.lit.join(' · ')}`); }
+        for (let k = 0; k < 3; k++) { const o = q.locator('.side .rc-h button[aria-expanded="true"]').first(); if (!await o.count()) break; await o.click(); await q.waitForTimeout(450); }
+        const g = await q.evaluate(() => { const h = [...document.querySelectorAll('.side .rc-h')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return h.length > 1 ? Math.round(h[1].top - h[0].bottom) : 0; });
+        if (g > 8) bad.push(`two folded groups' names sit ${g}px apart (a row's gap)`); }
+      await c.close(); say(`desk ${w} / the sidebar`, bad); }
+    // 57. what you call up from anywhere appears where you're looking: Search in the middle of the page (Seth, Dec 22: "i had to search for it lol")
+    for (const w of [900, 1440, 2560]) { const [c, q] = await at(w, '#dashboard'); await q.evaluate(() => dispatchEvent(new CustomEvent('north:find'))); await q.waitForTimeout(700);
+      const bad = await q.evaluate(() => { const f = document.querySelector('.fc'); if (!f) return ['Search (More, or \u2318F) opened nothing']; const r = f.getBoundingClientRect(), d = Math.round((r.left + r.right) / 2 - innerWidth / 2), out = []; if (Math.abs(d) > 2) out.push(`Search opens ${d}px off the middle of the page`); if (r.top < innerHeight * 0.08 || r.top > innerHeight * 0.4) out.push(`Search opens ${Math.round(r.top)}px down a ${innerHeight}px page`); if (!f.contains(document.activeElement)) out.push('Search opens without your cursor in it'); return out; });
+      await c.close(); say(`desk ${w} / Search`, bad); }
+    // 58. Your Day is one block: the hand-off card, the rows and a row's hover all sit in the ask bar's box, close under it; pointing at the
+    // card, the card answers and doesn't go dark (Seth, Dec 22: "the hover state below extends further than the chat bar"; "move this up all three
+    // lines closer"; "the button turns but the gradient doesnt change"; "can we not go darker")
+    for (const w of [1024, 1440, 1920, 2560]) { const [c, q] = await at(w, '#your-day');
+      const m = await q.evaluate(() => { const v = (s) => [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()), bar = v('.is-day form.composer')[0], rows = [...v('.is-day .ho-card'), ...v('.is-day .nd-in')]; if (!bar || !rows.length) return null;
+        const out = []; rows.forEach((r, i) => { const l = Math.round(r.left - bar.left), e = Math.round(r.right - bar.right); if (Math.abs(l) > 1 || Math.abs(e) > 1) out.push(`${i ? 'a row' : 'the first thing'} under the ask bar sits ${l}px and ${e}px off its edges`); });
+        const gap = Math.round(Math.min(...rows.map((r) => r.top)) - bar.bottom); if (gap > 28) out.push(`what needs you sits ${gap}px under the ask bar`); return [...new Set(out)]; });
+      const bad = m || ['Your Day drew no ask bar or nothing under it']; const hc = q.locator('.is-day .ho-card').first();
+      if (await hc.count()) { await q.mouse.move(5, 5); const shot = async () => { const bf = (await hc.screenshot()).toString('base64'); return q.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const x = k.getContext('2d'); x.drawImage(i, 0, 0); const p = x.getImageData(Math.round(i.width * 0.35), 4, Math.round(i.width * 0.45), i.height - 8).data; let s = 0; for (let j = 0; j < p.length; j += 4) s += 0.21 * p[j] + 0.72 * p[j + 1] + 0.07 * p[j + 2]; return s / (p.length / 4); }, bf); };
+        const l0 = await shot(); await hc.hover(); await q.waitForTimeout(1500); const l1 = await shot(); if (l0 - l1 > 24) bad.push(`the hand-off card goes ${Math.round(l0 - l1)} of 255 darker as you point at it`);
+        if (!await q.evaluate(() => { const e = document.querySelector('.is-day .ho-card'); return e.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect.pseudoElement && a.effect.target.closest('.ho-lt') && +getComputedStyle(a.effect.target).opacity > 0.5) || !!e.querySelector('.hv-fill'); })) bad.push('pointing at the hand-off card changes only its button'); }
+      await c.close(); say(`desk ${w} / your day, one block`, bad); }
+    // 59. a chart's tip says one fact in one line, never a label at one end and a phrase in bold at the other; a ranked list's bars read in
+    // the order of what they show (Seth, Dec 22: "too many font styles why is last touched 16 days ago two different and spread out like
+    // that"; "why are these the top 5? its not in order of money so its confusing"). Every page's charts, and the ranked list's own
+    { const c = await b.newContext({ viewport: { width: 1440, height: 1000 } }), q = await c.newPage();
+      const tips = async (scope) => { const bad = new Set(), pts = await q.evaluate((sc) => [...document.querySelectorAll(sc + ' svg, ' + sc + ' [class*="plot"], ' + sc + ' .oc-bars')].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 160 && r.height > 60 && r.top > 40 && r.bottom < innerHeight + 20).slice(0, 10).flatMap((r) => [0.12, 0.55].map((f) => [r.left + r.width * f, r.top + r.height * 0.75])), scope);
+        for (const [x, y] of pts) { await q.mouse.move(x, y, { steps: 3 }); await q.waitForTimeout(420); (await q.evaluate(() => { const out = []; for (const t of document.querySelectorAll('.tip, [class*="tip-in"]')) { if (!t.getClientRects().length || +getComputedStyle(t).opacity < 0.5) continue;
+          for (const r of t.querySelectorAll('.tip-r')) { const v = r.querySelector('b'); if (v && r.children.length > 1 && /^\d+ (day|week|month|hour)s? ago|^(yesterday|today|last )/i.test(v.textContent.trim())) out.push(`a chart's tip splits one fact into a label and a bold value ("${r.textContent.trim().slice(0, 44)}")`); } } return out; })).forEach((m) => bad.add(m)); } return [...bad]; };
+      for (const hash of ['#dashboard', '#company-health', '#arr-movement', '#dept-sales', '#dept-marketing', '#dept-onboarding', '#dept-customer-value', '#dept-revops', '#dept-product-eng']) { await q.goto('about:blank'); await q.goto(URL + hash); await q.waitForTimeout(2800); say(`desk 1440 / ${hash}, its tips`, await tips('.main')); }
+      await q.goto('about:blank'); await q.goto(URL); await q.waitForTimeout(2600); await q.locator('.side .nav-row .nav-label[data-label]').first().click(); await q.waitForTimeout(1500);
+      await q.evaluate(() => dispatchEvent(new CustomEvent('north:talk', { detail: { text: 'What do I need to do today?' } }))); await q.waitForTimeout(7000);
+      await q.evaluate(() => { const A = window.__northAgents, j = A && A.jobs().find((x) => /^Rank Sam/.test(x.t)), host = document.querySelector('[data-dochost]'); if (!j || !host) return; j.st = 'done'; j.prog = 1; dispatchEvent(new CustomEvent('north:file', { detail: { job: { k: 'job-' + j.id, t: j.t, face: j.ag, id: j.id }, host, from: null } })); }); await q.waitForTimeout(3400);
+      const bad = await tips('.fm.is-page'); const hs = await q.evaluate(() => { const g = document.querySelector('.jw-rankc'); if (!g) return null; return [...g.querySelectorAll('rect, path, [class*="bar"]')].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 8 && r.width < 120 && r.height > 6).sort((a, z) => a.left - z.left).filter((r, i, L) => !i || r.left - L[i - 1].left > 6).map((r) => Math.round(r.height)); });
+      if (!hs || hs.length < 4) bad.push('the ranked list drew no bars'); else { const ups = hs.filter((h, i) => i && h > hs[i - 1] + 2).length; if (ups > 1) bad.push(`a ranked list's bars go up ${ups} times: they aren't in the order of what they show (${hs.join(', ')})`); }
+      say("desk 1440 / a ranked list's chart", bad);
+      await c.close(); }
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
