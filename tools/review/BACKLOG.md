@@ -9,6 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
+  the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
+  3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
 - (Dec 23 overnight) Without Claude, "What changed for Coastline this week?" is answered with whatever scores nearest (Jordan and
   Caleb's onboarding call on the phone, ARR movement from a page): an account's or a team's name should win over the other words ("How did marketing do today?" gets Felix ARR). The account's
   own page has what changed (account.jsx ROOMS); answer from that.
@@ -106,6 +109,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 23 overnight) More's Teams rows end in a bare health score (75, 100, 80, 91, 92; RevOps none) with nothing saying what it is. Drop
+  them and let the dot speak? (recommended)
+- (Dec 23 overnight) "North, taken apart" Overview's big "Ask North K" tile: the sidebar now says Chat, no K. Change the tile to Chat? (recommended)
 Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine
 ideas from Dec 15 are dropped: no last-run line, no Skip it (Turn off covers it), and no joining two people's routines (a routine is
 personal: DESIGN-RULES); the heatmap's scroll bar at 1024 was his Dec 18 call and stays.
