@@ -723,8 +723,13 @@
   "questions": [
     {
       "q": "Are we on track this month?",
+      "use": "Area",
+      "why": "This month's running total, and where it's heading."
+    },
+    {
+      "q": "Is it getting better or worse?",
       "use": "Line",
-      "why": "This month's running total against the line it should be on."
+      "why": "One rate over time, against its target."
     },
     {
       "q": "Are we growing?",
@@ -747,6 +752,11 @@
       "why": "A handful of things ranked, longest first."
     },
     {
+      "q": "What are the biggest ones, one by one?",
+      "use": "TickRows",
+      "why": "A short ranked list, each row opening the thing itself."
+    },
+    {
       "q": "How close are we, and what gets us there?",
       "use": "TickBar",
       "why": "What you have, what each part adds, and the goal on one bar."
@@ -755,6 +765,11 @@
       "q": "Is this rate where it should be?",
       "use": "Ruler",
       "why": "One rate on its scale, with its target marked."
+    },
+    {
+      "q": "How far off the target are we?",
+      "use": "Range",
+      "why": "Where it is now and where it should be, with the gap between."
     },
     {
       "q": "Which day did it change?",
