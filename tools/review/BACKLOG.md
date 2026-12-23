@@ -317,5 +317,4 @@ None yet.
 - Dec 23 (Seth, using UAT's Avatar Studio): the studio throws a portrait away when its own check still finds something after one redo (`portrait_quality`, north-avatar-studio `lib/avatar-server.ts`), so the person gets nothing; show the last one with Try again unless a safety check failed. Its home film is 24 frames a second and judders; convert it to 60. The error page's main button sits on the right. All three are in the studio's repo, not here.
 
 - Lint to write (Dec 23 phone walk): a one-line button whose word isn't centred in its box; two blocks in a column with under 8px between them; a tile foot cut with an ellipsis on the phone; a translucent menu open over text; every chart on the phone dragged by touch, both ways, with the menu shut.
-- Phone: opening an older conversation types its answer out again, so you wait for something you've read. It should open finished.
 - Phone: a line that wraps after a "·" leaves the dot hanging at its end ("Renews Nov 14 ·", "Security packet ·").

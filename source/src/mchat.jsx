@@ -1351,13 +1351,19 @@ export const CHATS = { list: [], on: new Set() };
 // three calls to try, one of each kind (preview), as on desktop
 queueMicrotask(() => [["tryPath", "Can we get to $40M?"], ["trySam", "Should I move Sam back?"], ["tryHire", "How many AEs should we hire?"]].forEach(([k, q], i) => { const a = ANSWERS[k], id = -20 - i * 2;
   CHATS.list.push({ id: `try-${k}`, title: a.topic, msgs: [{ id, me: true, t: q, topic: a.topic, seen: true }, { id: id + 0.5, turn: true, t: a.text, k, card: a.card, topic: a.topic, seen: true }] }); }));
-const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
+// earlier chats (desktop's history for this seat): conversations you've had, so they open finished, where they stand in the list. They
+// used to ask their question again: a second copy at the top, typing out an answer you'd already read (Seth, Dec 23)
+queueMicrotask(() => [["Outbound behind pace", "Why is Outbound behind?", "outbound"], ["Where Sales is behind", "Is the rest of Sales behind too?", "lanes"], ["NRR dip in SMB", "Why did NRR dip for small accounts?", "nrr"],
+  ["Q4 hiring plan", "Do we have the headcount to hit Q4?", null, "Sales is two AEs short of what the Q4 number assumes. Ramp is 90 days, so anyone hired after Nov 1 won’t help this year. The gap has to come from Outbound productivity, not headcount."]].forEach(([title, q, k, t], i) => { const a = ANSWERS[k] || {}, id = -40 - i * 2;
+  CHATS.list.push({ id: `h-${i}`, title, msgs: [{ id, me: true, t: q, topic: title, seen: true }, { id: id + 0.5, turn: true, t: t || a.text, k, card: a.card || null, topic: title, seen: true }] }); }));
+// a chat moves up when something is said in it, never because you opened it (Seth, Dec 23: "just cause you click on chat doesn't mean you move up in the list")
+const saveChat = (c) => { const had = CHATS.list.some((x) => x.id === c.id), n = c.msgs.length, said = c.n != null && n > c.n; c.n = n; CHATS.list = had && !said ? CHATS.list.map((x) => (x.id === c.id ? c : x)) : [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
 // what lands in a conversation later (North coming back with where the hand-offs stand): through its own state while it's on
 // screen, straight into the conversation when you've gone elsewhere
 const LIVE = new Map();
 export const PLANNED_M = new Set(); // calls handed off through a plan: their report is in the chat, so Your Day's calls let them go
 if (typeof window !== "undefined") addEventListener("north:planned", (e) => (e.detail || []).forEach((k) => PLANNED_M.add(k)));
-const postLater = (c, m) => { const f = LIVE.get(c.id); if (f) f(m); else { c.msgs = [...(c.msgs || []), m]; saveChat(c); } };
+const postLater = (c, m) => { const f = LIVE.get(c.id); if (f) f(m); else { c.n ??= (c.msgs || []).length; c.msgs = [...(c.msgs || []), m]; saveChat(c); } };
 // handed off: North says it's on it, then comes back in the same conversation with where each one stands (desktop's planBack,
 // chat.jsx). Away from it, the toast's See brings you back to it
 const planBackM = (c, r) => { if (!r || !r.came || !r.came.length) return; const n = r.came.length;
@@ -1369,7 +1375,7 @@ const planBackM = (c, r) => { if (!r || !r.came || !r.came.length) return; const
 const PN_ = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
 export function sendToPeople(to, text, key) { const c = key && CONVS[key] ? CONVS[key]() : CHATS.list.find((x) => x.kind === "people" && x.people && x.people.length === to.length && to.every((k) => x.people.includes(PN_[k])))
     || { id: "c" + Date.now().toString(36), title: to.map((k) => PN_[k]).join(", "), kind: "people", people: to.map((k) => PN_[k]), msgs: [] };
-  c.msgs = [...(c.msgs || []), { id: ++SEQ, me: true, t: text, seen: true }]; saveChat(c); return c.id; }
+  c.n ??= (c.msgs || []).length; c.msgs = [...(c.msgs || []), { id: ++SEQ, me: true, t: text, seen: true }]; saveChat(c); return c.id; }
 export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || (seed && seed.conv && CONVS[seed.conv] ? CONVS[seed.conv]() : null) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
   CHATS.cur = chat.id; // the conversation on screen: a page you open from here can bring you back to it

@@ -285,8 +285,6 @@ const MORE = [["agents", "Agents", null, "agents"], ["pulse", "Company Health", 
 const TEAMS = [[C.purpleT, "Sales", 75], [C.marketing, "Marketing", 100], [C.purpleT, "Onboarding", 80], [C.marketing, "Customer Value", 91], [C.mute, "RevOps", null], [C.marketing, "Product & Eng", 92]];
 // what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
 const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend", "Booked ARR · Outbound", "Why is Outbound behind?"], ["ring", "Where Sales’ $864K gap sits", "Is the rest of Sales behind too?"]];
-// earlier chats (desktop's history for this seat), under this session's own
-const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
 // rows: rise in from the left one after another as the menu opens; leave the same way, bottom first, quicker
@@ -321,7 +319,6 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
         <ul className="mm-l is-chats">
           {CONV_LIST.filter((c) => !c[2]).map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
           {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><NorthLogo size={16} /><span>{c.title}</span></button></motion.li>)}
-          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><NorthLogo size={16} /><span>{l}</span></button></motion.li>)}
         </ul>
         <motion.h6 variants={ROW}>Pinned</motion.h6>
         <ul className="mm-l">{PINNED.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></motion.li>)}</ul>
