@@ -159,6 +159,9 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, proj = null, projLabels = nul
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(all[i]));
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const mtd = mix(color, C.white, 0.45);
+  // tgt: one number is one line for the year; a list is each month against its own, a coral mark over each bar (Seth, Dec 23: the real product drew
+  // December's target across every month, so October looked like a miss when it had beaten its own)
+  const tOf = (i) => (Array.isArray(tgt) ? tgt[i] : tgt), own = Array.isArray(tgt);
   const grid = ticks.filter((t) => t !== lo), N = vals.length, last = N - 1; // any count of months: the newest is the month to date
   return (
     <div className="mo-plot" onPointerMove={onMove} onPointerLeave={onLeave}>
@@ -182,7 +185,10 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, proj = null, projLabels = nul
           </g>
         );
       })}
-      <Target y={Y(tgt)} label={tLabel} p={p} marks={all.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
+      {own ? <g>{tgt.map((t, i) => { if (t == null) return null; const w = bw + 8, g = win(p, 0.5 + (i / tgt.length) * 0.2, 0.8 + (i / tgt.length) * 0.2), L = i === tgt.length - 1;
+          return <g key={`t${i}`} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}><rect x={MX(i) - (w / 2) * g} y={Y(t) - 1} width={w * g} height="2" rx="1" fill={C.target} stroke={C.paper} strokeWidth="1" paintOrder="stroke" />
+            {L && tLabel && <text x={Math.min(CW, MX(i) + w / 2)} y={Y(t) - 8} textAnchor="end" fontSize="11" fontWeight="600" fill={C.target} opacity={g} stroke={C.paper} strokeWidth="3" paintOrder="stroke">{tLabel}</text>}</g>; })}</g>
+        : <Target y={Y(tgt)} label={tLabel} p={p} marks={all.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />}
       {ghost && (() => { const x = MX(last) - bw / 2, yL = Y(vals[last]), yG = clamp(Y(ghost.v), top - 4, base), up = yG < yL;
         return <g pointerEvents="none">
           {up ? <rect x={x + 0.5} y={yG} width={bw - 1} height={yL - yG} rx="2" fill="none" stroke={ghost.col} strokeWidth="1" strokeDasharray="3 2" />
@@ -195,7 +201,7 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, proj = null, projLabels = nul
     : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(all[hov]) : 0} tip={hov == null ? {} : {
       eyebrow: hov === last ? <><i className="tip-sw" style={{ background: mtd }} />{labels[last]} · month to date</> : hov > last ? <><i className="tip-sw" style={{ border: `0.75px dashed ${C.navy}` }} />{labs[hov]} · at this rate</> : labs[hov],
       title: valFmt(all[hov]),
-      rows: [...(hov > 0 ? [{ k: `vs ${labs[hov - 1]}`, v: `${all[hov] >= all[hov - 1] ? "+" : "−"}${valFmt(Math.abs(all[hov] - all[hov - 1]))}`, vc: moveColor(all[hov] - all[hov - 1], better) }] : []), { k: all[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - all[hov])) }],
+      rows: [...(hov > 0 ? [{ k: `vs ${labs[hov - 1]}`, v: `${all[hov] >= all[hov - 1] ? "+" : "−"}${valFmt(Math.abs(all[hov] - all[hov - 1]))}`, vc: moveColor(all[hov] - all[hov - 1], better) }] : []), ...(tOf(hov) == null ? [] : [{ k: all[hov] >= tOf(hov) ? "Over target" : "To target", v: valFmt(Math.abs(tOf(hov) - all[hov])) }])],
     }} />}
     </div>
   );

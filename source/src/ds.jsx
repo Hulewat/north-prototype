@@ -260,6 +260,7 @@ const ROWS = [["Category A", 58, "58"], ["Category B", 41, "41"], ["Category C",
 // each type: what it's for, and its forms, each the product's own component
 export const TYPES = {
   Column: [
+    ["Monthly, each against its own target", () => <Team n={6}>{(p) => <MonthlyBars p={p} vals={[24, 28, 27.5, 31.5, 25, 17]} lo={0} hi={40} ticks={[0, 10, 20, 30, 40]} tgt={[26, 27, 28.5, 29.5, 31, 33]} tLabel="Target 33" color={C.navyFill} />}</Team>],
     ["Monthly, against a target", () => <Team n={6}>{(p) => <MonthlyBars p={p} vals={[24, 26, 27.5, 29.5, 31, 33]} lo={0} hi={40} ticks={[0, 10, 20, 30, 40]} tgt={36} tLabel="Target 36" color={C.navyFill} />}</Team>],
     ["Any count, the live period lighter", () => <Team n={12}>{(p) => <Bars p={p} cols={one([22, 17, 16, 18, 23, 17, 14, 29, 37, 19, 19, 14], C.navyFill, 11)} hi={40} ticks={[0, 10, 20, 30, 40]} now={11} />}</Team>],
   ],

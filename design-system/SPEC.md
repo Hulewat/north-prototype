@@ -275,6 +275,10 @@ All charts share one grammar ([`open-charts.jsx` · `export const geo`](../sourc
   logos, expansion, downgrades, churn) that sum to the heading, with "Everything else" worked out, never typed. Hovering a row
   shows the chart without it ([`App.jsx` · `moverList`](../source/src/App.jsx), `KINDS`, `Drill`).
 
+Targets: one number draws one line for the year; a list of targets draws each month's own, a coral mark over each bar
+([`open-charts.jsx` · `MonthlyBars`](../source/src/open-charts.jsx), `tgt`). When targets change by month, always pass the list:
+one line would call a month a miss when it beat its own.
+
 ### 4.2 The chart set
 Each chart is one component. Use these, not a library's defaults.
 
@@ -303,6 +307,27 @@ Each chart is one component. Use these, not a library's defaults.
 To render each chat chart on demand: open the dials (D) and use the **▶ Chat: …** actions at the bottom of the panel.
 
 ---
+
+### 4.3 How North answers
+
+What the model writes, and what goes with it. In the full chat an answer's chart has no box: no border, no corners, both edges on the
+words' own ([`shell.html` · `.cc.is-flat`](../source/src/shell.html)). The bordered card belongs to the narrow side chat only.
+
+- **Answer first.** The first sentence answers what was asked, with the number if there is one. No line about scope, dates or assumptions before it; if the scope matters it goes under the chart's title.
+- **As long as the question.** A quick question gets a line or two. "Break it down" gets more. Each paragraph has to add something the chart doesn't show; when it doesn't, it's cut. Past about a screen it's a doc: say the short version and offer to open the rest.
+- **One chart, and it shows the answer.** It comes straight after the first words, never at the end. If the answer is where ARR lands, the chart shows where it lands. A second chart only when the question has two parts, never two of the same number. Which chart: "Picking a chart".
+- **A table is for looking things up.** Use one when they ask for the list or the months. Otherwise draw the one that matters and keep the grid behind the full view.
+- **Say what to do, when there's something to do.** The move, what it's worth, and one button. A plain fact doesn't need one.
+- **North is "I".** It never talks about North, its agents, access, tools or systems as someone else, and nothing from behind the scenes shows (a status, a field name, a CRM stage, a raw deal name).
+- **When it can't answer, it says so in a sentence,** gives what it does know for sure, and offers to get the rest. Never a table of partial counts with a warning not to trust it.
+- **It never acts unasked.** Nothing goes on someone's list, to a person or into a system until they say so, and North doesn't hand its own work back to them.
+- **The same number everywhere.** One source per number across answers, the Dashboard and the sidebar. When sources disagree North picks one and doesn't show the working. Test records never count.
+- **Plain writing.** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold at most once.
+- **Under every answer, the same row:** the main button on the left, the icons on the right. No suggested questions, no words between the icons.
+
+**Asking about something on screen:** K, and a click on a chart's tooltip, open the same small bubble at the pointer with the thing
+already in it, never the side chat with an old conversation ([`chat.jsx` · `summon`](../source/src/chat.jsx)). Clicking a row in an answer's
+table does nothing. A new chat starts empty: no subject carries over.
 
 ## 5. Window sizes and devices
 

@@ -1296,7 +1296,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 }
 /* the sidebar's Ask North row is where chat lives when it's closed */
 /* never beside a lit conversation (Seth, Dec 22) */
-.chat-open:not(.chat-thread) .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
+.ask-page:not(.chat-thread) .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
 .nav-row.is-ask .nav-ico { position: relative; }
 /* North's mark (wordmark + Ask North). Hover on Ask North: the spokes push out one after another and come back; the chevron lifts */
 .north-logo { display: block; overflow: visible; }
@@ -10672,6 +10672,79 @@ a.st-av:focus-visible { outline: none; }
 .sv2 .mst-me .mst-role { display: none; }
 .sv2 .mst-pro .mtm-r > em { font-size: 15px; line-height: 20px; color: var(--slate); }
 .sv2 .mst-pro .mst-to { gap: 10px; }
+/* ---- try it before you commit (tryit.jsx) */
+.try { color: var(--navy); }
+.cc.is-try .cc-body { overflow: visible; }
+.try-big em { font-style: normal; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--slate); margin-bottom: 10px; font-variant-numeric: tabular-nums; } .try-big em.is-good { color: var(--teal); }
+.try-big > span:first-child { font-variant-numeric: tabular-nums; }
+.try-ticks { display: block; width: 100%; height: auto; margin-top: 24px; overflow: visible; }
+.try-tk0 { fill: rgba(9,53,85,.07); }
+.try-tk { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.22,1,.36,1) calc(var(--d) * 9ms), opacity .24s ease, fill .24s ease; }
+.try-rows { list-style: none; margin: 28px 0 0; padding: 0; }
+.try-rows li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 0; box-sizing: border-box; border-top: .5px solid var(--line); cursor: pointer; }
+.try-rows li:first-child { border-top: 0; }
+.try-rows li.is-set { cursor: default; }
+.try-rows li > i { flex: none; width: 10px; height: 10px; border-radius: 1px; }
+.try-rows li > div { flex: 1; min-width: 0; }
+.try-rows b { display: block; font-size: 15px; line-height: 20px; font-weight: 500; }
+.try-rows small { display: block; overflow: hidden; font-size: 14px; line-height: 20px; color: var(--slate); text-wrap: pretty; } .try-rows small span { display: block; padding-top: 2px; }
+.try-rows em { flex: none; font-style: normal; font-size: 15px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.try-rows.is-one li { padding: 10px 14px; margin: 0 -14px; border-top: 0; border-radius: 6px; transition: background-color .24s ease; } .try-rows.is-one li.is-on { background: rgba(9,53,85,.07); }
+.try-rows.is-one li + li { margin-top: 2px; }
+.try-rows.is-one li:not(.is-on) em { color: var(--slate); font-weight: 400; }
+.try-lb { position: relative; display: flex; gap: 4px; height: 96px; } .try-lb > i { flex: 1; border-radius: 1px; background: rgba(9,53,85,.07); transition: background-color .28s ease calc(var(--d) * 7ms); }
+.try-lb > i.is-pace { background-color: var(--coral); }
+.try-lb > i:not(.is-on):not(.is-pace), .try-pull.is-sam .try-lb > i { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
+.try-say { overflow: hidden; scroll-margin-bottom: 150px; } .try-say > div { position: relative; display: flex; gap: 12px; padding-top: 16px; } .try-say > div > :first-child { flex: none; margin-top: 2px; }
+.try-say p { margin: 0; flex: 1; min-width: 0; font-size: 15px; line-height: 24px; color: var(--ink); max-width: 72ch; text-wrap: pretty; } .try-say.is-phone > div { padding: 0 0 0 4px; }
+/* the rows are the product's chart rows (.cc-trow, the phone's .nmc-row): 14, the name regular, the figure semibold */
+.try-r b { font-size: 14px; line-height: 20px; font-weight: 400; } .try-r em { font-size: 14px; line-height: 20px; font-weight: 600; } .try-r .try-swap { font-size: 14px !important; } .try-add b { font-weight: 500; }
+.try-moves { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; } .ch-acts > .try-moves { margin-right: auto; }
+.try-b { flex: none; height: 38px; padding: 0 18px; border: 0; border-radius: 6px; font: 500 15px/20px var(--font); white-space: nowrap; cursor: pointer; } .try-b.is-out { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } .try-b.is-out:hover { background: rgba(9,53,85,.05); }
+.try-moves.is-phone .try-b { height: 32px; border-radius: 4px; padding: 0 13px; font-size: 13px; line-height: 16px; } .try-moves.is-phone .try-b.cc-btn { background: var(--navy) !important; color: #fff !important; }
+.try.is-phone .try-ask.is-row { flex-direction: column; align-items: flex-start; gap: 10px; } .try.is-phone .try-ask.is-row:has(> em) { flex-direction: row; align-items: baseline; } .try-ask button { white-space: nowrap; }
+.try-two { display: grid; gap: 20px; margin-top: 10px; } .try-vs > b { display: block; } .try-vs > p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 10px; } .try-vs b { color: var(--navy); font-size: 14px; line-height: 20px; font-weight: 500; } .try-vs em { color: var(--navy); font-style: normal; font-size: 32px; line-height: 36px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.try-vs .try-lb { height: 44px; }
+.try-vs em { display: inline-flex; align-items: center; gap: 8px; } .try-vs em { font-variant-numeric: normal !important; } .try-vs em s { text-decoration: none; color: var(--slate); } .try-vs em svg { color: var(--slate); }
+.try-lb > i.is-add { background-color: #5b86b5; } .try-pull.is-sam .try-lb > i.is-on { background-color: #5b86b5; } .try-lb > i.is-less { background-color: rgba(91,134,181,.32); }
+.try-vs p.try-cap { position: relative; display: block; height: 16px; margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-vs .try-cap b { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; line-height: 16px; color: var(--coral-deep); }
+.try-ask.is-row { align-items: center; margin-top: 24px; } .try:not(.is-phone) .try-ask.is-row:last-child { margin-bottom: 16px; }
+.ch-msg:has(.try):has(~ .ch-msg) { min-height: 0 !important; } /* the height it holds while you try things goes once the chat moves on */
+.nmc-north:has(.try .is-plan):not(:has(~ *)) { padding-bottom: 128px; } .try-read { position: relative; } .try-read [data-k] { transition: opacity .2s, background-color .28s ease calc(var(--d) * 7ms); } .try-read .is-off { opacity: .45; } .try-tip { bottom: calc(100% + 8px); min-width: 0; pointer-events: none; }
+/* demos there are, against the demos the hires need */
+.try-need { margin-top: 22px; } .try-need .try-lb { height: 112px; } .try-need p.try-cap { font-size: 13px; line-height: 16px; color: var(--slate); position: relative; height: 16px; margin: 8px 0 0; } .try-need .try-cap b { position: absolute; top: 0; white-space: nowrap; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--coral-deep); }
+.try-room { position: relative; display: flex; margin-right: -5px; } .try-room > span { flex: 2 1 0; min-width: 0; overflow: hidden; } .try-room > span + span { flex-grow: .0001; opacity: 0; transition: flex-grow .6s cubic-bezier(.32,.72,0,1), opacity .4s; } .try-need.is-open .try-room > span + span { flex-grow: 1; opacity: 1; }
+.try-room .try-lb { gap: 0; } .try-room .try-lb > i { flex: 1 1 0; margin-right: calc(100% / var(--n) * .31); } .try-room > span { --n: 40; } .try-room > span + span { --n: 20; } .try.is-phone .try-room > span { --n: 20; } .try.is-phone .try-room > span + span { --n: 10; }
+.try-goal { position: absolute; top: 0; bottom: 0; border-radius: 1px; background-color: var(--coral); box-shadow: 0 0 0 .5px var(--coral); } .try-l { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .try-room > span + span { transition: none; } }
+.try.is-phone .try-need { margin-top: 18px; } .try.is-phone .try-need .try-lb { height: 84px; }
+.try-ask { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 28px; font-size: 14px; line-height: 20px; } .try-ask b { font-weight: 500; text-wrap: pretty; } .try-ask em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.try-pull { position: relative; margin-top: 14px; } .try-pull .try-lb { height: 24px; } .try:not(.is-phone) .try-pull:last-child { margin-bottom: 20px; } .try-pull input { position: absolute; left: 0; top: -14px; width: 100%; height: 52px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.try-pull .try-lb > i { transform-origin: 50% 100%; } .try-pull .try-lb > i.is-hand { transform: scaleY(1.14); } /* where you are: the last bar stands taller, never a line laid over it */
+.try-pull p { position: relative; display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); pointer-events: none; } .try-pull p b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 500; color: var(--coral-deep); }
+.try-land { position: relative; } .try-land .try-ticks { height: 112px; overflow: hidden; }
+.try-land p { position: relative; display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-land p b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 500; color: var(--coral-deep); }
+.try-rows.is-plan { margin: 24px -14px 0; }
+.try-rows.is-plan li { position: relative; display: block; min-height: 0; padding: 0; border: 0; cursor: default; overflow: hidden; } .try-rows.is-plan li + li::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; border-top: .5px solid var(--line); }
+.try-r { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; padding: 0 14px; border-radius: 6px; cursor: pointer; } .try-r.is-still { cursor: default; }
+.try-add { border: 0; background: none; color: var(--navy); font: inherit; text-align: left; } .try-add > i { width: 14px !important; height: 14px !important; margin: 0 -2px; display: grid; place-items: center; }
+.try-r > i { flex: none; width: 10px; height: 10px; border-radius: 1px; } .try-r b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.try-r.is-own { margin: 0; cursor: text; } .is-own > i { flex: none; width: 14px !important; height: 14px !important; margin: 0 -2px; display: grid; place-items: center; }
+.is-own input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; font: 500 14px/20px var(--font); color: var(--navy); caret-color: var(--navy); } .is-own input::placeholder { color: var(--navy); opacity: 1; } .is-own input:focus::placeholder { color: var(--faint); font-weight: 400; }
+.try.is-phone .is-own input { font-size: 16px; height: 32px; }
+.try-swap { flex: none; min-width: 44px; text-align: right; border: 0; padding: 0; background: none; font: 500 15px/20px var(--font); color: var(--slate); cursor: pointer; } .try-r:hover .try-swap { color: var(--navy); }
+.try-open { overflow: hidden; }
+.try-others { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 20px 36px; } .try-others .try-b { height: 34px; padding: 0 12px; font-size: 14px; } .try-others .try-b em { margin-left: 8px; font-size: 14px; }
+.try.is-phone .try-others { padding: 6px 17px 18px; } .try.is-phone .try-others .try-b { height: 36px; border-radius: 4px; font-size: 13px; } .try.is-phone .try-others .try-b em { font-size: 13px; }
+/* the phone's */
+.try.is-phone .try-big { margin: 0 0 0 -2px; display: block; } .try.is-phone .try-big > span:first-child { display: block; font-size: 40px; line-height: 44px; } .try.is-phone .try-big em { display: block; margin: 4px 0 0 2px; font-size: 13px; line-height: 18px; }
+.try.is-phone .try-ticks { margin-top: 18px; height: 84px; } .try.is-phone .is-plan { margin: 16px -17px 0; border-top: .5px solid var(--line); } .try.is-phone .is-plan li + li::before { left: 0; right: 0; } .try.is-phone .try-r { height: auto; min-height: 44px; padding: 6px 17px; border-radius: 0; box-sizing: border-box; } .try.is-phone .try-r b { white-space: normal; text-wrap: pretty; } .try.is-phone .try-swap { min-width: 0; display: grid; } .try.is-phone .try-rows { margin-top: 16px; }
+.try.is-phone .try-rows:not(.is-plan) li { min-height: 60px; }
+.try.is-phone { margin-top: 18px; padding-bottom: 0; } .try.is-phone > :not(.is-plan):last-child { margin-bottom: 18px; } .try.is-phone { display: flow-root; } /* the card holds its own spacing: a margin leaking out of it slid the foot off the card and left a strip between them (Seth, Dec 23) */
+.try.is-phone .try-rows:not(.is-plan) li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-content: center; gap: 0 12px; } .try.is-phone .try-rows:not(.is-plan) li > div { display: contents; } .try.is-phone .try-rows small { grid-column: 2 / -1; grid-row: 2; }
+.try.is-phone .try-rows:not(.is-plan) li:not(:has(> i)) { grid-template-columns: minmax(0, 1fr) auto; } .try.is-phone .try-rows:not(.is-plan) li:not(:has(> i)) small { grid-column: 1 / -1; }
+.try.is-phone .try-vs em { font-size: 26px; line-height: 30px; } .try.is-phone .try-vs .try-lb { height: 44px; }
+@media (prefers-reduced-motion: reduce) { .try-tk, .try-lb > i, .try-rungs i { transition: none; } }
 
 @keyframes ty-b { to { visibility: hidden; } }
 @keyframes sp-sheen { from { background-position: -60px 0; } to { background-position: calc(100% + 60px) 0; } }

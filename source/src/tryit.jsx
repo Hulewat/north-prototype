@@ -155,16 +155,19 @@ function Sam({ s, phone }) {
   </>; }
 
 // one question: do we have enough demos to keep them busy? The bars are the demos there are, and they never change; what you pick moves the
-// coral bar, the demos that many AEs need. The answer is the headline: short, enough or to spare
+// coral bar, the demos that many AEs need. The headline is that number, counting as it moves
+// the chart is as wide as the demos in play: 40, and when three need 60 it opens to make room for the 20 that aren't there (Seth, Dec 23: "it had
+// this awesome animation where it opened up and got wider"). The coral bar is one bar that travels; nothing changes colour in place
 function Hire({ s, phone }) {
-  const per = phone ? 2 : 1, N = (3 * FULL) / per, need = s.n * FULL, gi = need / per - 1, d = HAVE - need, big = d < 0 ? `${-d} demos short` : d ? `${d} demos to spare` : "Enough demos";
+  const per = phone ? 2 : 1, need = s.n * FULL, tot = Math.max(HAVE, need), d = HAVE - need, big = useTween(need), cost = useTween(s.n * 12), P = (100 / tot) * per;
+  const block = (k, n) => <span className="try-lb">{Array.from({ length: n / per }, (_, i) => <i key={i} data-k={k} className={`grain${k === "have" ? " is-on" : ""}`} style={{ "--d": 0 }} />)}</span>;
   return <>
-    <div className="cc-big try-big is-words"><AnimatePresence mode="popLayout" initial={false}><motion.span key={big} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{big}</motion.span></AnimatePresence></div>
-    <div className="try-need"><Read tips={{ have: ["Demos we have a month", "40"], gap: ["Missing", `${-d} demos`], goal: [`${["", "One needs", "Two need", "Three need"][s.n]}`, `${need} demos`] }}><div className="try-lb">{Array.from({ length: N }, (_, i) => { const on = (i + 1) * per <= HAVE;
-      return <i key={i} data-k={i === gi ? "goal" : on ? "have" : i < gi ? "gap" : ""} className={`grain${i === gi ? " is-pace" : on ? " is-on" : ""}`} style={{ "--d": Math.abs(i - gi) }} />; })}</div></Read>
-      <p className="try-cap"><motion.b initial={false} animate={{ left: `${((gi + 0.5) / N) * 100}%`, x: s.n > 2 ? "-94%" : "-50%" }} transition={TM.open}>{need} demos needed</motion.b></p></div>
+    <Big v={`${Math.round(big)} demos`} />
+    <div className={`try-need${s.n > 2 ? " is-open" : ""}`}><Read tips={{ have: ["Demos we have a month", "40"], ...(d < 0 ? { gap: ["Missing", `${-d} demos`] } : {}), goal: [["", "One needs", "Two need", "Three need"][s.n], `${need} demos`] }}>
+      <div className="try-room"><span>{block("have", HAVE)}</span><span>{block("gap", FULL)}</span><motion.i className="try-goal grain" data-k="goal" initial={false} animate={{ left: `${(need / per - 1) * P}%`, width: `${P * 0.69}%` }} transition={TM.slide} /></div></Read>
+      <p className="try-cap"><span>We have {HAVE}</span><motion.b initial={false} animate={{ left: `${(need / per - 1) * P + P * 0.345}%`, x: s.n > 1 ? "-88%" : "-50%" }} transition={TM.slide}>Needed</motion.b></p></div>
     <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>
-    <div className="try-ask is-row"><b>Cost, from January</b><em>${s.n * 12}K a month</em></div>
+    <div className="try-ask is-row"><b>Cost, from January</b><em>${Math.round(cost)}K a month</em></div>
   </>; }
 
 const sayOf = (k, s) => k === "path" ? pathSay(s) : k === "sam" ? samSay(s) : hireSay(s);
@@ -184,7 +187,7 @@ export function TrySay({ k, phone }) { const s = useTry(k), own = !s.done && s.t
 // as the outlined button, there from the start (Seth, Dec 23)
 export function TryMove({ k, phone }) { const s = useTry(k), l = CALLS[k].move(s), fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: TM.out } }, transition: { duration: TM.fade } };
   return <span className={`try-moves${phone ? " is-phone" : ""}`} {...still}><AnimatePresence mode="popLayout" initial={false}>{s.done ? <motion.button key="undo" type="button" className="try-b is-out" {...fade} onClick={() => set(k, {})}>Undo</motion.button>
-    : [l && <motion.button key="go" type="button" className="cc-btn try-b" {...fade} onClick={() => { S[k] = { ...S[k], done: true }; subs.forEach((f) => f()); }}>{l}</motion.button>,
+    : [l && <motion.button key="go" type="button" className="cc-btn try-b" {...fade} style={k === "hire" ? { minWidth: phone ? 90 : 116 } : undefined} onClick={() => { S[k] = { ...S[k], done: true }; subs.forEach((f) => f()); }}><AnimatePresence mode="popLayout" initial={false}><motion.span key={l} className="try-l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{l}</motion.span></AnimatePresence></motion.button>,
       // North's pick, then back to yours: the two flip, so you can compare them, and the button never goes away under you
       CALLS[k].isPick(s) ? s.mine && <motion.button key="mine" type="button" className="try-b is-out" {...fade} onClick={() => set(k, { ...s.mine, mine: null })}>Back to mine</motion.button>
         : <motion.button key="pick" type="button" className="try-b is-out" {...fade} onClick={() => { const { mine, tried, done, ...now } = s; set(k, { ...CALLS[k].pick, mine: now }); }}>North’s pick</motion.button>]}</AnimatePresence></span>; }
