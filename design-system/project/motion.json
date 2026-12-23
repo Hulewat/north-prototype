@@ -1746,6 +1746,62 @@
       "targets": ".chat-shell"
     },
     {
+      "key": "tryIt.count",
+      "label": "The headline counts to its new number (s)",
+      "type": "number",
+      "value": 0.5,
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "targets": ".is-try"
+    },
+    {
+      "key": "tryIt.fade",
+      "label": "Words and tooltips fade in (s)",
+      "type": "number",
+      "value": 0.24,
+      "min": 0,
+      "max": 1,
+      "step": 0.02,
+      "targets": ".is-try"
+    },
+    {
+      "key": "tryIt.out",
+      "label": "Words and tooltips fade out (s)",
+      "type": "number",
+      "value": 0.12,
+      "min": 0,
+      "max": 1,
+      "step": 0.02,
+      "targets": ".is-try"
+    },
+    {
+      "key": "tryIt.slide",
+      "label": "Marks slide and the chart opens wider",
+      "type": "easing",
+      "duration": 0.6,
+      "ease": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "targets": ".is-try"
+    },
+    {
+      "key": "tryIt.open",
+      "label": "A row opens",
+      "type": "easing",
+      "duration": 0.32,
+      "ease": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "targets": ".is-try"
+    },
+    {
       "key": "compactRow",
       "label": "Home: compact tile height past 8 (px)",
       "type": "number",

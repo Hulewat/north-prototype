@@ -3901,7 +3901,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   useEffect(() => { const t = setTimeout(trackTopic, 80); return () => clearTimeout(t); }, [msgs.length, state, topicKey]); // a live answer can rename its topic after you ask
   // another conversation, or a new one, in the full chat: the talk side turns (turn.js). The list keeps what you picked lit at once
   const talkTurn = (to, fn, after) => { if (stRef.current === "full" && to !== shown) return turn("talk", { change: fn, after }); fn(); if (after) setTimeout(after, 60); };
-  const pickChat0 = (id) => { stick.current = true; setChat(id); setCont(null); requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }); focusInput(); };
+  const pickChat0 = (id) => { stick.current = true; setChat(id); setCont(null); requestAnimationFrame(() => { const el = listRef.current; if (!el) return;
+    // a call you can try opens at its question, so the number it's about is on screen; every other chat opens at its latest words
+    if (el.querySelector(".is-try") && el.querySelectorAll(".ch-user").length === 1) { stick.current = false; el.scrollTop = 0; } else el.scrollTop = el.scrollHeight; }); focusInput(); };
   const pickChat = (id) => talkTurn(id, () => pickChat0(id));
   // a conversation picked in the sidebar: in the chat it turns in place; from a page the chat opens as Ask North with it (one sidebar,
   // your conversations under its menu, as Claude keeps Recents: Seth, Dec 21 "lets make the fixes")

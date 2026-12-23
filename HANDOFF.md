@@ -389,6 +389,20 @@ words' own, and its star and full screen icons at its top right ([`shell.html` �
 already in it, never the side chat with an old conversation ([`chat.jsx` · `summon`](source/src/chat.jsx)). Clicking a row in an answer's
 table does nothing. A new chat starts empty: no subject carries over.
 
+### 4.4 A call you can try
+
+Some calls open as something you try before you decide, not an answer to accept (Seth, Dec 23). Three examples, all sample data:
+Getting to $40M (swap, remove or add moves), Move Sam back to Outbound (a slider), How many AEs to hire (one, two or three).
+It's the full chat's card with controls under the chart ([`tryit.jsx` · `TryIt`](source/src/tryit.jsx)).
+
+- **The headline is the number that decides it,** and it counts to its new value. It never says a verdict ("Enough demos").
+- **Every choice changes the chart, in place.** Marks slide and the chart opens wider when more is added; nothing repaints, and the chat holds still.
+- **Outlined buttons for the choices,** each with what it's worth. A choice between a few amounts is the segmented control.
+- **One navy button on the left** says what you'd be doing ("Hire two"), with "North's pick" outlined beside it. North shows its pick only when asked, with one line under the buttons saying why.
+- **Typing your own move works** when North can size it from what was typed. When it can't, it asks for the one thing it needs and never makes a number up.
+- **Pressing the button hands it over** and says when North will come back with how it turned out.
+- Timings: `tryIt` in [`motion-spec.js`](source/src/motion-spec.js).
+
 ## 5. Window sizes and devices
 
 One product, laid out for the room it has. Resizing never moves you: a window narrowed or widened stays on its page.

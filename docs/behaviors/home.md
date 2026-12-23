@@ -101,6 +101,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - the agents' takes as the phone draws them (mchat.jsx Calls): the same moves and the same state as desktop's list, so the phone's Your Day has every task desktop's has (Seth, Dec 21: "yes match desktop") — [L839](../../source/src/goals.jsx#L839) `export const takeItems = () => needsOf(S).filter((x) => x.take && !S.own[x.id]).map((x) =>`
 - with no list on screen (a team page, a deck), "take care of these" plans everything that needs her — [L842](../../source/src/goals.jsx#L842) `if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.qu`
 - the row for it on Your Day: who asked, the task, and Open (its meeting opens where the task's card is) — [L844](../../source/src/goals.jsx#L844) `const CAL_I = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentC`
+- the system's toast, never words squeezed under the list (Seth, Dec 23: "this undo is wrong") — [L864](../../source/src/goals.jsx#L864) `const onAside = (it) => dispatchEvent(new CustomEvent("north:toast", { detail: { t: "Set a`
 - three at a time: hers first, then the row of things the agents can take; anything past three waits under "N more" the list counts what the title counts: hers, then what an agent can take, every one a row of its own; "See N more" is all the rest of them, so three shown and N more always make the title's number (Seth, Dec 20: "All 7 of what ... and it says see 1 more") — [L870](../../source/src/goals.jsx#L870) `const openT = theirs.filter((x) => !st.own[x.id]);`
 - her calls coming back after In progress arrive the same way, row by row — [L881](../../source/src/goals.jsx#L881) `const back = useRef(false); // her calls coming back after In progress arrive the same way`
 - a hand-off finishing leaves In progress and lands by Agents in the sidebar, the one place finished work comes back to — [L884](../../source/src/goals.jsx#L884) `const told = useRef(null);`
@@ -111,8 +112,8 @@ Each note: what it does, then where. Read the linked line for exact values.
 - Your Day's own list, not a meeting's — [L898](../../source/src/goals.jsx#L898) `useEffect(() => { if (only) return; /* Your Day's own list, not a meeting's */ const f = (`
 - what North can hand off from here: every one with a recommendation someone can act on, hers and the agents'. Always the list's last row, so the way to hand them all off is never behind "N more" — [L905](../../source/src/goals.jsx#L905) `const ways = only ? [] : [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt).filt`
 - first: all of them at once, then each one (Seth, Dec 20: "the hand off all should sit at the top ... its weird to have see 2 more and then hand off all") — [L917](../../source/src/goals.jsx#L917) `<AnimatePresence initial={false}>{bundle && <TakeRow key="takes" ways={ways} total={[...mi`
-- In progress lives on Work now (every step, and a way to change it); Home no longer runs the strip — [L929](../../source/src/goals.jsx#L929) `</section>);`
-- what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here — [L932](../../source/src/goals.jsx#L932) `const moveOf = (k) => ALL_MOVES().find((mv) => mv.k === k);`
+- In progress lives on Work now (every step, and a way to change it); Home no longer runs the strip — [L928](../../source/src/goals.jsx#L928) `</section>);`
+- what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here — [L931](../../source/src/goals.jsx#L931) `const moveOf = (k) => ALL_MOVES().find((mv) => mv.k === k);`
 
 ## home-work.jsx
 

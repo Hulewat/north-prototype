@@ -235,6 +235,13 @@ const SPEC = {
     obSpacing: ["First run: answers between offers", [2, 1, 5, 1]],
     obPeekMs: ["First run: topics strip opens itself for (ms)", [3600, 800, 8000, 100]],
   }, ".chat-shell"],
+  tryIt: ["A call you can try", {
+    count: ["The headline counts to its new number (s)", [0.5, 0, 2, 0.05]],
+    fade: ["Words and tooltips fade in (s)", [0.24, 0, 1, 0.02]],
+    out: ["Words and tooltips fade out (s)", [0.12, 0, 1, 0.02]],
+    slide: ["Marks slide and the chart opens wider", { type: "easing", duration: 0.6, ease: [0.32, 0.72, 0, 1] }],
+    open: ["A row opens", { type: "easing", duration: 0.32, ease: [0.32, 0.72, 0, 1] }],
+  }, ".is-try"],
   askOutbound: ["▶ Chat: spike chart (Booked ARR · Outbound)", { type: "action" }],
   askYear: ["▶ Chat: tick chart (Path to $40M)", { type: "action" }],
   askLanes: ["▶ Chat: ring chart (Where Sales is behind)", { type: "action" }],

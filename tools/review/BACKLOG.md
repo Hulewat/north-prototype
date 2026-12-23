@@ -9,8 +9,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Seth, Dec 23: "i like this idea if it makes sense") Try it before you commit, on Path to $40M: each row is a switch, the bars and the gap
-  answer as you try, each try shows its cost, North's pick comes after. Preview first.
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).

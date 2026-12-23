@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`f36d38a`](https://github.com/Hulewat/north-prototype/commit/f36d38a25e786472348f7f6ca8ba95e84711ab36). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -114,11 +114,13 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `--sx` | `cubic-bezier(.32,.72,0,1)` | Nov 18 | Nov 18 · [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) |
 | `--side-d` | `.3s` | Dec 22 **new** | Dec 22 · [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) |
 | `--bubble` | `var(--tray)` | Nov 18 | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
+| `--sab` | `env(safe-area-inset-bottom, 0px)` | Dec 23 **new** | Dec 23 · [`6681dd9`](https://github.com/Hulewat/north-prototype/commit/6681dd943ea0ad0b717126aaa90c036879122376) |
 
 ## Every token change, newest first
 
 | Day | Token | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 23 | `--sab` | (new) | `env(safe-area-inset-bottom, 0px)` | [`6681dd9`](https://github.com/Hulewat/north-prototype/commit/6681dd943ea0ad0b717126aaa90c036879122376) Phone: the chat bar sits on the keyboard, and the last line of an answer never rests in the fade; lint 62 |
 | Dec 22 | `--side-d` | (new) | `.3s` | [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) The sidebar folds lighter; Your Day's list sits on the ask bar's edges, 16 under it, and the hand-off card lights from the cursor (Seth, Dec… |
 | Dec 20 | `--mark-mist` | (new) | `#b9d3e8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one… |
 | Dec 20 | `--mark-pale` | (new) | `#e6f0f8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) |

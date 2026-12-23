@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`f36d38a`](https://github.com/Hulewat/north-prototype/commit/f36d38a25e786472348f7f6ca8ba95e84711ab36). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -312,6 +312,43 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 |---|---|---|
 | A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the… | Dec 4 | Dec 4 · [`e275aa9`](https://github.com/Hulewat/north-prototype/commit/e275aa98c71013d236d07121a7fa57fbad216cd3) |
 
+### How North answers
+
+| Rule | Since | Last changed |
+|---|---|---|
+| The real product answered "Where does ARR land this year?" with about 300 words, a table and two charts of the same number, none showing where it… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **Answer first** The first sentence answers what was asked, with the number if there is one. No line about scope, dates or assumptions… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **As long as the question** A quick question gets a line or two. "Break it down" gets more. Each paragraph has to add something the chart doesn't… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **One chart, and it shows the answer** It comes straight after the first words, never at the end. If the answer is where ARR lands, the chart shows where it… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **A table is for looking things up** Use one when they ask for the list or the months. Otherwise draw the one that matters and keep the grid behind the full… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **Say what to do, when there's something to do** The move, what it's worth, and one button. A plain fact doesn't need one. | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **North is "I"** It never talks about North, its agents, access, tools or systems as someone else, and nothing from behind the scenes… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **When it can't answer, it says so in a sentence,** gives what it does know for sure, and offers to get the rest. Never a table of partial counts with a warning not to… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **It never acts unasked** Nothing goes on someone's list, to a person or into a system until they say so, and North doesn't hand its own work back… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **The same number everywhere** One source per number across answers, the Dashboard and the sidebar. When sources disagree North picks one and doesn't… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **Plain writing** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+| **Under every answer, the same row** the main button on the left, the icons on the right. No suggested questions, no words between the icons. | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
+
+### Picking a chart
+
+| Rule | Since | Last changed |
+|---|---|---|
+| Two charts took five rounds between them because each started from the numbers it had, not the question it was asked. Which chart answers which… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Start from the question** Say it in one sentence, the way the person would. That sentence picks the chart, and its short form is the title ("Move… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Check the question is true** Read what the product already says about the decision before drawing it. The AE chart said 40 demos were waiting for… | Dec 23 | Dec 23 · [`9068ba8`](https://github.com/Hulewat/north-prototype/commit/9068ba826e923dd3aff0467827452266f907d429) |
+| **The headline is the number** "60 demos", counting as it changes. What it means is North's line under the chart, never a verdict over it ("Enough… | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) |
+| **One card, one question** A second decision, however related, gets its own card ("what is Sam in here?" on how many AEs to hire). | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **A move shows before and after** Every team or number it touches gets its own bar, today and after, each against its own target. Never one plan's total… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Real units, and the target says its number** $1.31M to $1.15M against a $1.03M target, 40 demos against 60 needed. A percent never stands alone; the reader has to… | Dec 23 | Dec 23 · [`09b543f`](https://github.com/Hulewat/north-prototype/commit/09b543fc6ec27bf2695b7af4263f7941afda2896) |
+| **A color means one thing on the whole card** Navy is what's there today, light blue is what the change adds, the same blue faint is what leaves, coral is only the… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Say it on the chart, once** The name over a bar says which case it is ("Outbound with Sam"), and a part's name sits under that part. No key when the… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Ask only what the person knows** A control is one real thing they can judge (what Sam books a day, how many AEs). Never make them guess what North should… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Break a number into things that add up to it** A bar is a thing you can count (a demo, $25K) where it can be, each part belongs to someone, and what's missing shows as… | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) |
+| **The good answer has to look good** Set it to the best case: if it still looks like a miss, it's the wrong chart or the wrong comparison. | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Every choice changes the picture** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the… | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) |
+| **Nothing made up passes as real** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull. | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **The chart holds still** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+
 ### A list beside a chart says how it relates, and adds up
 
 | Rule | Since | Last changed |
@@ -410,6 +447,12 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 23 | [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | Answers: no dots behind charts; the headline is the number | Picking a chart | +3 −3 |
+| Dec 23 | [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject | How North answers | +15 −0 |
+| Dec 23 | [`9068ba8`](https://github.com/Hulewat/north-prototype/commit/9068ba826e923dd3aff0467827452266f907d429) | Picking a chart: wording | Picking a chart | +1 −1 |
+| Dec 23 | [`09b543f`](https://github.com/Hulewat/north-prototype/commit/09b543fc6ec27bf2695b7af4263f7941afda2896) | Picking a chart: check the question is true, the headline is the answer | Picking a chart | +5 −3 |
+| Dec 23 | [`4285e81`](https://github.com/Hulewat/north-prototype/commit/4285e816bcd10414b17ba102cb7228bfa1266f41) | Choosing a chart: rules (DESIGN-RULES, REVIEW, CLAUDE), which question picks which chart (choose.json), and its page in the system | Picking a chart | +1 −0 |
+| Dec 23 | [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) | WIP: choosing a chart | Picking a chart | +15 −0 |
 | Dec 23 | [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd) | Overnight: a question in a new chat starts a new conversation, never an older one's; the calendar only answers calendar questions; the Watch note hangs under its icon; lint 60 and 61; system films and pictures refreshed | One transition | +1 −1 |
 | Dec 20 | [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) | One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line… | Buttons | +4 −0 |
 | Dec 20 | [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black') | Saying it to what needs you | +5 −1 |
@@ -559,12 +602,13 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 3.1 One transition | Dec 18 | Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) | new |
 | 3.2 Timings | Nov 18 | Dec 22 · [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) | changed |
 | 4. Charts | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| 4.1 The grammar (every chart) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
+| 4.1 The grammar (every chart) | Dec 18 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
+| 4.3 How North answers | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
 | 6. Pages (desktop) | Nov 18 | Dec 22 · [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
-| 8. The details | Nov 18 | Dec 22 · [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) | changed |
+| 8. The details | Nov 18 | Dec 23 · [`efde171`](https://github.com/Hulewat/north-prototype/commit/efde17163c0f96f2f87f7b2365da6f2a4519c1cf) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 10. The rules as checks | Nov 18 | Dec 19 · [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | changed |
 | 11. Checklist | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -573,6 +617,9 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 23 | [`efde171`](https://github.com/Hulewat/north-prototype/commit/efde17163c0f96f2f87f7b2365da6f2a4519c1cf) | Calendar's month sits on its lines, Undo lives in the toast, one style per line on Company Health | 8. The details | +1 −1 |
+| Dec 23 | [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | Answers: no dots behind charts; the headline is the number | 4.3 How North answers | +2 −2 |
+| Dec 23 | [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject | 4.1 The grammar (every chart); 4.3 How North answers | +25 −0 |
 | Dec 22 | [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) | The hand-off card comes alive with soft random clouds of its own blues (Seth, Dec 22) | 8. The details | +2 −2 |
 | Dec 22 | [`36841d2`](https://github.com/Hulewat/north-prototype/commit/36841d282916ab5a018c4d60df3c95cd661f70c3) | The hand-off card plays Ask North's shimmer when you point at it or North listens (Seth, Dec 22) | 8. The details | +2 −2 |
 | Dec 22 | [`33440e1`](https://github.com/Hulewat/north-prototype/commit/33440e1707107896e3995c699628a3e26338bfce) | The hand-off card's light wakes when you point at it or North listens, never darker (Seth, Dec 22) | 8. The details | +3 −2 |

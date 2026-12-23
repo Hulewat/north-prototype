@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`f36d38a`](https://github.com/Hulewat/north-prototype/commit/f36d38a25e786472348f7f6ca8ba95e84711ab36). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 911 changes over 22 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 942 changes over 22 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Wed Dec 23, 2026](#wed-dec-23-2026) | 5 | 4 | 1 |
+| [Wed Dec 23, 2026](#wed-dec-23-2026) | 36 | 27 | 8 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
@@ -31,13 +31,44 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Wed Dec 23, 2026
 
-5 changes.
+36 changes.
 
 - [`d9559fe`](https://github.com/Hulewat/north-prototype/commit/d9559fe86ef646eb13ae23eb93e1f67323295e17) **checks** · lint 54-59: yesterday's corrections, each proven on the build from before its fix
 - [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669) **product**, **checks** · Sam's demo list names no brokerage that's an open deal elsewhere; the day's lessons carry their checks
 - [`969bc24`](https://github.com/Hulewat/north-prototype/commit/969bc24d49351d3ea903ccea600e2d51f61e92dd) **product**, **rules**, **design system**, **checks**, **docs**, **build** · Overnight: a question in a new chat starts a new conversation, never an older one's; the calendar only answers calendar questions; the Watch note hangs under its icon; lint 60 and 61; system films and pictures refreshed
 - [`507797e`](https://github.com/Hulewat/north-prototype/commit/507797ee56aa859703c24ab1809540b9ccd4d6db) **product**, **checks**, **docs**, **build** · Overnight: the Watch note names a subject only when the answer has one; a typed white becomes its token; lessons and backlog
 - [`f36d38a`](https://github.com/Hulewat/north-prototype/commit/f36d38a25e786472348f7f6ca8ba95e84711ab36) **product**, **design system**, **build** · Overnight: a conversation named by its question doesn't say its subject twice; system copy rebuilt
+- [`72ebb75`](https://github.com/Hulewat/north-prototype/commit/72ebb753670ccd522f43ba7c33122d41d3c9fd77) **checks**, **docs** · Overnight Dec 23: backlog and change lists
+- [`fa097e2`](https://github.com/Hulewat/north-prototype/commit/fa097e2e49ad1afe14b380ebeeb145603643462d) **product**, **design system**, **checks**, **build** · Seth, Dec 23: Chat's mark has no outline when it's lit and its word stays navy; More's teams lose their bare scores; the system Overview's tile is Chat; lint 56 and 56b
+- [`d013c28`](https://github.com/Hulewat/north-prototype/commit/d013c282b125fdad2d06fab9077f292cd818e69c) **product**, **design system**, **checks**, **build** · Seth, Dec 23: every lit row in the sidebar looks like Chat: white box, navy mark and word
+- [`0e33a4b`](https://github.com/Hulewat/north-prototype/commit/0e33a4b9501c8b3330b5035fad7f69ab03a93c26) **product**, **build** · Preview: try it before you commit (Path to $40M, moving Sam, hiring AEs), desktop and phone
+- [`fcd4d6d`](https://github.com/Hulewat/north-prototype/commit/fcd4d6d7eb211e43814a6c8415188053efd32e19) **product**, **build** · Try it: pace is a full bar in coral
+- [`f653b3a`](https://github.com/Hulewat/north-prototype/commit/f653b3ab628720073170bcd321cd5449be520b25) **product**, **build** · Try it: fewer, wider bars on the phone
+- [`f797188`](https://github.com/Hulewat/north-prototype/commit/f7971881fde6f0480840efac1c98325fdbdd2f88) **product**, **build** · Try it: the $40M plan opens as it stands and you swap or type your own; moving Sam shows where the answer flips
+- [`e5f15e2`](https://github.com/Hulewat/north-prototype/commit/e5f15e2c66186f1e5a0251b80b090bebfc9b96a4) **product**, **checks**, **build** · Phone: the chat bar's hint is lighter (Seth, Dec 23)
+- [`bc1668e`](https://github.com/Hulewat/north-prototype/commit/bc1668e0b4f7f7de0349d312568fca062a0809dd) **product**, **build** · Phone: the chat bar's hint is lighter
+- [`7375141`](https://github.com/Hulewat/north-prototype/commit/73751419953297661fbf4f1a8540e8d62468f15e) **product**, **checks**, **build** · Lesson: the hint keeps its weight
+- [`6681dd9`](https://github.com/Hulewat/north-prototype/commit/6681dd943ea0ad0b717126aaa90c036879122376) **product**, **checks**, **build** · Phone: the chat bar sits on the keyboard, and the last line of an answer never rests in the fade; lint 62
+- [`ad6c418`](https://github.com/Hulewat/north-prototype/commit/ad6c41898acf1c1c9650f1560303716f8bbcc828) **product**, **build** · Try it: the system's hover and add row, North's pick as an outline button, one casing; Sam as two choices in dollars against what Outbound needs; AEs against the demos there are to hold
+- [`6df1e70`](https://github.com/Hulewat/north-prototype/commit/6df1e70dc04009bedd3d116b31486c2d700363d2) **product**, **build** · Try it: the phone card holds together (foot on the card, room under the words, full-width lines, the product's row type)
+- [`7a5e064`](https://github.com/Hulewat/north-prototype/commit/7a5e064278dc29cd667e1690df10a97f61dabc1d) **product**, **checks**, **build** · Try it: swap choices are buttons, a move is typed in its row, North's pick always there, North speaks under the buttons with its mark
+- [`4712d79`](https://github.com/Hulewat/north-prototype/commit/4712d7962baff1b28b54076f27183bea03a05f66) **product**, **checks**, **build** · Try it: the chat holds still while you try things; how many AEs is one question
+- [`9f514ee`](https://github.com/Hulewat/north-prototype/commit/9f514ee52b51fe8993fb9f8dfc0f3c90d99bc3bf) **product**, **checks**, **build** · Try it: moving Sam shows each team before and after, against its own target
+- [`d48a59a`](https://github.com/Hulewat/north-prototype/commit/d48a59ac98b256c3a4a443362a08952fc9bc5611) **product**, **checks**, **build** · Try it: moving Sam in dollars with each target named, Sam's blue the same everywhere
+- [`dfa1f14`](https://github.com/Hulewat/north-prototype/commit/dfa1f144a192d2c47a688af13afb5311cd49ab8d) **product**, **build** · Try it: Move Sam back to Outbound, each team named with or without Sam
+- [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) **rules**, **design system**, **checks**, **other** · WIP: choosing a chart
+- [`0db1668`](https://github.com/Hulewat/north-prototype/commit/0db166814e26a1e38cdd664afc7c013fee12687c) **product**, **build** · Try it: every chart answers the pointer, a third AE shows with nothing to run, North says when your pick is its own
+- [`4285e81`](https://github.com/Hulewat/north-prototype/commit/4285e816bcd10414b17ba102cb7228bfa1266f41) **rules**, **design system** · Choosing a chart: rules (DESIGN-RULES, REVIEW, CLAUDE), which question picks which chart (choose.json), and its page in the system
+- [`fbca19f`](https://github.com/Hulewat/north-prototype/commit/fbca19f9c0aeb70b1c35f47ded97323a7c01fe18) **product**, **checks**, **build** · Try it: how many AEs asks whether there are enough demos to keep them busy
+- [`09b543f`](https://github.com/Hulewat/north-prototype/commit/09b543fc6ec27bf2695b7af4263f7941afda2896) **rules**, **design system** · Picking a chart: check the question is true, the headline is the answer
+- [`eeb48cc`](https://github.com/Hulewat/north-prototype/commit/eeb48ccf6b71f1a714aa1fdbacd11d84b16fe582) **product**, **checks**, **build** · Try it: a headline in words is smaller on the phone
+- [`9068ba8`](https://github.com/Hulewat/north-prototype/commit/9068ba826e923dd3aff0467827452266f907d429) **rules**, **design system** · Picking a chart: wording
+- [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) **product**, **rules**, **spec**, **design system**, **checks**, **build** · How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject
+- [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) **product**, **rules**, **spec**, **design system**, **build** · Answers: no dots behind charts; the headline is the number
+- [`8e79995`](https://github.com/Hulewat/north-prototype/commit/8e7999561eb945c2ab5bcca8b3be1c589a878b5e) **checks** · Backlog: GRR pace line, bubble over tooltip
+- [`f98687e`](https://github.com/Hulewat/north-prototype/commit/f98687ebc35fc7d16971efc458591dde3f4d180a) **checks** · Backlog: ARR bars start at $20M
+- [`efde171`](https://github.com/Hulewat/north-prototype/commit/efde17163c0f96f2f87f7b2365da6f2a4519c1cf) **product**, **spec**, **checks**, **build** · Calendar's month sits on its lines, Undo lives in the toast, one style per line on Company Health
+- [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75) **checks** · Backlog: empty heatmap tiles
 
 ## Tue Dec 22, 2026
 
