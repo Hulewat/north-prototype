@@ -313,3 +313,4 @@ None yet.
 - (Seth, Dec 21 13:56, for tonight) On a smaller window, opening the sidebar while in the chat puts the sidebar behind the chat: it should open over or beside it, never under.
 - Dec 23: the Dashboard's GRR tile reads "pace 97.07% of 96.93%": the pace is over the goal. Check the sample numbers and what the line is meant to say (the real product copied it).
 - Dec 23: a chat's Topics in the side chat, and K over a chart whose tooltip is up: the bubble sits on the tooltip.
+- **ARR bars start at $20M** (Dashboard "ARR movement"; found comparing real North, Dec 23): January ($25M) draws at a quarter of December ($40M) when it was about 60%. Real North copied it. Start at $0, or use the line when the change is the point. Seth to decide.
