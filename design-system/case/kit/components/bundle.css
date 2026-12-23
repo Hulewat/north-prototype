@@ -85,7 +85,7 @@ nav { margin-top: 10px; }
 .nav-row { position: relative; height: 32px; display: flex; align-items: center; gap: 4px; padding: 0 10px; margin-top: 2px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; }
 .nav-sec + .nav-sec .nav-row { height: 28px; color: #545454; }
 .side nav .nav-row { height: 28px; } /* one row height across the whole sidebar, top group included */
-/* every nav label shares the one grey; Ask North (the brand action) stays navy, the current page goes coral */
+/* every nav label shares the one grey; Ask North (the brand action) stays navy, the current page goes navy, in its white box */
 .nav-row { color: #545454; }
 .nav-row.is-ask { color: var(--navy); }
 .side-foot .nav-row { height: 28px; color: #545454; } /* same row as ARR movement */
@@ -93,7 +93,7 @@ nav { margin-top: 10px; }
 .nav-row > *:not(.nav-hover):not(.nav-active) { position: relative; z-index: 1; }
 .nav-hover { position: absolute; inset: 0; border-radius: 6px; background: rgba(9,53,85,.05); }
 .nav-active { position: absolute; inset: 0; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
-.nav-row.is-active { color: var(--coral); }
+.nav-row.is-active { color: var(--navy); } /* lit, every row is one thing: the white box, its mark and word in navy, as Chat (Seth, Dec 23) */
 /* chat full screen covers the page: only Ask North reads as where you are, the page's row goes quiet (and comes back as the chat leaves) */
 .nav-active, .nav-row .nav-label, .nav-row .nav-ico svg { transition: opacity .25s ease, color .25s ease, stroke .25s ease; }
 .chat-full .nav-active { opacity: 0 !important; }
@@ -724,7 +724,7 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .rail-fly ul { list-style: none; margin: 0; padding: 0; }
 .rail-fly li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #545454; cursor: pointer; } /* the sidebar's row, its grey too (Seth, Dec 22: "shouldnt the more menu titles be the same color as the other ones?") */
 
-.rail-fly li.is-active { color: var(--coral); }
+.rail-fly li.is-active { color: var(--navy); }
 .rail-fly li kbd { margin-left: auto; }
 .tip:has(.tip-ask) { padding-bottom: 0; }
 .tip-ask.is-act { color: var(--navy); }
@@ -1061,8 +1061,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm-name b { font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -0.005em; overflow-wrap: break-word; text-wrap: balance; }
 .hm-name small { font-size: 12px; line-height: 15px; color: var(--ink); }
 .hm-cell .hm-lab, .hm-cell .hm-v { left: 13.5px; }
-.nav-sec .nav-row.is-active { color: var(--coral); }
-.nav-sec .nav-row.is-ask.is-active { color: var(--navy); } /* Chat keeps its own navy, lit or not */
+.nav-sec .nav-row.is-active { color: var(--navy); }
 .hm-cell { position: relative; background: var(--paper); box-shadow: inset 0 0 0 1px var(--paper); cursor: pointer; outline: none; transition: opacity .25s cubic-bezier(.22,1,.36,1), background .45s cubic-bezier(.22,1,.36,1); }
 .hm-cell .hm-lab { color: var(--sub-c, var(--ink)); }
 .hm-cell > * { opacity: var(--txt-o, 1); } /* while a square is still pale, its (possibly cream) type waits */
@@ -4441,10 +4440,12 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* hover: the cursor-grown fill (hover.js) */
 .chat-shell.is-float .chat-moving { display: none; } /* what you could ask is the full screen's; the pop-out is just the field */
 .sl-r.is-on { background: rgba(9, 53, 85, 0.07); }
+.side .sl-r.is-on { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); } /* the sidebar's own lit row, as a page's (.nav-active) */
 .sl-f { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 20px; color: var(--mute); }
 .sl-f > * + * { margin-left: -6px; }
 .sl-n { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-r.is-ask .sl-n, .sl-r.is-on .sl-n { font-weight: 600; color: var(--navy); }
+.side .sl-r.is-on .sl-n { font-weight: 500; }
 .sl-r.is-topic .sl-n { font-size: 13px; }
 .sl-c { flex: none; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 9px; background: var(--coral); color: #fff; font-size: 11px; font-weight: 600; font-style: normal; line-height: 1; }
 .sl-sub { padding: 2px 0 4px 36px !important; }
@@ -7155,7 +7156,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mx-lead b { font-size: 20px; line-height: 26px; font-weight: 600; } .mx-lead small { font-size: 13px; line-height: 18px; color: var(--meta); }
 .mx-about { margin-top: 10px !important; font-size: 15px; line-height: 21px; color: var(--ink2); }
 /* the ask bar, pinned: it opens the chat */
-.mx-askbar { position: absolute; z-index: 30; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 8px 0 16px; border-radius: 27px;
+.mx-askbar { position: absolute; z-index: 30; left: 12px; right: 12px; bottom: calc(14px + var(--sab)); display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 8px 0 16px; border-radius: 27px;
   background: rgba(254,251,249,.82); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); text-align: left; }
 .is-framed .mx-askbar { bottom: 28px; }
 /* the page fades out under the ask bar, so it never sits on text */
@@ -7204,7 +7205,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mx-talk-0 { font-size: 14px; line-height: 20px; color: var(--meta); }
 .mx-msg { align-self: flex-start; max-width: 86%; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: var(--card); box-shadow: inset 0 0 0 .5px var(--hair); font-size: 15px; line-height: 21px; }
 .mx-msg.is-me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--navy); color: #fff; box-shadow: none; }
-.mx-compose { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); padding: 0 6px 0 16px; height: 52px; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.16); }
+.mx-compose { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px calc(12px + var(--sab)); padding: 0 6px 0 16px; height: 52px; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.16); }
 .is-framed .mx-compose { margin-bottom: 30px; }
 .mx-compose.is-inline { margin: 14px 0 0; }
 .mx-compose input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--navy); }
@@ -7257,7 +7258,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-wl { position: relative; }
 .nmc-wl em { position: absolute; top: 4px; right: 3px; font: 700 11px/12px var(--font); font-style: normal; color: var(--navy); } /* desktop's .wl-btn em: what moved since you last looked */
 /* back to the latest (Claude's arrow): over the bar, centred */
-.nmc-down { position: absolute; z-index: 31; left: 50%; margin-left: -18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+.nmc-down { position: absolute; z-index: 31; left: 50%; margin-left: -18px; bottom: calc(var(--bar-at) + var(--bar-h, 52px) + 16px); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
   background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 4px 14px rgba(9,53,85,.08); }
 .is-framed .nmc-down { bottom: 102px; }
 .nmc-opendec { align-self: flex-start; margin-top: 4px; }
@@ -7275,13 +7276,17 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-band { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; /* solid behind the menu, eased out above where a new question lands (112) */
   background: linear-gradient(180deg, #fff 0, #fff 52px, rgba(255,255,255,.9) 64px, rgba(255,255,255,.7) 76px, rgba(255,255,255,.46) 88px, rgba(255,255,255,.24) 99px, rgba(255,255,255,.08) 109px, rgba(255,255,255,0) 118px); }
 .nmc-list { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; overflow-anchor: none; -webkit-overflow-scrolling: touch; }
-.nmc-list-in { padding: 112px 20px 128px; display: flex; flex-direction: column; gap: 24px; }
+.nmc-list-in { padding: 112px 20px calc(var(--bar-at) + var(--bar-h, 52px) + 44px); display: flex; flex-direction: column; gap: 24px; }
 .nmc-list::-webkit-scrollbar { display: none; }
 .nmc-north + .nmc-you { margin-top: 16px; }
-.nmc-barwrap { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
-.is-framed .nmc-barwrap { bottom: 34px; } /* Figma: Reply bar at y766 of 852 */
-.nmc.is-thread .nmc-barwrap::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; bottom: -40px; height: 196px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.12) 14%, rgba(254,251,249,.32) 26%, rgba(254,251,249,.56) 37%, rgba(254,251,249,.78) 47%, rgba(254,251,249,.93) 56%, var(--paper) 64%); }
+/* the bar sits 16 over the phone's foot, or 8 over the keyboard: with the keyboard up there's no home line to clear (mobile.jsx kb-up; Seth, Dec
+   23: "our chat bar seems so far away"). The conversation ends 44 above the bar and the fade is only the 28 next to it, so the last line is never
+   in it ("sometimes the answer is fading away"); --bar-h is the bar's own height, so it holds as the bar grows (mchat.jsx) */
+:root { --sab: env(safe-area-inset-bottom, 0px); } html.kb-up { --sab: 0px; }
+.nmc { --bar-at: calc(var(--sab) + 16px); } .kb-up .nmc { --bar-at: 8px; } .is-framed .nmc { --bar-at: 34px; }
+.nmc-barwrap { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: var(--bar-at); transition: bottom .32s cubic-bezier(.32,.72,0,1); }
+.nmc.is-thread .nmc-barwrap::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; top: -28px; bottom: calc(-1 * var(--bar-at)); pointer-events: none;
+  background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.5) 14px, var(--paper) 28px); }
 .nmc-bar { margin: 0; min-height: 52px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 6px; padding: 0 8px 0 19px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 .5px var(--edge); }
 /* the field: an editable area of text (medit.jsx), not a textarea, so iOS shows no AutoFill strip over the keyboard */
 .ed { outline: none; background: transparent; -webkit-tap-highlight-color: transparent; -webkit-user-modify: read-write-plaintext-only; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; cursor: text; caret-color: var(--navy); }
@@ -7581,7 +7586,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ndp-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--navy); }
 .ndp-steps .nmc-pf { flex: none; border-radius: 50%; object-fit: cover; }
 /* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
-.nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
+.nmc-askfoot { padding: 8px 20px calc(var(--sab) + 16px); background: var(--paper); }
 .is-framed .nmc-askfoot { padding-bottom: 34px; }
 .nmc-chiprow { display: flex; height: 34px; margin-bottom: 10px; }
 .nmc-chip { height: 34px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 17px; background: #fff; box-shadow: inset 0 0 0 .5px var(--edge); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; }
@@ -7901,9 +7906,9 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .vp-body .rx-run-b b { font-size: 15px; line-height: 20px; }
 .vp-body .rx-run-b small, .vp-body .rx-run-b em { font-size: 13px; }
 .vp-body .fd-act { height: 44px; font-size: 15px; }
-.mwk::after { content: ""; position: absolute; z-index: 28; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 96px); pointer-events: none;
+.mwk::after { content: ""; position: absolute; z-index: 28; left: 0; right: 0; bottom: 0; height: calc(var(--sab) + 96px); pointer-events: none;
   background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.86) 44%, var(--paper) 70%); }
-.mwk .mwk-toast { position: absolute; z-index: 32; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); translate: -50% 0; }
+.mwk .mwk-toast { position: absolute; z-index: 32; left: 50%; bottom: calc(var(--sab) + 90px); translate: -50% 0; }
 /* the list, sized for a thumb: picture 64x40 (desktop's), title 16, line 14, the line under it 13; hairlines between */
 .mwk .mwk-rr { grid-template-columns: 64px minmax(0, 1fr) 28px; column-gap: 14px; min-height: 76px; padding: 14px 0; }
 .mwk .mwk-p .mwk-rr { grid-template-columns: 64px minmax(0, 1fr); }
@@ -7954,7 +7959,7 @@ html.is-mobile .fm-h.is-phone { padding: 15px 20px 16px; row-gap: 0; }
 /* ---- a meeting, opened, on the phone (mmeet.jsx): desktop's recap, every feature, laid out for a thumb. Room first: 44px
    between sections, 56px rows, 16px body, the phone's big title (30/36) */
 .mmt { position: absolute; inset: 0; z-index: 40; background: var(--paper); }
-.mmt-s { position: absolute; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 76px 20px calc(env(safe-area-inset-bottom, 0px) + 64px); }
+.mmt-s { position: absolute; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 76px 20px calc(var(--sab) + 64px); }
 .mmt-band { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 64px; pointer-events: none; background: var(--paper); box-shadow: 0 .5px 0 var(--line); }
 .mmt > .mmt-back { z-index: 3; }
 .mmt-h h1 { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.01em; color: var(--navy); text-wrap: balance; }
@@ -8158,7 +8163,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mjob-now small { display: block; margin-bottom: 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--grey); }
 .mjob-sent { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--navy); }
 .mjob-xi .mmt-add { margin-top: 0; }
-.mjobs { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 20px) !important; }
+.mjobs { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px calc(var(--sab) + 20px) !important; }
 .mjobs-more { align-self: flex-start; margin-top: 4px; }
 .msheet-dim { background: rgba(9,22,35,.03) !important; }
 /* ---- round 5 (Dec 3): our cards, not invented tiles. The tray (--well) with the paper on it and a foot band for the move:
@@ -8192,7 +8197,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mday-moving { background: var(--paper) !important; background-image: none !important; box-shadow: inset 0 0 0 1px var(--well) !important; border-radius: 8px !important; }
 /* the ask bar at the foot of a meeting or a task, as on every phone page */
 .mmt > .nmc-askfoot { z-index: 3; }
-.mmt-s.has-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important; }
+.mmt-s.has-foot { padding-bottom: calc(var(--sab) + 120px) !important; }
 /* ---- round 6 (Dec 3): a task row is the task and whose it is under it; the transcript says each thing once */
 .mmt-task-t { flex-direction: column; align-items: flex-start !important; gap: 2px; }
 .mmt-task-t small { font-size: 14px; line-height: 20px; color: var(--grey); }
@@ -8229,7 +8234,7 @@ p.mmt-by { margin: 14px 0 0; }
 /* the call card's move is the navy button, Not now beside it at the far end */
 .nmc-dcard-f button.is-go { height: 32px; padding: 0 14px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
 /* room to scroll: the last thing on a page clears the floating North button with space to spare */
-.mx .mhm-s { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px) !important; }
+.mx .mhm-s { padding-bottom: calc(var(--sab) + 150px) !important; }
 .mx .nmc-did > i { display: none; } /* a snoozed call: the line itself, from the page edge, Undo at the end; no hanging dash */
 .mx .nmc-did { align-items: flex-start; } .mx .nmc-did > span { flex: 1; min-width: 0; } .mx .nmc-did .nmc-link { flex: none; }
 /* ---- round 10 (Dec 3): nothing you tap or type in is thinner than medium. Tabs, the ask bar (what you type and its
@@ -8262,8 +8267,8 @@ p.mmt-by { margin: 14px 0 0; }
 .fm-ask { margin: 4px 0 28px; }
 .fm-ask h4 { margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--grey); }
 .fm-ask blockquote { margin: 0; font-size: 20px; line-height: 27px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
-.fm-b.has-ok { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 110px) !important; }
-.fm-ok { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); display: flex; gap: 10px; }
+.fm-b.has-ok { padding-bottom: calc(var(--sab) + 110px) !important; }
+.fm-ok { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: calc(var(--sab) + 20px); display: flex; gap: 10px; }
 .fm-ok::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; top: -24px; bottom: -40px; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper) 24px); pointer-events: none; }
 .fm-ok button { height: 44px; border: 0; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
 .fm-ok-go { flex: 1; background: var(--navy); color: #fff; }
@@ -8387,7 +8392,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mdv-draft button { flex: none; height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); }
 .mpres-x { pointer-events: auto; position: absolute; left: 22px; top: calc(env(safe-area-inset-top, 0px) + 15px); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
   background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; }
-.mpres-n { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); text-align: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
+.mpres-n { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 28px); text-align: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
 .mgrow .mneed-go { margin-bottom: 10px; }
 /* the phone's pick carousel: one slide whole at a time, the next peeking 28px in, snapping as Home's board does (.mhm-board) */
 .mtp-pick { display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px 2px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -8404,7 +8409,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mjobp-steps .pk-s { position: relative; border-top-color: transparent !important; }
 .mjobp-steps .pk-s:not(:first-child)::before { content: ""; position: absolute; left: -20px; right: -20px; top: -.5px; border-top: .5px solid var(--line); pointer-events: none; }
 .mjobp-steps .pk-st { overflow: visible !important; clip-path: inset(0 -100vw); }
-.mmt-s.has-foot:has(.mneed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
+.mmt-s.has-foot:has(.mneed) { padding-bottom: calc(var(--sab) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
 /* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
 .mx .mmt-tp-f { display: flex !important; gap: 10px !important; }
 .mx .mmt-tp-f .mmt-btn { height: 44px !important; border-radius: 6px !important; font-size: 15px !important; font-weight: 500 !important; box-shadow: none !important; border: 0 !important; }
@@ -8494,7 +8499,7 @@ html.is-mobile .fm-b .ar-strip { margin-left: -20px; margin-right: -20px; }
 .mday-wk-r .is-today b { background: var(--navy); color: #fff; }
 /* the title in two lines: "Your Day:" then the counts */
 .mday-head h1 .mday-t1, .mday-head h1 .mday-t2 { display: block; }
-.msheet-l { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 12px); list-style: none; }
+.msheet-l { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 20px calc(var(--sab) + 12px); list-style: none; }
 /* the Watching sheet (mchat.jsx WatchSheet): Settings' rows on hairlines edge to edge; a row opens in place to where it stands */
 .mwl-l { padding-top: 4px; }
 .mwl-main { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -8523,7 +8528,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mwk-look { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(9,53,85,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .mwk-look img { max-width: 100%; max-height: calc(100% - 40px); border-radius: 8px; object-fit: contain; }
 .mwk-look span { font-size: 13px; line-height: 18px; color: var(--paper); }
-.mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 64px; pointer-events: none; } /* the box is the open bar's; only what's drawn (.mhm-orb-s, clipped to the circle when closed) takes a tap, so the tiles beside the circle stay tappable (overnight Dec 19, lint 44) */
+.mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(var(--sab) + 10px); height: 64px; pointer-events: none; } /* the box is the open bar's; only what's drawn (.mhm-orb-s, clipped to the circle when closed) takes a tap, so the tiles beside the circle stay tappable (overnight Dec 19, lint 44) */
 .is-framed .mhm-orb { bottom: 28px; }
 .mhm-orb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; pointer-events: auto; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .mhm-orb.is-open .mhm-orb-s { cursor: text; touch-action: auto; user-select: text; -webkit-user-select: text; }
@@ -8634,7 +8639,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-bar { position: relative; }
 /* the field's rolling hint (desktop's Ask bar): sits where the placeholder would, rolls up through a blur */
 .nmc-bar.has-ph .ed:empty::before { content: none; }
-.nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--grey, var(--mute)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 /* @: the agents over the bar, on North's glass */
 .nmc-at { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; isolation: isolate; }
 /* the glass sits on its own layer under the rows, so the blur never stands between a finger and a row (iOS) */
@@ -8955,7 +8960,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-x { position: absolute; z-index: 3; top: 24px; right: 11px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .nmc-full-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; }
 .nmc-full-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; pointer-events: none; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper)); }
-.nmc-pin { height: 94px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 9px calc(env(safe-area-inset-bottom, 0px)) 20px; background: var(--tray); border-top: .5px solid var(--edge);
+.nmc-pin { height: 94px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 9px calc(var(--sab)) 20px; background: var(--tray); border-top: .5px solid var(--edge);
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 /* the loader, big, beside the dials while you tune it */
 .ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 200px; height: 220px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--navy); }
@@ -9055,7 +9060,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-space { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(9,53,85,.07); }
 .nmc-tick { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--line); transition: background-color .2s; }
 .nmc-tick.is-on { background: var(--navy); }
-.nmc-sheet-f { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.nmc-sheet-f { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 20px calc(var(--sab) + 10px); }
 .nmc-sheet-f button { height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
 .nmc-sheet-f button:disabled { color: #9aa4ab; cursor: default; }
 .nmc-sheet-f button.is-quiet { font-weight: 500; color: var(--mute); }
@@ -9639,7 +9644,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mnew-ck { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; box-shadow: inset 0 0 0 1.2px var(--line); transition: background-color .15s, box-shadow .15s; }
 .mnew-ck.is-on { background: var(--navy); box-shadow: none; }
 .mnew-del { align-self: flex-start; margin-top: 24px; height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 500; color: #b4232a; }
-.mnew-f { flex: none; padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); box-shadow: 0 -.5px 0 var(--line); background: var(--paper); }
+.mnew-f { flex: none; padding: 12px 20px calc(var(--sab) + 16px); box-shadow: 0 -.5px 0 var(--line); background: var(--paper); }
 .mnew-f .ndp-b { width: 100%; }
 /* the frame has no home indicator's safe area of its own: what sits at a sheet's foot keeps the phone's 34 clear of the bottom
    (Seth, Dec 14: Add to calendar sat too low) */
@@ -9860,7 +9865,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-yours .plc-ck { color: var(--navy); } .plc-yours .plc-ck svg { display: block; margin-top: 1px; }
 .rt-b.is-did { pointer-events: none; display: inline-flex; align-items: center; gap: 6px; }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
-.mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
+.mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(var(--sab) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */
 .mtc-rise .plc-hd .mtc-x { width: 32px; height: 32px; }
 /* on desktop's calendar: a meeting North is still setting up, pencilled in */

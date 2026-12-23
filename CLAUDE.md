@@ -18,6 +18,8 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
   that wears the layer. It's a foundation, not a job: no nightly run walks pages onto it.
 - The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
   and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
+- Before making or changing any chart, write down the question it answers in one sentence and pick it from DESIGN-RULES "Picking a chart"
+  (Seth, Dec 23). Set it to its best case and look: if good doesn't look good, it's the wrong chart. Then show him.
 - Watch the clock (Seth, Dec 15: a publish took 5 hours; "there should be a check on your side"). A big job may run long; it may
   never run unwatched. Before any step over about 10 minutes (a refresh, a long check, a big publish), tell Seth how long it will
   take, and schedule a check-in with send_later at twice that. When it fires and the step isn't done, find out why straight away

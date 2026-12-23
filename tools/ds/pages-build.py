@@ -67,6 +67,7 @@ Everything below is a public URL; fetch what you need.
 2. {BASE}project/api/tokens.md : every colour, type size, spacing step, radius and shadow, and the one job each does.
 3. For each component you use, its guide (listed below) and its entry in {BASE}project/choose.json (use it for, not for, its
    states, what isn't designed yet).
+   Making a chart? Start at "questions" in that file: each question people ask, and the chart that answers it.
 4. {BASE}SPEC.md : the foundation (words by role, status, type, space), interaction patterns, motion and the one transition, charts, window sizes, each linked to its source, and the checklist.
 (The project README's index names api/components/<Comp>.md; those don't exist. Use the guides below.)
 

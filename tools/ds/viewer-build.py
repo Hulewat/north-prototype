@@ -188,7 +188,7 @@ rules = open(os.path.join(HERE, "..", "..", "DESIGN-RULES.md"), encoding="utf-8"
 m = re.search(r"^## What a screen shows[^\n]*\n(.*?)(?=^## )", rules, re.S | re.M)
 content = ("# What to show\n\n" + re.sub(r"\s*The\s+Components viewer shows this page under Foundations\.", "", re.sub(r"\n  ", " ", m.group(1))).strip()) if m else ""
 data = {"content": content, "north": "../index.html" if PAGES else "north.html", "motion": motion, "cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
-        "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens}
+        "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens, "questions": json.load(open(cp, encoding="utf-8")).get("questions", []) if os.path.isfile(cp) else []}
 js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") + ";\n"
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)
 page = open(os.path.join(HERE, "viewer.html"), encoding="utf-8").read()
