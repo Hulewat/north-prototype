@@ -6,7 +6,7 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **945 changes** (merges aside): 218 up to the Dec 2 handoff and 727 since. 612 of them are in the
+Since Nov 18, main has taken **946 changes** (merges aside): 218 up to the Dec 2 handoff and 728 since. 612 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
 **Dec 23, 2026**.
 
