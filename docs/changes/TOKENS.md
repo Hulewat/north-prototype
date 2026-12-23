@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 

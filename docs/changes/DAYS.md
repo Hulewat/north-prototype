@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 946 changes over 22 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 949 changes over 22 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Wed Dec 23, 2026](#wed-dec-23-2026) | 40 | 28 | 9 |
+| [Wed Dec 23, 2026](#wed-dec-23-2026) | 43 | 29 | 10 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
@@ -31,7 +31,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Wed Dec 23, 2026
 
-40 changes.
+43 changes.
 
 - [`d9559fe`](https://github.com/Hulewat/north-prototype/commit/d9559fe86ef646eb13ae23eb93e1f67323295e17) **checks** · lint 54-59: yesterday's corrections, each proven on the build from before its fix
 - [`8e795af`](https://github.com/Hulewat/north-prototype/commit/8e795afbac7652e5195d14e629cfb09d52eb7669) **product**, **checks** · Sam's demo list names no brokerage that's an open deal elsewhere; the day's lessons carry their checks
@@ -73,6 +73,9 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`8411ed4`](https://github.com/Hulewat/north-prototype/commit/8411ed436278145d1e7f80b078cb31d27a1bbf2c) **design system** · System's copy of the prototype and bundle, rebuilt
 - [`474cbfd`](https://github.com/Hulewat/north-prototype/commit/474cbfdeb9fbcb7366b1176ce26ebfdd09b0b397) **checks** · Backlog: avatar studio finds
 - [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0) **design system**, **docs** · Catch-up: how North answers, a call you can try; the system rebuilt
+- [`a3777e7`](https://github.com/Hulewat/north-prototype/commit/a3777e78f0314145581971c3eb84687c5d2b82dd) **docs** · Change lists
+- [`18bef61`](https://github.com/Hulewat/north-prototype/commit/18bef61dfed8e75d3fdcd93a025f42c092028a56) **docs** · Catch-up count
+- [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) **product**, **spec**, **design system**, **checks**, **docs**, **build** · Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover
 
 ## Tue Dec 22, 2026
 

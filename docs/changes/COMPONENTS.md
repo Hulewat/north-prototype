@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -17,8 +17,8 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [Range](#range) | Charts | 1 | 1 | Dec 21 |
 | [Area](#area) | Charts | 3 | 4 | Dec 9 |
 | [Heatmap](#heatmap) | Charts | 10 | 21 | Dec 18 |
-| [Tooltip](#tooltip) | Charts | 28 | 33 | Dec 23 |
-| [MetricTile](#metrictile) | Data | 27 | 30 | Dec 18 |
+| [Tooltip](#tooltip) | Charts | 29 | 34 | Dec 23 |
+| [MetricTile](#metrictile) | Data | 28 | 31 | Dec 23 |
 | [GoalTiles](#goaltiles) | Data | 6 | 12 | Dec 18 |
 | [Card](#card) | Surfaces | 37 | 63 | Dec 23 |
 | [Sidebar](#sidebar) | Surfaces | 34 | 47 | Dec 23 |
@@ -47,7 +47,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [ChatBar](#chatbar) | Chat | 16 | 21 | Dec 21 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
 | [Menu](#menu) | Phone | 6 | 16 | Dec 22 |
-| [Sheet](#sheet) | Phone | 13 | 15 | Dec 23 |
+| [Sheet](#sheet) | Phone | 14 | 16 | Dec 23 |
 | [Field](#field) (and EmailField, PhoneField, AmountField, SelectField) | Fields | 9 | 9 | Dec 20 |
 
 ## Column
@@ -209,8 +209,9 @@ Charts. Lives in `health.jsx` Heatmap, `health.jsx` HeatKey, any line naming `.h
 
 ## Tooltip
 
-Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 28 changes since the Dec 2 handoff, 33 in all.
+Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 29 changes since the Dec 2 handoff, 34 in all.
 
+- Dec 23 · [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover
 - Dec 23 · [`0db1668`](https://github.com/Hulewat/north-prototype/commit/0db166814e26a1e38cdd664afc7c013fee12687c) Try it: every chart answers the pointer, a third AE shows with nothing to run, North says when your pick is its own
 - Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) The ranked list's chart: the five ready now, then the rest, each biggest first, so its bars read in order of money; its tip is the charts' own (never the one-line form, which dropped the amount): the name, $33K ARR, and Last touched under it in one style (TipBody's new sub). HANDOFF: the drawer's rise and its timings
 - Dec 20 · [`a19fa5a`](https://github.com/Hulewat/north-prototype/commit/a19fa5a5f2bb7f30ee0af36b7779e698dbd0a6c8) Plan card (preview): rows open on a click, in place (no hover tip); a one-line row centres its line, moves on the row's centre line; In progress shimmers as Work's jobs do (LetterLight sets its first colours before paint); North's next line lands right under the card (the room is handed on, not left as a gap); the report groups by where each one stands (Done, Under way, Waiting on a reply), each with the face that has it and its thing as the system's outlined button (Orin's list, Calvin's invites)
@@ -248,8 +249,9 @@ Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx`
 
 ## MetricTile
 
-Data. Lives in `App.jsx` MetricTile, `mhome.jsx` MKeys, any line naming `.mtile`. [Its README](../../design-system/project/components/MetricTile/README.md). 27 changes since the Dec 2 handoff, 30 in all.
+Data. Lives in `App.jsx` MetricTile, `mhome.jsx` MKeys, any line naming `.mtile`. [Its README](../../design-system/project/components/MetricTile/README.md). 28 changes since the Dec 2 handoff, 31 in all.
 
+- Dec 23 · [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 18 · [`c31f7b7`](https://github.com/Hulewat/north-prototype/commit/c31f7b77b4867094b3fd973a1ac087aa55f4280e) Cut tile name's tooltip clears the tile (8px above its edge) instead of sitting half on it
 - Dec 18 · [`2a3c184`](https://github.com/Hulewat/north-prototype/commit/2a3c184f6db4a097b9d0970768b2e54ee3e62532) Seth's Dec 18 answers: cut tile names on hover, one status per company number, centred pages at 2560, Your Day one right edge, calendar switch left when it wraps
@@ -1117,8 +1119,9 @@ Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/comp
 
 ## Sheet
 
-Phone. Lives in any line naming `.msheet`, `.msheet-…`, `.mx-sheet`. [Its README](../../design-system/project/components/Sheet/README.md). 13 changes since the Dec 2 handoff, 15 in all.
+Phone. Lives in any line naming `.msheet`, `.msheet-…`, `.mx-sheet`. [Its README](../../design-system/project/components/Sheet/README.md). 14 changes since the Dec 2 handoff, 16 in all.
 
+- Dec 23 · [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover
 - Dec 23 · [`6681dd9`](https://github.com/Hulewat/north-prototype/commit/6681dd943ea0ad0b717126aaa90c036879122376) Phone: the chat bar sits on the keyboard, and the last line of an answer never rests in the fade; lint 62
 - Dec 18 · [`e05f249`](https://github.com/Hulewat/north-prototype/commit/e05f249c19028d05f5161e327ea9fb84dc510be8) The phone: Watching (the list and its sheet, one with desktop's), Files shared in conversations, the routine store's cards with when (How often, Day, Time); a chat card's buttons are the chat's and its moves sit on its one inset; lints 38 and 39 (Seth: we need watching and routines and files; these buttons are way too big; the same padding on the left as the bottom)
 - Dec 16 · [`ad910cc`](https://github.com/Hulewat/north-prototype/commit/ad910ccb04e442909d68c3e99259323ed2a03a3d) Phone pass (Seth, Dec 16): tile feet in one line; an opened page's Back and tools sit where the menu does; opened pages breathe (number, chart, key, list); a list's heading is one row with no line over the first row; every key marker a square; a breakdown's list as the phone's rows; the heatmap reads a square out before it opens (tap, scrub, a second tap opens); a meeting's record as rows (a decision opens the transcript at its minute, a task its page, no numbers, no boxes); a bar chart's end labels stay inside
@@ -1156,24 +1159,24 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 304 | 482 | Dec 23 |
+| `shell.html` | 305 | 483 | Dec 23 |
 | `chat.jsx` | 103 | 132 | Dec 23 |
-| `App.jsx` | 69 | 119 | Dec 23 |
+| `App.jsx` | 70 | 120 | Dec 23 |
 | `files.jsx` | 63 | 70 | Dec 22 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
-| `mchat.jsx` | 40 | 82 | Dec 23 |
+| `mchat.jsx` | 41 | 83 | Dec 23 |
 | `asks.jsx` **new** | 38 | 38 | Dec 21 |
 | `goals.jsx` | 35 | 61 | Dec 23 |
 | `ds.jsx` **new** | 33 | 33 | Dec 23 |
+| `mobile.jsx` | 32 | 63 | Dec 23 |
 | `mday.jsx` | 32 | 36 | Dec 22 |
-| `mobile.jsx` | 31 | 62 | Dec 23 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `meetings.jsx` | 29 | 73 | Dec 23 |
 | `motion-spec.js` **new** | 27 | 27 | Dec 23 |
 | `agents-concept.jsx` | 25 | 30 | Dec 23 |
 | `health.jsx` | 24 | 40 | Dec 23 |
 | `open-charts.jsx` | 24 | 26 | Dec 23 |
-| `mhome.jsx` | 21 | 41 | Dec 17 |
+| `mhome.jsx` | 22 | 42 | Dec 23 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `mwork.jsx` | 20 | 28 | Dec 21 |
 | `routines.jsx` | 20 | 24 | Dec 18 |
@@ -1181,14 +1184,14 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `settings.jsx` **new** | 17 | 17 | Dec 22 |
 | `visuals.jsx` | 15 | 17 | Dec 22 |
 | `field.jsx` | 14 | 19 | Dec 20 |
-| `tryit.jsx` **new** | 13 | 13 | Dec 23 |
+| `tryit.jsx` **new** | 14 | 14 | Dec 23 |
 | `work.jsx` | 12 | 32 | Dec 20 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
 | `agents-team.jsx` | 10 | 32 | Dec 21 |
 | `covers.jsx` | 10 | 13 | Dec 15 |
 | `mteam.jsx` **new** | 10 | 10 | Dec 18 |
+| `hover.js` | 9 | 21 | Dec 23 |
 | `arr.jsx` | 8 | 22 | Dec 17 |
-| `hover.js` | 8 | 20 | Dec 23 |
 | `account.jsx` | 8 | 9 | Dec 15 |
 | `turn.js` **new** | 8 | 8 | Dec 22 |
 | `agents.jsx` | 7 | 12 | Dec 23 |
