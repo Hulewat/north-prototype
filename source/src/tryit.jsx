@@ -6,11 +6,10 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, prefersReduced } from "./lib.js";
 import { NorthLogo } from "./marks.jsx";
-import { Toggle } from "./settings.jsx";
 import { Seg2 } from "./meetings.jsx";
 import { M as TM } from "./tryit-motion.js";
 
-const S = { path: { plan: ["out", "exp", "logo"], own: {}, seen: {}, last: null, miss: "" }, sam: { d: 7.5, inb: "holds" }, hire: { n: 3, out: false } }, subs = new Set();
+const S = { path: { plan: ["out", "exp", "logo"], own: {}, seen: {}, last: null, miss: "" }, sam: { d: 7.5, inb: "holds" }, hire: { n: 3 } }, subs = new Set();
 const set = (k, p) => { S[k] = { ...S[k], tried: true, done: null, ...(k === "sam" ? { pick: false } : {}), ...p }; subs.forEach((f) => f()); };
 const useTry = (k) => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => S[k]);
 
@@ -57,19 +56,16 @@ const samSay = (s) => { if (s.pick) return "I’d guess $4.5K. His 14 prospects 
   return moveV(s) > STAY ? `Moving him wins as long as he books more than ${perDay(evenDay(s))} a day.` : `Keeping him wins until he books more than ${perDay(evenDay(s))} a day.`; };
 
 // hiring: 40 demos a month have nobody to hold them, and an AE holds 20. It opens on what Heather asked for
-const FULL = 20, MOST = 4, need = (s) => 40 + (s.out ? 20 : 0), held = (s) => Math.min(need(s), s.n * FULL);
-const hireSay = (s) => { const idle = s.n - Math.ceil(need(s) / FULL), left = need(s) - held(s);
-  if (idle > 0) return idle === 1 ? `The ${["first", "second", "third", "fourth"][s.n - 1]} AE would have no demos to hold. That’s $12K a month for an empty calendar.` : `Two of them would have no demos to hold. That’s $24K a month for empty calendars.`;
-  if (left > 0) return `${left} demos a month still go to nobody.`;
-  return s.out ? "This only works if Sam really moves back. Without him, the third has no demos to hold." : ""; };
+const FULL = 20, NEED = 40, held = (s) => Math.min(NEED, s.n * FULL);
+const hireSay = (s) => (s.n === 1 ? "20 demos a month would still go to nobody." : s.n === 2 ? "Two cover all 40, for $12K a month less than the three Heather asked for." : "Two already cover all 40. The third would have no demos to run, for another $12K a month.");
 
 const CALLS = {
   path: { move: (s) => (s.plan.length ? "Go with these" : null), pick: { plan: PICK, last: "save", miss: "" }, isPick: (s) => s.plan.length === PICK.length && PICK.every((k) => s.plan.includes(k)),
     done: (s) => { const who = [...new Set(s.plan.map((k) => moveOf(s, k).who))]; return `${and(who)} ${who.length > 1 || who[0] === "You" ? "have" : "has"} it. On Nov 11 I’ll show you where it’s landing, beside the ${lands(total(s))} you saw here.`; } },
   sam: { move: (s) => { const d = moveV(s) - STAY; return d <= 0 ? "Keep Sam" : d <= 120 ? "Try a week" : "Move Sam"; }, pick: { d: 4.5, inb: "bit", pick: true }, isPick: (s) => !!s.pick,
     done: (s) => { const d = moveV(s) - STAY; return d <= 0 ? "Orin has the follow-ups, and Sam stays on inbound. On Nov 11 I’ll show you what they brought." : `Caleb has it. If Sam’s booking under ${perDay(evenDay(s))} a day on ${d <= 120 ? "Nov 4" : "Nov 11"}, I’ll bring this back to you.`; } },
-  hire: { move: (s) => (s.n ? `Hire ${["", "one", "two", "three", "four"][s.n]}` : null), pick: { n: 2, out: false }, isPick: (s) => s.n * FULL === need(s),
-    done: (s) => `Heather has it. They start in January, and I’ll show you how many demos each one really holds.` } };
+  hire: { move: (s) => (s.n ? `Hire ${["", "one", "two", "three", "four"][s.n]}` : null), pick: { n: 2 }, isPick: (s) => s.n === 2,
+    done: (s) => `Heather has it. They start in January, and I’ll show you how many demos each one really runs.` } };
 
 // ---- a number that travels to where it's going
 function useTween(to) { const [v, setV] = useState(to), r = useRef(to);
@@ -104,21 +100,15 @@ function Others({ s, k, on, onPick, onOut }) { const hit = Object.keys(MOVES).fi
 
 // adding, as the meeting card adds someone (asks.jsx): a plus and its words, and what you can add opens under it
 const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
-function AddRow({ label, open, setOpen, onAdd, children }) {
-  return <li className={`is-add${open ? " is-open" : ""}`}><button type="button" className="try-r try-add" aria-expanded={children ? !!open : undefined} onClick={() => (onAdd ? onAdd() : setOpen(!open))}><i>{PLUS}</i><b>{label}</b></button>
-    <AnimatePresence initial={false}>{open && children && <motion.div key="a" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>{children}</motion.div>}</AnimatePresence></li>; }
-
 function Path({ s, phone }) {
   const [open, setOpen] = useState(null), [hov, setHov] = useState(null), [q, setQ] = useState(""), [inF, setInF] = useState(false);
   const plan = hov ? open ? s.plan.map((k) => (k === open ? hov : k)) : [...s.plan, hov] : s.plan, now = useTween(total(s, plan));
-  const put = (next, last, more) => { setOpen(null); setHov(null); set("path", { plan: next, last, miss: "", seen: { ...s.seen, ...Object.fromEntries([...s.plan, ...next].map((k) => [k, 1])) }, ...more }); show(); };
-  // after a change the number and the chart are what you want to see: if they've scrolled off, they come back
-  const root = useRef(null), show = () => setTimeout(() => { const e = root.current && root.current.parentElement, top = e && e.getBoundingClientRect().top; if (e && top < 72) e.scrollIntoView({ block: "start", behavior: "smooth" }); }, 340);
+  const put = (next, last, more) => { setOpen(null); setHov(null); set("path", { plan: next, last, miss: "", seen: { ...s.seen, ...Object.fromEntries([...s.plan, ...next].map((k) => [k, 1])) }, ...more }); };
   const full = s.plan.length >= MAX, tooMany = () => set("path", { miss: "Five is already a lot to run in nine weeks. Swap one instead." });
   const add = () => { const t = q.trim(); if (!t) return; if (full) { tooMany(); return; } const r = sizeUp(t); if (r.miss) { set("path", { miss: r.miss }); return; }
     const k = r.k || `own${Date.now()}`; setQ(""); document.activeElement && document.activeElement.blur(); if (s.plan.includes(k)) { set("path", { miss: `${MOVES[k].l} is already in.` }); return; } put([...s.plan, k], k, r.own ? { own: { ...s.own, [k]: r.own } } : {}); };
   return <>
-    <i ref={root} hidden /><Big v={lands(now)} />
+    <Big v={lands(now)} />
     <PathPlot s={s} plan={plan} phone={phone} />
     <ul className="try-rows is-plan"><AnimatePresence initial={false}>{s.plan.map((k, i) => { const m = moveOf(s, k), w = worth(s, k), at = open === k;
       return <motion.li key={k} className={at ? "is-open" : ""} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
@@ -145,36 +135,37 @@ function Sam({ s, phone }) {
     <div className="try-ask is-row"><b>Inbound without him</b><Seg2 v={s.inb} set={(x) => set("sam", { inb: x, pick: false })} opts={[["holds", "Holds"], ["bit", "Slips"], ["third", "Drops a third"]]} label="Inbound without him" /></div>
   </>; }
 
-// demos a month, 2 to a tick (4 on the phone): each AE's 20, faint where there's nobody to meet, and the demos there are as one full bar in coral
+// one question: how many AEs cover the 40 demos nobody can run. A tick is a demo, each AE's 20 in its own colour with its name under it, and
+// what's left says it goes to nobody. How many is picked, never stacked as rows, so the card keeps one height (Seth, Dec 23: "what is sam in
+// here? its communicating so much")
 function Hire({ s, phone }) {
-  const [hov, setHov] = useState(false), N = phone ? 20 : 40, per = 80 / N, n = hov ? Math.min(MOST, s.n + 1) : s.n, gi = need(s) / per - 1, P = 723 / N, TW = P * 0.69, h = useTween(held(s));
+  const N = NEED, P = 723 / N, TW = P * 0.69, h = useTween(held(s)), short = s.n * FULL < NEED;
   return <>
-    <Big v={`${Math.round(h)} of ${need(s)}`} />
-    <div className="try-land"><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`${held(s)} of ${need(s)} demos held a month`}>{Array.from({ length: N }, (_, i) => { const a = Math.floor((i * per) / FULL), on = a < n;
-      return <g key={i}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" /><rect className="try-tk" x={i * P} y="0" width={TW} height={TH} rx="1" fill={i === gi ? C.coral : colOf(a)} filter="url(#grain)" style={{ transform: `scaleY(${i === gi || on ? 1 : 0})`, opacity: i !== gi && (a >= s.n || i > gi) ? 0.25 : 1, "--d": i % (N / 4) }} /></g>; })}</svg>
-      <p><span>0</span><b style={{ left: `${((gi * P + TW / 2) / 723) * 100}%` }}>{need(s)} demos to hold</b><span>80</span></p></div>
-    <ul className="try-rows is-plan"><AnimatePresence initial={false}>{Array.from({ length: s.n }, (_, a) => { const x = Math.max(0, Math.min(FULL, need(s) - a * FULL)); return <motion.li key={a} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
-        <div className="try-r" role="button" tabIndex={0} onClick={() => set("hire", { n: s.n - 1 })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("hire", { n: s.n - 1 }); } }}><i className="grain" style={{ background: colOf(a), opacity: x ? 1 : 0.35 }} /><b>AE {a + 1}</b><em>{x ? `${x} demos` : "No demos"}</em><span className="try-swap">Remove</span></div></motion.li>; })}</AnimatePresence>
-      {s.n < MOST && <AddRow key="add" label="Add an AE" onAdd={() => { setHov(false); set("hire", { n: s.n + 1 }); }} />}
-      <li><div className="try-r" onClick={(e) => { if (!e.target.closest(".tg")) set("hire", { out: !s.out }); }}><b>Sam moves back to Outbound</b><em>+20 demos</em><Toggle on={s.out} onChange={(x) => set("hire", { out: x })} label="Sam moves back to Outbound" /></div></li>
-      <li><div className="try-r is-still"><b>Cost, from January</b><em>${s.n * 12}K a month</em></div></li></ul>
+    <Big v={`${Math.round(h)} of ${NEED} demos`} />
+    <div className="try-land"><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`${held(s)} of ${NEED} demos a month have someone to run them`}>{Array.from({ length: N }, (_, i) => { const a = Math.floor(i / FULL);
+      return <g key={i}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" /><rect className="try-tk" x={i * P} y="0" width={TW} height={TH} rx="1" fill={colOf(a)} filter="url(#grain)" style={{ transform: `scaleY(${a < s.n ? 1 : 0})`, "--d": i % FULL }} /></g>; })}</svg>
+      <p className="is-half"><span>AE 1 runs 20</span><AnimatePresence mode="popLayout" initial={false}><motion.span key={short ? "n" : "a"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{short ? "20 with nobody" : "AE 2 runs 20"}</motion.span></AnimatePresence></p></div>
+    <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>
+    <div className="try-ask is-row"><b>Cost, from January</b><em>${s.n * 12}K a month</em></div>
   </>; }
 
 const sayOf = (k, s) => k === "path" ? pathSay(s) : k === "sam" ? samSay(s) : hireSay(s);
 const VIEW = { path: Path, sam: Sam, hire: Hire };
+// trying things never moves the chat: it stops following its end (the same event the plan card uses), and the answer keeps the height it had,
+// so the chart you're watching stays where it is while the card under it grows or shrinks (Seth, Dec 23: "the chat jumps and its confusing")
+const hold = (e) => { const m = e.currentTarget.closest(".ch-msg"); if (m) m.style.minHeight = `${m.offsetHeight}px`; dispatchEvent(new Event("north:unstick")); };
+const still = { onPointerDownCapture: hold, onKeyDownCapture: hold };
 export function TryIt({ k, phone }) { const s = useTry(k), V = VIEW[k];
-  return <div className={`try${phone ? " is-phone" : ""}`}><V s={s} phone={phone} /></div>; }
+  return <div className={`try${phone ? " is-phone" : ""}`} {...still}><V s={s} phone={phone} /></div>; }
 // what North says back, under the buttons with its mark: it's about the whole plan, not one row, and the buttons never move for it
-// (Seth, Dec 23: "maybe its under the buttons and has a north icon next to it"). It opens its own room, and comes clear of the chat bar
-export function TrySay({ k, phone }) { const s = useTry(k), say = s.done ? CALLS[k].done(s) : sayOf(k, s), ref = useRef(null), first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = false; return; } if (!say) return;
-    const t = setTimeout(() => { const e = ref.current, r = e && e.getBoundingClientRect(); if (r && r.bottom > window.innerHeight - 170) e.scrollIntoView({ block: "end", behavior: prefersReduced ? "auto" : "smooth" }); }, TM.open.duration * 1000 + 20); return () => clearTimeout(t); }, [say]);
-  return <AnimatePresence initial={false}>{say && <motion.div key="say" ref={ref} className={`try-say${phone ? " is-phone" : ""}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
+// (Seth, Dec 23: "maybe its under the buttons and has a north icon next to it"). It opens its own room under everything, so nothing you were looking at moves
+export function TrySay({ k, phone }) { const s = useTry(k), say = s.done ? CALLS[k].done(s) : sayOf(k, s);
+  return <AnimatePresence initial={false}>{say && <motion.div key="say" className={`try-say${phone ? " is-phone" : ""}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
     <div><NorthLogo size={20} /><AnimatePresence mode="popLayout" initial={false}><motion.p key={say} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{say}</motion.p></AnimatePresence></div></motion.div>}</AnimatePresence>; }
 // the moves, in the answer's row on desktop (left, the icons right) and at the card's foot on the phone: the call, and North's own pick beside it
 // as the outlined button, there from the start (Seth, Dec 23)
 export function TryMove({ k, phone }) { const s = useTry(k), l = CALLS[k].move(s), fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: TM.out } }, transition: { duration: TM.fade } };
-  return <span className={`try-moves${phone ? " is-phone" : ""}`}><AnimatePresence mode="popLayout" initial={false}>{s.done ? <motion.button key="undo" type="button" className="try-b is-out" {...fade} onClick={() => set(k, {})}>Undo</motion.button>
+  return <span className={`try-moves${phone ? " is-phone" : ""}`} {...still}><AnimatePresence mode="popLayout" initial={false}>{s.done ? <motion.button key="undo" type="button" className="try-b is-out" {...fade} onClick={() => set(k, {})}>Undo</motion.button>
     : [l && <motion.button key="go" type="button" className="cc-btn try-b" {...fade} onClick={() => { S[k] = { ...S[k], done: true }; subs.forEach((f) => f()); }}>{l}</motion.button>,
       // North's pick, then back to yours: the two flip, so you can compare them, and the button never goes away under you
       CALLS[k].isPick(s) ? s.mine && <motion.button key="mine" type="button" className="try-b is-out" {...fade} onClick={() => set(k, { ...s.mine, mine: null })}>Back to mine</motion.button>

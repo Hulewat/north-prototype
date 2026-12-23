@@ -110,7 +110,7 @@ const ANSWERS = {
     card: { kind: "try", try: "sam", title: "Moving Sam back", sub: "What each choice adds to ARR by Dec 31. If he stays, Orin follows up his 11 lost demos. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
     text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy.",
-    card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "Demos held a month. 40 have nobody to hold them today, and one AE holds 20. Sample data." }, follow: [] },
+    card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "40 demos a month have nobody to run them. One AE runs 20. Sample data." }, follow: [] },
   lanes: {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
