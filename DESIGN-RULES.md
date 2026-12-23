@@ -410,16 +410,16 @@ Two charts took five rounds between them because each started from the numbers i
 which question is in design-system/project/choose.json ("questions"); the system's Choosing a chart page shows them, with those two before and after.
 - **Start from the question.** Say it in one sentence, the way the person would. That sentence picks the chart, and its short form is the title ("Move Sam back to Outbound").
 - **Check the question is true.** Read what the product already says about the decision before drawing it. The AE chart said 40 demos were waiting for people; the hiring sync said demos were the scarce thing. (Seth, Dec 23: "if we get 60 demos booked we will find someone to run them")
-- **The headline is the answer.** Say what the chart means, not a figure to work out: "20 demos short", "Enough demos", "20 demos to spare".
+- **The headline is the number.** "60 demos", counting as it changes. What it means is North's line under the chart, never a verdict over it ("Enough demos": Seth, "shouldnt we say 40 demos").
 - **One card, one question.** A second decision, however related, gets its own card ("what is Sam in here?" on how many AEs to hire).
 - **A move shows before and after.** Every team or number it touches gets its own bar, today and after, each against its own target. Never one plan's total against another's.
 - **Real units, and the target says its number.** $1.31M to $1.15M against a $1.03M target, 40 demos against 60 needed. A percent never stands alone; the reader has to know what it's a percent of.
 - **A color means one thing on the whole card.** Navy is what's there today, light blue is what the change adds, the same blue faint is what leaves, coral is only the target. The control that changes a part wears that part's color.
 - **Say it on the chart, once.** The name over a bar says which case it is ("Outbound with Sam"), and a part's name sits under that part. No key when the label can sit there, and no line under it saying it again.
 - **Ask only what the person knows.** A control is one real thing they can judge (what Sam books a day, how many AEs). Never make them guess what North should work out ("holds, slips or drops a third").
-- **Break a number into things that add up to it.** A bar is a thing you can count (a demo, $25K) where it can be, each part belongs to someone, and what's missing or left over is named ("20 demos short").
+- **Break a number into things that add up to it.** A bar is a thing you can count (a demo, $25K) where it can be, each part belongs to someone, and what's missing shows as empty places.
 - **The good answer has to look good.** Set it to the best case: if it still looks like a miss, it's the wrong chart or the wrong comparison.
-- **Every choice changes the picture.** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the target moved with the choice).
+- **Every choice changes the picture.** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the chart opened to make room for the 20 that weren't there). It opens, slides or counts to the new picture; it never repaints in place.
 - **Nothing made up passes as real.** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull.
 - **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.
 

@@ -861,7 +861,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 /* chart cards in chat (Figma: Fia charts · chat set) */
 /* chat chart cards — Figma 733:325166 (card 556 · inset 20 · tray 80) */
 .cc { position: relative; container: cc / inline-size; border: 0.5px solid var(--edge); border-radius: 8px; overflow: hidden; background: var(--paper); }
-.cc-body { padding: 20px 20px 24px; background-image: radial-gradient(rgba(9,53,85,.075) 0.65px, transparent 0.95px); background-size: 7px 7px; background-position: 3px 88px; background-repeat: repeat; background-clip: content-box; }
+.cc-body { padding: 20px 20px 24px; }
 .cc-body { background-origin: border-box; background-clip: border-box; }
 .cc-head { display: flex; align-items: flex-start; gap: 12px; }
 .cc-head > div { flex: 1; min-width: 0; }
@@ -1364,7 +1364,7 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .cc-full.is-big .cc { --pad: 44px; }
 .cc-body { background-image: none !important; padding-bottom: 0 !important; display: flex; flex-direction: column; }
 .cc-body > * { flex-shrink: 0; }
-.cc-graph { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 24px; background-image: radial-gradient(rgba(9,53,85,.075) 0.65px, transparent 0.95px); background-size: 7px 7px; background-position: 3px 4px; }
+.cc-graph { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 24px; }
 .cc-head { padding-bottom: 6px; }
 .cc-head + .cc-graph { padding-top: 2px; }
 .cc-graph > .cc-big:first-child { margin-top: 26px; }
