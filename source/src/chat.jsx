@@ -110,7 +110,7 @@ const ANSWERS = {
     card: { kind: "try", try: "sam", title: "Move Sam back to Outbound", sub: "Each team against its target, today and by Dec 31. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
     text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy.",
-    card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "40 demos a month have nobody to run them. One AE runs 20. Sample data." }, follow: [] },
+    card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "We have 40 demos a month for new AEs, and each needs 20 to stay busy. Sample data." }, follow: [] },
   lanes: {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],

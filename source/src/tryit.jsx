@@ -58,9 +58,10 @@ const samSay = (s) => { const g = cash(gain(s.d));
   if (s.d <= EVEN) return `Under ${perDay(EVEN)} a day, Inbound loses more than Outbound gains. Leave him where he is.`;
   return pctOf(OUT, gain(s.d)) > 98 ? "At his old $7.5K a day, Outbound catches up by Dec 31 and Inbound still beats its target." : `Outbound gains ${g} and Inbound loses $160K, so it’s still worth moving him.`; };
 
-// hiring: 40 demos a month have nobody to hold them, and an AE holds 20. It opens on what Heather asked for
-const FULL = 20, NEED = 40, held = (s) => Math.min(NEED, s.n * FULL);
-const hireSay = (s) => (s.n === 1 ? "20 demos a month would still go to nobody." : s.n === 2 ? "Two cover all 40, for $12K a month less than the three Heather asked for." : "Two already cover all 40. The third would have no demos to run, for another $12K a month.");
+// hiring: demos are what's scarce, not people to run them (Seth, Dec 23: "if we get 60 demos booked we will find someone to run them"; the
+// hiring sync says the same, files.jsx tx-hire-3: the third AE waits on Outbound). There are 40 a month for new AEs, and each needs 20
+const FULL = 20, HAVE = 40;
+const hireSay = (s) => (s.n === 1 ? "One takes 20. Your current team keeps running the other 20." : s.n === 2 ? "Two are fully booked, for $12K a month less than the three Heather asked for." : "There aren’t enough demos for a third. Hold that one until Outbound recovers.");
 
 const CALLS = {
   path: { move: (s) => (s.plan.length ? "Go with these" : null), pick: { plan: PICK, last: "save", miss: "" }, isPick: (s) => s.plan.length === PICK.length && PICK.every((k) => s.plan.includes(k)),
@@ -153,16 +154,15 @@ function Sam({ s, phone }) {
       <p><span>$0</span><span>$7.5K before Oct 14</span></p></div>
   </>; }
 
-// one question: how many AEs cover the 40 demos nobody can run. A tick is a demo, each AE's 20 in its own colour with its name under it, and
-// what's left says it goes to nobody. A third AE slides in as 20 empty places: more people, no more demos, so three never looks like two. How many is picked, never stacked as rows, so the card keeps one height (Seth, Dec 23: "what is sam in
-// here? its communicating so much")
+// one question: do we have enough demos to keep them busy? The bars are the demos there are, and they never change; what you pick moves the
+// coral bar, the demos that many AEs need. The answer is the headline: short, enough or to spare
 function Hire({ s, phone }) {
-  const h = useTween(held(s)), short = s.n * FULL < NEED;
+  const per = phone ? 2 : 1, N = (3 * FULL) / per, need = s.n * FULL, gi = need / per - 1, d = HAVE - need, big = d < 0 ? `${-d} demos short` : d ? `${d} demos to spare` : "Enough demos";
   return <>
-    <Big v={`${Math.round(h)} of ${NEED} demos`} />
-    <Read className={`try-aes${s.n > 2 ? " is-three" : ""}`} tips={{ a0: ["AE 1", "20 demos"], a1: short ? ["Nobody to run them", "20 demos"] : ["AE 2", "20 demos"], a2: ["AE 3", "No demos left"] }}>{[0, 1, 2].map((a) => <span key={a} aria-hidden={a === 2 && s.n < 3}>
-      <span className="try-lb">{Array.from({ length: FULL }, (_, i) => <i key={i} data-k={`a${a}`} className={`grain${a > 1 ? " is-idle" : a < s.n ? " is-on" : ""}`} style={{ "--d": i, ...(a < 2 && a < s.n ? { backgroundColor: colOf(a) } : {}) }} />)}</span>
-      <AnimatePresence mode="popLayout" initial={false}><motion.small key={a === 1 && short ? "n" : "a"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{a === 0 ? "AE 1 runs 20" : a === 1 ? (short ? "20 with nobody" : "AE 2 runs 20") : "AE 3 has none"}</motion.small></AnimatePresence></span>)}</Read>
+    <div className="cc-big try-big"><AnimatePresence mode="popLayout" initial={false}><motion.span key={big} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{big}</motion.span></AnimatePresence></div>
+    <div className="try-need"><Read tips={{ have: ["Demos we have a month", "40"], gap: ["Missing", `${-d} demos`], goal: [`${["", "One needs", "Two need", "Three need"][s.n]}`, `${need} demos`] }}><div className="try-lb">{Array.from({ length: N }, (_, i) => { const on = (i + 1) * per <= HAVE;
+      return <i key={i} data-k={i === gi ? "goal" : on ? "have" : i < gi ? "gap" : ""} className={`grain${i === gi ? " is-pace" : on ? " is-on" : ""}`} style={{ "--d": Math.abs(i - gi) }} />; })}</div></Read>
+      <p className="try-cap"><motion.b initial={false} animate={{ left: `${((gi + 0.5) / N) * 100}%`, x: s.n > 2 ? "-94%" : "-50%" }} transition={TM.open}>{need} demos needed</motion.b></p></div>
     <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>
     <div className="try-ask is-row"><b>Cost, from January</b><em>${s.n * 12}K a month</em></div>
   </>; }

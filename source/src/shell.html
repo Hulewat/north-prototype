@@ -10720,12 +10720,10 @@ a.st-av:focus-visible { outline: none; }
 .try-vs p.try-cap { position: relative; display: block; height: 16px; margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-vs .try-cap b { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; line-height: 16px; color: var(--coral-deep); }
 .try-ask.is-row { align-items: center; margin-top: 24px; } .try:not(.is-phone) .try-ask.is-row:last-child { margin-bottom: 16px; }
 .ch-msg:has(.try):has(~ .ch-msg) { min-height: 0 !important; } /* the height it holds while you try things goes once the chat moves on */
-.nmc-north:has(.try .is-plan):not(:has(~ *)) { padding-bottom: 128px; } .try-read { position: relative; } .try-read [data-k] { transition: opacity .2s, background-color .28s ease calc(var(--d) * 7ms); } .try-read .is-off { opacity: .45; } .try-tip { bottom: calc(100% + 8px); min-width: 0; pointer-events: none; } .try-aes .try-tip { bottom: calc(100% + 8px); }
-/* the AEs: a block of 20 each; the third opens beside them, empty */
-.try-aes { display: flex; margin-top: 22px; } .try-aes > span { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow .5s cubic-bezier(.32,.72,0,1), opacity .3s; } .try-aes > span:nth-child(3) { flex-grow: .0001; opacity: 0; } .try-aes.is-three > span:nth-child(3) { flex-grow: 1; opacity: 1; }
-.try-aes .try-lb { height: 112px; gap: 0; } .try-aes .try-lb > i { margin-right: calc(100% / 20 * .31); }
-.try-aes .try-lb > i.is-idle { background: none; box-shadow: inset 0 0 0 1px rgba(9,53,85,.16); } .try-aes small { display: block; margin-top: 8px; font-size: 13px; line-height: 16px; color: var(--slate); white-space: nowrap; }
-.try.is-phone .try-aes { margin-top: 18px; } .try.is-phone .try-aes .try-lb { height: 84px; }
+.nmc-north:has(.try .is-plan):not(:has(~ *)) { padding-bottom: 128px; } .try-read { position: relative; } .try-read [data-k] { transition: opacity .2s, background-color .28s ease calc(var(--d) * 7ms); } .try-read .is-off { opacity: .45; } .try-tip { bottom: calc(100% + 8px); min-width: 0; pointer-events: none; }
+/* demos there are, against the demos the hires need */
+.try-need { margin-top: 22px; } .try-need .try-lb { height: 112px; } .try-need p.try-cap { position: relative; height: 16px; margin: 8px 0 0; } .try-need .try-cap b { position: absolute; top: 0; white-space: nowrap; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--coral-deep); }
+.try.is-phone .try-need { margin-top: 18px; } .try.is-phone .try-need .try-lb { height: 84px; }
 .try-ask { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 28px; font-size: 14px; line-height: 20px; } .try-ask b { font-weight: 500; text-wrap: pretty; } .try-ask em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .try-pull { position: relative; margin-top: 14px; } .try-pull .try-lb { height: 24px; } .try:not(.is-phone) .try-pull:last-child { margin-bottom: 20px; } .try-pull input { position: absolute; left: 0; top: -14px; width: 100%; height: 52px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .try-pull .try-lb > i { transform-origin: 50% 100%; } .try-pull .try-lb > i.is-hand { transform: scaleY(1.14); } /* where you are: the last bar stands taller, never a line laid over it */
