@@ -104,13 +104,13 @@ const ANSWERS = {
   // calls you try before you make them (tryit.jsx): what each choice does and costs, and North's own pick only once you've tried one
   tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October's rate", "Sizing the three moves", "Working out what each one takes"],
     text: "The plan today clears $40M by $50K, which is one slipped deal. Swap a move or add your own, and see what holds.",
-    card: { kind: "try", try: "path", title: "Path to $40M", sub: "Where Dec 31 lands with these moves. Sample data." }, follow: [] },
+    card: { kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." }, follow: [] },
   trySam: { topic: "Moving Sam back", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
     text: "Moving Sam back looks obvious: Outbound is at 23% of pace without him. It isn’t free, though, and it hangs on one thing nobody knows yet.",
-    card: { kind: "try", try: "sam", title: "Move Sam, or keep him", sub: "Keeping him means Orin sends his 11 lost follow-ups, worth $250K. Sample data." }, follow: [] },
+    card: { kind: "try", try: "sam", title: "Moving Sam back", sub: "What each choice adds to ARR by Dec 31. If he stays, Orin follows up his 11 lost demos. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
-    text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy. Try a few.",
-    card: { kind: "try", try: "hire", title: "New AEs and their demos", sub: "Demos a month for each one, out of a full 20. Sample data." }, follow: [] },
+    text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy.",
+    card: { kind: "try", try: "hire", title: "How many AEs to hire", sub: "Demos held a month. 40 have nobody to hold them today, and one AE holds 20. Sample data." }, follow: [] },
   lanes: {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],

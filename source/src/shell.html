@@ -10705,39 +10705,41 @@ a.st-av:focus-visible { outline: none; }
 .try-lb { position: relative; display: flex; gap: 4px; height: 96px; } .try-lb > i { flex: 1; border-radius: 1px; background: rgba(9,53,85,.07); transition: background-color .28s ease calc(var(--d) * 7ms); }
 .try-lb > i.is-pace { background-color: var(--coral); }
 .try-lb > i:not(.is-on):not(.is-pace) { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
-.try-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-.try-seats button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 10px; }
-.try-rungs { display: grid; gap: 3px; } .try-rungs i { height: 6px; border-radius: 1px; background-color: rgba(9,53,85,.07); transition: background-color .24s ease calc(var(--d) * 12ms); } .try-rungs i:not(.is-on):not(.is-soon) { background-image: none !important; }
-.try-rungs i.is-on { background-color: var(--navy); } .try-rungs i.is-soon { background-color: rgba(9,53,85,.22); }
-.try-seats em { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); } .try-seats button[aria-pressed="false"] em { color: var(--slate); font-weight: 400; }
-.try-seats button:focus-visible .try-rungs, .try-rows li:focus-visible { outline: none; background: rgba(9,53,85,.07); }
-.try-say { position: relative; display: grid; gap: 6px; justify-items: start; min-height: 74px; align-content: start; margin-top: 20px; }
+.try-say { position: relative; min-height: 24px; margin: 20px 0 24px; }
 .try-say p { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink); max-width: 72ch; text-wrap: pretty; }
-.ch-acts > .try-pick { margin-right: auto; }
-.try-pick { border: 0; padding: 0; background: none; font: 500 15px/24px var(--font); color: var(--navy); cursor: pointer; } .try-pick:hover { text-decoration: underline; text-underline-offset: 3px; }
+.try-moves { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; } .ch-acts > .try-moves { margin-right: auto; }
+.try-b { flex: none; height: 38px; padding: 0 18px; border: 0; border-radius: 6px; font: 500 15px/20px var(--font); white-space: nowrap; cursor: pointer; } .try-b.is-out { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } .try-b.is-out:hover { background: rgba(9,53,85,.05); }
+.try-moves.is-phone .try-b { height: 34px; padding: 0 13px; font-size: 13px; line-height: 16px; } .try-moves.is-phone .try-b.cc-btn { background: var(--navy) !important; color: #fff !important; }
+.try.is-phone .try-ask.is-row { flex-direction: column; align-items: flex-start; gap: 10px; } .try-ask button { white-space: nowrap; }
+.try-two { display: grid; gap: 28px; margin-top: 32px; } .try-vs > p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; } .try-vs b { color: var(--navy); font-size: 15px; line-height: 20px; font-weight: 500; } .try-vs em { color: var(--navy); font-style: normal; font-size: 32px; line-height: 36px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.try-vs .try-lb { height: 56px; } .try-vs:not(.is-win) em { color: var(--slate); } .try-vs:not(.is-win) .try-lb > i.is-on { background-color: #6f9cc4; }
+.try-key { display: flex; align-items: center; gap: 8px; margin: -12px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-key i { width: 10px; height: 10px; border-radius: 1px; background-color: var(--coral); }
+.try-ask.is-row { align-items: center; margin-top: 24px; }
 .try { scroll-margin-top: 96px; }
 .try-ask { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 28px; font-size: 15px; line-height: 20px; } .try-ask b { font-weight: 500; text-wrap: pretty; } .try-ask em { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
-.try-pull { position: relative; margin-top: 14px; } .try-pull input { position: absolute; left: 0; top: -10px; width: 100%; height: 116px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.try-pull { position: relative; margin-top: 14px; } .try-pull .try-lb { height: 40px; } .try-pull input { position: absolute; left: 0; top: -10px; width: 100%; height: 60px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .try-pull .try-lb > i { transform-origin: 50% 100%; } .try-pull .try-lb > i.is-hand { transform: scaleY(1.14); } /* where you are: the last bar stands taller, never a line laid over it */
 .try-pull p { position: relative; display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); pointer-events: none; } .try-pull p b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 500; color: var(--coral-deep); }
 .try-land { position: relative; } .try-land .try-ticks { height: 112px; overflow: hidden; }
 .try-land p { position: relative; display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-land p b { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 500; color: var(--coral-deep); }
-.try-rows.is-plan li { display: block; min-height: 0; padding: 0; cursor: default; overflow: hidden; }
-.try-r { display: flex; align-items: center; gap: 12px; height: 56px; cursor: pointer; } .try-r > i { flex: none; width: 10px; height: 10px; border-radius: 1px; } .try-r b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.try-swap { flex: none; min-width: 44px; text-align: right; border: 0; padding: 0; background: none; font: 500 15px/20px var(--font); color: var(--slate); cursor: pointer; } .try-r:hover .try-swap, button.try-swap { color: var(--navy); }
-.try-open { overflow: hidden; } .try-open > p { margin: 0 0 8px 22px; font-size: 15px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
-.try-others { overflow: hidden; } .try-others > div { padding: 0 0 10px 12px; }
-.try-others button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; font: 500 15px/20px var(--font); color: var(--navy); text-align: left; cursor: pointer; transition: background-color .16s; } .try-others button:hover { background: rgba(9,53,85,.06); }
-.try-others button em { font-weight: 400; color: var(--slate); } .try-others button.is-out { color: var(--slate); }
-.try-rows .is-add form { display: flex; align-items: center; gap: 12px; height: 56px; } .is-add input { flex: 1; min-width: 0; height: 40px; border: 0; padding: 0 0 0 22px; outline: none; background: none; font: 500 15px/20px var(--font); color: var(--navy); } .is-add input::placeholder { color: var(--faint); font-weight: 400; opacity: 1; }
+.try-rows.is-plan { margin: 24px -14px 0; }
+.try-rows.is-plan li { position: relative; display: block; min-height: 0; padding: 0; border: 0; cursor: default; overflow: hidden; } .try-rows.is-plan li + li::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; border-top: .5px solid var(--line); }
+.try-r { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 56px; padding: 0 14px; border-radius: 6px; cursor: pointer; } .try-r.is-still { cursor: default; }
+.try-add { border: 0; background: none; color: var(--navy); font: inherit; text-align: left; } .try-add > i { width: 14px !important; height: 14px !important; margin: 0 -2px; display: grid; place-items: center; }
+.try-own { display: flex; align-items: center; gap: 12px; padding: 4px 14px 8px; } .try-own > :first-child { flex: 1; min-width: 0; } .try-r > i { flex: none; width: 10px; height: 10px; border-radius: 1px; } .try-r b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.try-swap { flex: none; min-width: 44px; text-align: right; border: 0; padding: 0; background: none; font: 500 15px/20px var(--font); color: var(--slate); cursor: pointer; } .try-r:hover .try-swap { color: var(--navy); }
+.try-open { overflow: hidden; } .try-open > p { margin: 0 14px 8px 36px; font-size: 15px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
+.try-others { overflow: hidden; } .try-others > div { padding: 0 4px 10px 26px; }
+.try-others button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; font: 500 15px/20px var(--font); color: var(--navy); text-align: left; cursor: pointer; transition: background-color .16s; }
+.try-others button em { font-weight: 400; color: var(--slate); } .try-others button.is-quiet { color: var(--slate); } .try-opt { position: relative; }
 /* the phone's */
 .try.is-phone .try-big { margin: 0 0 0 -2px; display: block; } .try.is-phone .try-big > span:first-child { display: block; font-size: 40px; line-height: 44px; } .try.is-phone .try-big em { display: block; margin: 4px 0 0 2px; font-size: 13px; line-height: 18px; }
-.try.is-phone .try-ticks { margin-top: 18px; height: 84px; } .try.is-phone .is-add input { font-size: 16px; } .try.is-phone .try-r { height: auto; min-height: 56px; padding: 8px 0; box-sizing: border-box; } .try.is-phone .try-r b { white-space: normal; text-wrap: pretty; } .try.is-phone .try-swap { min-width: 0; display: grid; } .try.is-phone .is-add .try-swap { display: block; } .try.is-phone .try-rows { margin-top: 16px; }
+.try.is-phone .try-ticks { margin-top: 18px; height: 84px; } .try.is-phone .try-r { height: auto; min-height: 56px; padding: 8px 14px; box-sizing: border-box; } .try.is-phone .try-r b { white-space: normal; text-wrap: pretty; } .try.is-phone .try-swap { min-width: 0; display: grid; } .try.is-phone .try-rows { margin-top: 16px; }
 .try.is-phone .try-rows:not(.is-plan) li { min-height: 60px; }
-.try.is-phone { margin-top: 18px; } .try.is-phone .try-say { padding-bottom: 16px; min-height: 90px; }
+.try.is-phone { margin-top: 18px; } .try.is-phone .try-say { margin: 16px 0; min-height: 0; }
 .try.is-phone .try-rows:not(.is-plan) li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-content: center; gap: 0 12px; } .try.is-phone .try-rows:not(.is-plan) li > div { display: contents; } .try.is-phone .try-rows small { grid-column: 2 / -1; grid-row: 2; }
 .try.is-phone .try-rows:not(.is-plan) li:not(:has(> i)) { grid-template-columns: minmax(0, 1fr) auto; } .try.is-phone .try-rows:not(.is-plan) li:not(:has(> i)) small { grid-column: 1 / -1; }
-.try.is-phone .try-seats { gap: 10px; margin-top: 20px; } .try.is-phone .try-rungs i { height: 5px; } .try.is-phone .try-rows.is-one em { font-size: 14px; }
+.try.is-phone .try-vs em { font-size: 26px; line-height: 30px; } .try.is-phone .try-vs .try-lb { height: 44px; }
 @media (prefers-reduced-motion: reduce) { .try-tk, .try-lb > i, .try-rungs i { transition: none; } }
 </style>
 <div id="root"></div>
