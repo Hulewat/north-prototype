@@ -6122,8 +6122,6 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 @media (max-width: 899px) { .cd-card { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cd-t:nth-child(3) { border-left: 0; } .cd-t:nth-child(n+3) { border-top: 0.5px solid var(--line); } .cd-head h3 span { display: block; margin: 2px 0 0; } }
 
 .nd-foot { display: flex; align-items: baseline; gap: 20px; }
-.nd-aside { font-size: 13px; line-height: 18px; color: var(--mute); }
-.nd-aside button { margin-left: 8px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--navy); cursor: pointer; } .nd-aside button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .bf-ev { align-self: flex-start; margin: 10px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 19px; font-weight: 600; color: var(--mute); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .bf-ev:hover { color: var(--navy); }
@@ -6183,7 +6181,6 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .nd-seg.is-fresh { animation: ndFresh 1.6s cubic-bezier(.22,1,.36,1); }
 @keyframes ndFresh { 0%, 30% { background: rgba(109,79,194,.12); color: var(--purple); } 100% { background: transparent; } }
 .nd-strip-r { margin-left: auto; display: inline-flex; align-items: center; }
-.nd-strip-r .nd-aside button { margin-left: 8px; }
 .nd-panel { overflow: visible; }
 .nd-wrap .nd-panel .nd-mv { margin-top: 4px; }
 @media (max-width: 699px) { .nd-strip { flex-wrap: wrap; padding-right: 12px; } .nd-strip-r { flex-basis: 100%; margin-left: 10px; } }
@@ -6353,7 +6350,6 @@ html .nd-sub .nd-more.nd-more-row, html .nd-sub .nd-more.nd-more-row:hover { pos
 .nd-more-row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 0.5px solid var(--line); }
 .nd .nd-sub:has(.nd-more-row) { padding: 0; }
 html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
-.nd-sub:has(.nd-more-row) .nd-aside { flex: none; margin-right: 52px; }
 .nd-take { display: inline-flex; align-items: center; gap: 12px; font-size: 13px; line-height: 18px; color: var(--ink); }
 .nd .nd-ip-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; padding-left: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nd-ip-h em { font-style: normal; font-size: 13px; font-weight: 400; color: var(--mute); }
@@ -6797,6 +6793,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-ev.is-short .mg-ev-who { margin: 0 0 0 auto; }
 .mg-cg.is-day .mg-cg-b { border-top: 0; }
 /* month: weekdays, a line around every day; today washed and marked as in the week */
+.mg-calc-v.mg-mo, .mg-calc-v .mg-mo { gap: 0; padding: 0; } /* a meeting's moments share the name .mg-mo: without this their 4px gap and 40px inset push every day off its lines, and today's wash with it (Seth, Dec 23: "highlighted square on 23 is off") */
 .mg-mo-h, .mg-mo-r { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); }
 .mg-mo-h span { height: 40px; display: flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--mute); border-right: 0.5px solid var(--line); border-bottom: 0.5px solid var(--line); }
 .mg-mo-h span:last-child, .mg-mo-c:last-child { border-right: 0; }
@@ -9768,7 +9765,6 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .nd-wrap:not(.mg-nd) :is(.nd-in, html .nd-sub .nd-more.nd-more-row) { padding-left: 15px; padding-right: 18px; }
 .nd-wrap:not(.mg-nd) .nd-in > .nd-x { order: 1; margin: 0; } .nd-wrap:not(.mg-nd) .nd-in > .nd-a { order: 2; } .nd-wrap:not(.mg-nd) .nd-in > .nd-x.is-sp { display: none; }
 .nd-wrap:not(.mg-nd) .nd-row.is-on .nd-more-in > div { padding-left: 49px; padding-right: 18px; } .nd-wrap:not(.mg-nd) .nd-row.is-on .bf-opts { margin-left: -49px; margin-right: -18px; }
-.nd-wrap:not(.mg-nd) .nd-sub:has(.nd-more-row) .nd-aside { margin-right: 18px; }
 /* the card's move is cream on the gradient with no edge of its own, desktop's Hand off and the phone's arrow alike (Seth, Dec 20:
    "the button shouldn't have an outline inside"): the card is the outline, the move is the lightest thing on it */
 .ho-card .ho-b, .ho-card .ho-go { box-shadow: none; }
