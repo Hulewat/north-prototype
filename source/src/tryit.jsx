@@ -159,7 +159,7 @@ function Sam({ s, phone }) {
 function Hire({ s, phone }) {
   const per = phone ? 2 : 1, N = (3 * FULL) / per, need = s.n * FULL, gi = need / per - 1, d = HAVE - need, big = d < 0 ? `${-d} demos short` : d ? `${d} demos to spare` : "Enough demos";
   return <>
-    <div className="cc-big try-big"><AnimatePresence mode="popLayout" initial={false}><motion.span key={big} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{big}</motion.span></AnimatePresence></div>
+    <div className="cc-big try-big is-words"><AnimatePresence mode="popLayout" initial={false}><motion.span key={big} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{big}</motion.span></AnimatePresence></div>
     <div className="try-need"><Read tips={{ have: ["Demos we have a month", "40"], gap: ["Missing", `${-d} demos`], goal: [`${["", "One needs", "Two need", "Three need"][s.n]}`, `${need} demos`] }}><div className="try-lb">{Array.from({ length: N }, (_, i) => { const on = (i + 1) * per <= HAVE;
       return <i key={i} data-k={i === gi ? "goal" : on ? "have" : i < gi ? "gap" : ""} className={`grain${i === gi ? " is-pace" : on ? " is-on" : ""}`} style={{ "--d": Math.abs(i - gi) }} />; })}</div></Read>
       <p className="try-cap"><motion.b initial={false} animate={{ left: `${((gi + 0.5) / N) * 100}%`, x: s.n > 2 ? "-94%" : "-50%" }} transition={TM.open}>{need} demos needed</motion.b></p></div>
