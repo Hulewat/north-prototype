@@ -427,6 +427,12 @@ export function takeOf(ag, d) {
   }
 }
 // a follow-up, when Claude isn't there to word it: the one move that gets this deal over its line, from what's in its way
+// a deal asked about by name ("What changed for Coastline this week?"): where it stands, what's in the way, what to do. From the deal's own fields
+export function dealSay(d) {
+  const r = ROOMS[d.id], n = d.n.split(/[\s&]+/)[0], c = d.champ[0].split(" ")[0], th = d.threats[0] && THREATS[d.threats[0].k], sc = r && r.score, prev = sc && [...sc.path].reverse().find((x) => x[1] !== sc.now);
+  const lead = sc && prev ? `${n} ${sc.now < prev[1] ? "slipped" : "moved up"}. It’s ${sc.now} of 100 likely to sign by ${d.close}, ${sc.now < prev[1] ? "down" : "up"} from ${prev[1]} on ${prev[0]}.` : th ? `${n} is $${d.arr}K, due to sign by ${d.close}, with one thing in the way.` : `${n} is on track to sign by ${d.close}, worth $${d.arr}K. ${/left/.test(c) ? "" : `${c} last replied ${/^\d/.test(d.touch) ? d.touch : lower1(d.touch)}.`}`;
+  return `${lead}${th ? ` ${WHY_SAY[d.threats[0].k](c)}` : ""}\n\n${nextOf(d)}`; }
+const WHY_SAY = { quiet: (c) => `${c} hasn’t replied in 6 days.`, signoff: () => "Their CEO hasn’t signed off yet.", security: () => "Their legal team wants our security docs before they sign.", sponsor: () => "Their champion left, and nobody there owns it now.", procure: () => "It needs a vendor packet before it can sign." };
 export function nextOf(d) {
   const th = d.threats[0] && d.threats[0].k, c = d.champ[0].split(" ")[0];
   return th === "security" ? `Get Dustin’s sign-off today, then send the packet to ${c} with a note so it reaches their legal team from her. Fia can draft the note.`

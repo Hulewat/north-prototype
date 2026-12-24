@@ -2,6 +2,7 @@
 // you'd take it: the greeting and the date, the calls waiting on you (Home's decision deck and its page), what's moving (one
 // line, into Work), then today's meetings and tomorrow's, each opening in place to its agenda. North's circle sits at the foot.
 // Built on Work's page: the big title hands itself to the top bar as it scrolls under it
+import { GrowField } from "./grow.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { useWho } from "./seat.js";
@@ -98,7 +99,7 @@ export function JobTile({ j, d, open, onOpen }) {
         <button type="button" className="mjob-p" tabIndex={-1} aria-hidden="true" onClick={onOpen}><Bar pct={pct} /></button>
         <AnimatePresence initial={false}>{open && <motion.div key="f" className="mjob-a" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
           <div className="mjob-ai">{sent ? <span className="mjob-sent">{who} has your note</span>
-            : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
+            : tell ? <form className="mmt-add" onSubmit={send}><GrowField autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb="" enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
             : <button type="button" className="mjob-tell mjob-band" onClick={() => setTell(true)}><span>Tell {who} what to change</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></button>}</div></motion.div>}</AnimatePresence>
       </div>
     </div>);

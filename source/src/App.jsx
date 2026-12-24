@@ -770,7 +770,7 @@ const CH_METRICS = [
     desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", bridge: BR_NRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
-  { id: "ch-grr", label: "GRR", value: "97.7%", text: inkOf("grr"), fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
+  { id: "ch-grr", label: "GRR", value: "97.7%", text: inkOf("grr"), fill: C.navyFill, foot: "pace 97.07%", pct: "101%", hover: "0.77 pts above target",
     desc: "Revenue kept from last year's customers, growth left out.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", bridge: BR_GRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.5, hi: 99.3, ticks: [97, 98, 99], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },

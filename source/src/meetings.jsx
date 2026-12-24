@@ -4,6 +4,7 @@ import { C as TK, setBand } from "./lib.js";
 // agents' work ticks itself, and anything late shows who chased it); and what's next time, with the doc or deck for it.
 // Past weeks sit behind the date. What the meetings left on you sits at the top of the page, the same rows as Home's.
 // Sample data throughout, drawn from the prototype's own people, figures and agent jobs.
+import { GrowField } from "./grow.jsx";
 import { LongText } from "./longtext.jsx";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { H } from "./heavy.js";
@@ -340,7 +341,7 @@ function Mention({ onPost }) {
     if (e.key === "Escape") { e.stopPropagation(); if (list.length) setV(v.replace(/@([\w’']*)$/, "")); else ref.current?.blur(); } };
   return (
     <div className="mg-mn" onClick={(e) => e.stopPropagation()}>
-      <input ref={ref} value={v} onChange={(e) => { setV(e.target.value); setHi(0); }} onKeyDown={key} placeholder="Add a note · @ to mention someone" aria-label="Add a note" />
+      <GrowField ref={ref} value={v} onChange={(e) => { setV(e.target.value); setHi(0); }} onKeyDown={key} placeholder="Add a note · @ to mention someone" aria-label="Add a note" />
       <AnimatePresence>{list.length > 0 && <motion.div className="mg-mn-l" role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
         {list.map((k, i) => <button key={k} type="button" role="option" aria-selected={i === hi} className={i === hi ? "is-on" : ""} onMouseDown={(e) => { e.preventDefault(); pick(k); }} onMouseEnter={() => setHi(i)}>
           <Av k={k} size={18} /><span>{nm(k)}</span>{isAgent(k) && <em>Agent</em>}</button>)}

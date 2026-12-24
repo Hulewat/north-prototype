@@ -690,7 +690,7 @@ if (typeof window !== "undefined") window.addEventListener("north:decided", (e) 
   const j = (NA.raw || FLOOR0).find((x) => x.need === d.need && x.st === "need" && !x.arch); if (!j) return;
   if (d.opt === "a") naApprove(j, true);
   else { naUpdate((JS) => JS.map((x) => (x.id === j.id ? { ...x, arch: true } : x))); naAdd("Send Sam’s 11 lost-demo follow-ups", ["orin"], 1); } });
-const naAdd = (t, ags, lane, think) => { const id = "u" + Date.now().toString(36) + (NA.uid = (NA.uid || 0) + 1); AGE[id] = 0; naUpdate((JS) => [...JS, { id, lane, ag: ags[0], with: ags.slice(1), t, st: "run", prog: 0.02, mine: true, by: getWho(), watchBy: getWho(), think: think || gapThink(t) || [] }]); return id; };
+const naAdd = (t, ags, lane, think, more) => { const id = "u" + Date.now().toString(36) + (NA.uid = (NA.uid || 0) + 1); AGE[id] = 0; naUpdate((JS) => [...JS, { id, lane, ag: ags[0], with: ags.slice(1), t, st: "run", prog: 0.02, mine: true, by: getWho(), watchBy: getWho(), think: think || gapThink(t) || [], ...more }]); return id; };
 const stOf = (j) => (j.st === "need" ? "needs you" : j.st === "run" ? stepTxt(j).toLowerCase() : j.st === "done" ? "done" : j.st === "wait" ? "waiting" : "up next");
 const rowOfJob = (j) => ({ id: j.id, t: j.t, st: j.st, ag: j.ag, act: j.st === "need" ? (NEEDS.find((n) => n.id === j.need)?.act || "Approve") : null, label: j.st === "need" ? "Needs you" : j.st === "run" ? stepTxt(j) : j.st === "done" ? agoT(ageOf(j)) : j.st === "wait" ? (j.theirs ? `${SEATS[j.theirs]?.n || "Their"}’s call` : "Waiting") : "Up next" });
 // a finished job, handed back: what it is, what came out of it (only from what's known: its findings; else the number it was
@@ -718,11 +718,23 @@ const naRework = (id, note) => { const j = naJobs().find((x) => x.id === id); co
 // every way finished work can leave: to a person, as a file, into another piece of work
 const SHARE = [["Send", [["gc", "Google Chat", "To the person it’s for, or anyone"], ["link", "Copy link", "Anyone at Fello can open it"], ["text", "Copy as text", "For an email or a doc"]]],
   ["Export", [["pdf", "PDF"], ["slide", "A slide"], ["sheet", "Google Sheet"]]],
-  ["Add to", [["sync", "The Monday sync doc"], ["lib", "Library"], ["home", "Home"]]]];
+  ["Add to", [["sync", "The Monday sync doc"], ["lib", "Library"], ["home", "Your Dashboard"]]]];
 const shareDone = (k, l) => ({ link: "Link copied", text: "Copied as text", pdf: "Exported as PDF", slide: "Made a slide", sheet: "Opened as a Google Sheet" }[k] || `Added to ${l.replace(/^The /, "the ")}`);
 const ADD_TO = SHARE[2][1];
 const shareJob = (j, toast) => { const d = deliveryOf(j); if (window.__northShare) window.__northShare(d); else toast && toast(`Drafted for ${d.who.split(/\s*\/\s*/)[0]}`); };
 const DO = /^(?:@?(orin|riley|calvin)[,:]?\s+(?:please\s+|can you\s+|could you\s+)?|(?:have|ask|get|tell)\s+@?(orin|riley|calvin)\s+(?:to\s+)?)(check|find|look|rank|pull|draft|write|build|review|dig|make|put|work out|figure|compare|line up|break down|summari[sz]e|sum up|prep|prepare|send)\b/i;
+// asked to make a thing with nobody named ("Make a deck of the late-stage deals for Thursday"; Work's own Create starts one with "Make a deck
+// about" and "Write a doc about"): whoever makes that kind of thing starts it. It used to be answered with a chart (found Dec 23).
+// A chart is North's own to draw (the phone's MAKE), and drafting a note stays a draft
+const MAKE_IT = /^(?:(?:please|can you|could you|will you|i need you to|i want you to)\s+)?((?:make|build|create|write|put together|design|draw|record|prep|prepare)\s+(?:me\s+|us\s+)?(?:(?:an?|the|my|our|another|some|two|three|\d+)\s+)?(?:[\w-]+\s+){0,3}?(?:decks?|slides?|presentation|docs?|document|memo|one[- ]pager|video|clip|visuals?|images?|graphics?)\b.*)$/i;
+const ASK_AN = /^(?:please\s+)?(?:ask|have|get)\s+(?:an?|one of the|the)\s+agents?\s+(?:to\s+)?(.{4,})$/i;
+export function makeAsk(q) { const m = String(q || "").trim().replace(/[.?!]+$/, "").match(MAKE_IT) || String(q || "").trim().replace(/[.?!]+$/, "").match(ASK_AN); if (!m) return null;
+  const task = cap(m[1].replace(/^(\S+)\s+(?:me|us)\s+/i, "$1 ").trim()), c = crewOf(task), art = /\b(video|clip|visuals?|images?|graphics?)\b/i.test(task), ag = art ? "marco" : c.ags[0], lane = art ? AG_LANE.marco : c.lane;
+  // the thing itself (a deck, a doc, a visual) has nothing to open in the prototype, so it stays in the making: its page shows it being made,
+  // never the lane's chart (Seth, Dec 21: "this chart doesn't make sense")
+  const made = art ? "visual" : /\b(decks?|slides?|presentation)\b/i.test(task) ? "deck" : /\b(docs?|document|memo|one[- ]pager)\b/i.test(task) ? "doc" : null;
+  const STEPS = { deck: ["Pulling what goes in it", "Laying out the slides", "Writing each one"], doc: ["Pulling what goes in it", "Writing the first draft"], visual: ["Reading the brief", "Drawing the first one"] };
+  return { ag, task, lane, start: () => naAdd(task, [ag], lane, STEPS[made], made ? { made } : null), text: `On it. I’m ${ing(task)} now, and I’ll tell you here when it’s done.` }; }
 const TAKE = /(make of|think|thoughts|take on|your take|view|agree|weigh in|opinion|anything to add|add to|what do you say|chime in|see it|what about you)/i;
 const RECALL = /(we (talked|spoke|discussed|were talking)|talked about|we chatted|pick (it |this |that )?(back )?up|that thing|last time|earlier|where (were|did) we|catch me up on (what|our)|our (chat|conversation))/i;
 // msgs: the chat you're in · all: every chat (picking something back up can reach any of them)
@@ -781,6 +793,7 @@ function naMatch(q, msgs = [], all = msgs) {
   const dm = q.match(DO);
   if (dm) { const ag = (dm[1] || dm[2]).toLowerCase(), task = cap(q.slice(dm[0].length - dm[3].length).trim().replace(/[.?!]+$/, "")), lane = crewOf(task).lane;
     const sid = naAdd(task, [ag], lane); return { ag, chat: task, started: sid, text: `On it. I’m ${ing(task).charAt(0).toLowerCase() + ing(task).slice(1)} now, and I’ll tell you here when it’s done.`, facts: [`started "${task}" in ${LANE_N[lane]}`], jobs: [] }; }
+  { const mk = !agN && makeAsk(q); if (mk) { const sid = mk.start(); return { ag: mk.ag, chat: mk.task, started: sid, text: mk.text, facts: [`started "${mk.task}" in ${LANE_N[mk.lane]}`], jobs: [] }; } }
   // 3b. bringing another agent into an agent's thread ("@Riley what do you make of this?"): their side of the same work, from the jobs
   if (agN && lastNa && agN !== lastNa.agent && (lastAny === lastNa || lastAny?.role === "user") && (TAKE.test(q) || ql.replace(/@?\w+[,:]?/, "").trim().length < 3)) {
     const other = lastNa.agent, O = AG[other].n, listed = (lastNa.jobs || []).map((r) => jobs.find((j) => j.id === r.id)).filter(Boolean);
@@ -835,6 +848,7 @@ async function naSteer(id, note) {
     if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
   return steerLocal(j, note); }
 if (typeof window !== "undefined") window.__northAgents = {
+  make: (q) => makeAsk(q), // the phone's chat starts the same work (mchat.jsx)
   Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note), Images: (p) => <ImageSet {...p} />,
   // one visual on its own (a task's panel lays them out and opens one big): its picture, and the set it belongs to
   Tile: (p) => <ImgTile {...p} />, Visuals: (p) => <VisualSet {...p} />, get IMGS() { return IMG; },
@@ -850,7 +864,7 @@ if (typeof window !== "undefined") window.__northAgents = {
   // line as the title"): a ranking goes to whoever works it
   JobMove: ({ id, foot }) => { const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); return j && j.rank && j.st === "done" ? <RankGo j={j} head={!foot} foot={foot} /> : null; },
   // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
-  Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
+  Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = !j.made && LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
     return <div className="stg2 is-light jw"><div className="jw-viz">{j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light />}</div></div>; },
   // the job's steps as the card lists them: done, the one it's on (with what it's doing inside it), what's next
   steps(id) { const j = naJobs().find((x) => x.id === id); if (!j) return [];
@@ -929,7 +943,7 @@ if (typeof window !== "undefined") setInterval(() => { if (NA.setRaw) return; co
   if (JS.some((j) => j.steered && j.st === "run" && !j.arch)) NA.raw = (NA.raw || FLOOR0).map((j) => (j.steered && j.st === "run" && !j.arch ? (j.prog + 0.02 < 1 ? { ...j, prog: j.prog + 0.02 } : { ...j, st: "done", prog: 1, at: "Just now" }) : j));
   const J2 = NA.raw || FLOOR0;
   if (!J2.some((j) => j.watchBy && j.st === "run" && !j.deep && !j.arch)) return;
-  NA.raw = J2.map((j) => { if (!j.watchBy || j.st !== "run" || j.deep || j.arch) return j; const prog = j.prog + 0.09; if (prog < 1) return { ...j, prog }; AGE[j.id] = 0; return { ...j, st: "done", prog: 1, at: "Just now" }; }); }, 2000);
+  NA.raw = J2.map((j) => { if (!j.watchBy || j.st !== "run" || j.deep || j.arch) return j; const prog = j.made ? Math.min(0.8, j.prog + 0.03) : j.prog + 0.09; if (prog < 1) return { ...j, prog }; AGE[j.id] = 0; return { ...j, st: "done", prog: 1, at: "Just now" }; }); }, 2000);
 // the list: grouped by what you need from it, newest first inside each group. One line of title, one quiet line under it
 // (the agent's live thought while it works, otherwise who and where), the time on the right. Agent and lane are metadata.
 const AGE = {}; // minutes since each job started or finished (example values, stable per job)
@@ -1144,7 +1158,9 @@ function JobRange({ j, row, name, bare }) {
   const kk = Math.max(1, (11 / 10) * (723 / Math.max(1, w))); // (the labels' extra height, under the chart, is room the next line keeps)
   return <div ref={box} className={`jv jv-range cc-viz${bare ? " is-bare" : ""}`} style={{ paddingBottom: Math.round((kk - 1) * 10 * (w / 723)) + 4 }}><Range p={p} d={{ ...d, k: kk, bare }} /></div>;
 }
-function JobViz({ j, light, bare }) {
+const Making = ({ j }) => <div className="jw-mk" aria-label="Being made"><DotSphere run seed={`m-${j.id}`} size={44} /></div>; // a deck, a doc or a visual on its way: paper and North's working mark
+function JobViz(p) { return p.j.made ? <Making j={p.j} /> : <JobViz0 {...p} />; }
+function JobViz0({ j, light, bare }) {
   const { row, name } = rowOf(j), [, v, p, , foot, mark] = row, kind = kindOf(row), C = GOAL_C[light ? "light" : "dark"];
   // a ceiling is a level where lower is better: it draws the same ruler (Seth, Dec 20, the at-risk job's chart: "this chart is not our
   // chart. its close but its not it": it was a one-off bar between two dots, not North's ruler)
@@ -1442,7 +1458,7 @@ const PEOPLE = Object.entries(OWNERS).flatMap(([lane, o]) => o.split(/\s*\/\s*/)
 // number is real); the model only puts them in the speaker's voice. Without the model, the same facts in a written voice.
 const n2w = (n) => (["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n));
 // a task said in a sentence: "Write the Monday sync doc" becomes "writing the Monday sync doc"
-const ING = { Approve: "approving", Write: "writing", Start: "starting", Find: "finding", Sum: "summing", Explain: "explaining", Check: "checking", Rank: "ranking", Review: "reviewing", Make: "making", Forecast: "forecasting", Line: "lining", Break: "breaking", Group: "grouping", "Re-route": "re-routing" };
+const ING = { Approve: "approving", Write: "writing", Start: "starting", Find: "finding", Sum: "summing", Explain: "explaining", Check: "checking", Rank: "ranking", Review: "reviewing", Make: "making", Forecast: "forecasting", Line: "lining", Break: "breaking", Group: "grouping", "Re-route": "re-routing", Build: "building", Create: "creating", Put: "putting", Prep: "prepping", Prepare: "preparing", Design: "designing", Draw: "drawing", Record: "recording" };
 const ing = (t) => { const w = t.split(" ")[0]; return ING[w] ? ING[w] + t.slice(w.length) : lower1(t); };
 const qt = (t) => `“${t.replace(/\?$/, "")}”`;
 function briefOf(q, jobs, scope) {
@@ -2209,6 +2225,7 @@ const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const SAY = { "Booked ARR – Outbound": "Outbound’s Booked ARR", "Booked ARR – Inbound": "Inbound’s Booked ARR", "TTV: 10 handoffs": "Time to 10 Felix handoffs", "TTV: first contract": "Time to first contract", GRR: "Gross revenue retention", "SQL → SQO": "SQL to SQO" };
 const plural = (n) => /s$/.test(n.split(" ").pop());
 function whyOf(j) {
+  if (j.made) { const t = thoughtNow(j) || (j.think || [])[0]; return t ? `${t}.` : ""; } // a thing being made says the step it's on, never the lane's number
   const { row, name, own } = rowOf(j), [, v, p, s, foot] = row, kind = kindOf(row), lb = lowerOf(row), refK = foot.split(" ")[0], refV = foot.replace(/^\S+\s+/, "");
   const gap = diff(v, foot), gapAbs = gap && gap.replace(/^[−+]/, ""), under = gap && gap.startsWith("−"), said = SAY[name] || name;
   const subj = own || SAY[name] || said.startsWith(LANE_N[j.lane]) ? said : `${LANE_N[j.lane]}’s ${said}`, is = plural(said) ? "are" : "is";
@@ -2413,7 +2430,7 @@ function JobWork({ id, bare }) {
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.rank ? (j.st === "done" ? <><RankChart rows={j.rank} />{!bare && <RankGo j={j} />}<RankList rows={j.rank} n={j.rank.length} /></> : <RankList rows={j.rank} n={Math.round((j.prog || 0) * j.rank.length)} />) : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
+  const viz = j.rank ? (j.st === "done" ? <><RankChart rows={j.rank} />{!bare && <RankGo j={j} />}<RankList rows={j.rank} n={j.rank.length} /></> : <RankList rows={j.rank} n={Math.round((j.prog || 0) * j.rank.length)} />) : j.kind === "images" ? <VisualSet j={j} /> : !j.made && (j.need === "riley-out" || outbound) ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (

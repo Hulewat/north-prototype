@@ -29,7 +29,7 @@ export function suggestFor(text) {
   const pick = (ids, space, ask, reply1, reply2) => ({ people: ids, space, ask, reply1, reply2 });
   if (/outbound|sdr|caleb/.test(s)) return pick(["caleb", "heather"], "#sales-leadership", "Can we move one SDR back to Outbound for the last two weeks of the month?",
     "Yes. I'll move Sam back Monday. @North what does that get us by Dec 31?",
-    "Back at the pre-Oct 14 rate ($7.5K a day) from Nov 2, Outbound adds about $440K by Dec 31. That closes October's $443.6K gap over the quarter, not this month.");
+    "Back at his old $7.5K a day from Nov 2, Sam adds about $440K by Dec 31. Following up the 11 lost demos as well gets Outbound back to pace, about $680K.");
   if (/renewal|nrr|smb|jordan|churn|grr/.test(s)) return pick(["jordan", "pd", "rick"], "#revenue", "Can we get QBRs on the calendar for the four quiet accounts before they renew?",
     "I can get QBRs booked with all four this week. @North which one renews first?",
     "Brightline, on Nov 14 ($46K). It also just cut seats in the app, so start there.");

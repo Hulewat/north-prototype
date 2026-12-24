@@ -248,7 +248,7 @@ function BoardTile({ b, i, onOpen }) {
               <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? C.alert : C.felix } : null} />)}<em /></span>
               <small>{b.pct}% of pace</small></span>}</span>
       </span>
-      <span className="mhm-bmeta"><b>{b.name}</b><small>{b.lane}{done ? <em className="is-ok"> · {b.act[2]}</em> : b.need ? <em> · {b.need}</em> : null}</small></span>
+      <span className="mhm-bmeta"><b>{b.name}</b><small>{b.lane}{done ? ` · ${b.act[2]}` : b.need ? ` · ${b.need}` : ""}</small></span>
     </motion.button>);
 }
 function Goal({ g, onOpen, i }) {

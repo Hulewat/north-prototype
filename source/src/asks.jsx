@@ -4,6 +4,7 @@
 // about, who owns that, everyone's calendars), and asks only what it can't guess, inline. A meeting reaches other people, so it
 // shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
+import { GrowField } from "./grow.jsx";
 import { keepDates } from "./lib.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
@@ -345,8 +346,11 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
   const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
   const lock = busy || !!fin || !!fly, going = busy && !fin;
-  useEffect(() => () => { t.current.forEach(clearTimeout); }, []);
+  const left0 = useRef(false); useEffect(() => { left0.current = false; return () => { left0.current = true; t.current.forEach(clearTimeout); }; }, []);
   const later = (ms, f) => t.current.push(setTimeout(f, ms));
+  // the stand-ins are drawn on the rows first, and lift from there: mounting eight of them is one long frame, and a lift that starts
+  // with it was over by the time it could be seen, so the rows turned into cards in one frame (overnight, Dec 24)
+  const drawn = (f) => requestAnimationFrame(() => requestAnimationFrame(() => { if (left0.current) return; setFly((x) => x && { ...x, up: true }); f(); }));
   const UP = SAY.lift[1][0], GATHER = SAY.gather[1][0], TRAVEL = SAY.travel[1][0], SET = SAY.set[1][0];
   // hand these rows off: lift them; more than one gather into one stack where the first was; the stack (or the one row) moves
   // down to In progress as the list closes under it; then it sets in there
@@ -375,12 +379,12 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     // the stand-ins' frame is the paper's own box, so they sit exactly where the rows are and scroll with the card
     setFly({ cards, came, phase: "lift", frame: { top: p.offsetTop, left: p.offsetLeft, width: p.offsetWidth }, W: p.offsetWidth,
       h0: cards[0].h, out: cards.reduce((a, c) => a + c.h, 0), to: null, hf: null });
-    let at = UP;
-    if (cards.length > 1) { later(at * 1000, () => setFly((f) => f && { ...f, phase: "gather" })); at += GATHER; }
-    later(at * 1000, () => setFly((f) => f && { ...f, phase: "travel" })); at += TRAVEL;
-    later(at * 1000, () => setFly((f) => f && { ...f, phase: "set" })); at += SET;
-    later(at * 1000, () => { setIp((q) => [...came, ...q]); setFly(null);
-      if (all || !left.filter((x) => !list.includes(x)).length) later(SAY.settle[1][0] * 1000, () => { const r = { n: cameR.current.length, left: yours.length, came: cameR.current }; setBusy(false); setFin(r); onDone && onDone(r); }); }); };
+    drawn(() => { let at = UP;
+      if (cards.length > 1) { later(at * 1000, () => setFly((f) => f && { ...f, phase: "gather" })); at += GATHER; }
+      later(at * 1000, () => setFly((f) => f && { ...f, phase: "travel" })); at += TRAVEL;
+      later(at * 1000, () => setFly((f) => f && { ...f, phase: "set" })); at += SET;
+      later(at * 1000, () => { setIp((q) => [...came, ...q]); setFly(null);
+        if (all || !left.filter((x) => !list.includes(x)).length) later(SAY.settle[1][0] * 1000, () => { const r = { n: cameR.current.length, left: yours.length, came: cameR.current }; setBusy(false); setFin(r); onDone && onDone(r); }); }); }); };
   // the gaps between the card's groups, kept by the card so they close with the rows instead of snapping when the list empties:
   // the rows start at the paper's top edge (no title over them on the desktop); a label under rows stands twice as far from them
   const rows = (fin ? [] : left).length > 0;
@@ -443,9 +447,9 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     const fold = pin ? pin.getBoundingClientRect().height + parseFloat(getComputedStyle(pin).marginTop) + parseFloat(getComputedStyle(pin).marginBottom) : 0;
     const cards = [{ x, n: left.indexOf(x) + 1, off: r.top - P.top, h: r.height - fold, d: 0 }];
     setFly({ keep: true, cards, came: [], phase: "lift", frame: { top: pp.offsetTop, left: pp.offsetLeft, width: pp.offsetWidth }, W: pp.offsetWidth, h0: cards[0].h, out: cards[0].h, to: null, hf: null });
-    later(UP * 1000, () => { setKept((K) => [...K, k]); setFly((f) => f && { ...f, phase: "travel" }); });
-    later((UP + TRAVEL) * 1000, () => setFly((f) => f && { ...f, phase: "set" }));
-    later((UP + TRAVEL + SET) * 1000, () => setFly(null)); };
+    drawn(() => { later(UP * 1000, () => { setKept((K) => [...K, k]); setFly((f) => f && { ...f, phase: "travel" }); });
+      later((UP + TRAVEL) * 1000, () => setFly((f) => f && { ...f, phase: "set" }));
+      later((UP + TRAVEL + SET) * 1000, () => setFly(null)); }); };
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
   const openIt = (x, el) => { if (phone() && !onClose) { const from = el ? measure(el) : null;
@@ -488,7 +492,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   return (
     // two cards, not one divided up (Seth, Dec 21: "two separate cards. Needs you and what it takes care of ... just broken out"):
     // what North takes care of, with its hand-off and In progress, then what needs your eyes under it
-    <div className="plc-pair"><div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`} style={{ "--plc-travel": `${TRAVEL}s`, "--plc-set": `${SET}s` }}>
+    <div className="plc-pair"><div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`} style={{ "--plc-lift": `${UP}s`, "--plc-travel": `${TRAVEL}s`, "--plc-set": `${SET}s` }}>
       <AnimatePresence initial={false}>{(shown.length > 0 || ip.length > 0 || !fin) && <motion.div key="p" ref={paperR} className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
         {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
             title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
@@ -541,13 +545,13 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span></div>}
       {/* the rows in flight: lifted, gathered into one stack, moved down to In progress, set in. Stand-ins in the paper's own box */}
       {fly && <div className="plc-fl" style={fly.frame} aria-hidden="true"><ul className="mtc-who plc-take">{fly.cards.map((c) => {
-        const ph = fly.phase, d = Math.min(c.d, 2), st = ph !== "lift", L = ph === "set" ? 1 : 1.02;
+        const ph = fly.phase, d = Math.min(c.d, 2), st = ph !== "lift", L = ph === "set" || !fly.up ? 1 : 1.02;
         const top = ph === "gather" || fly.to == null ? fly.cards[0].off : fly.to, h = ph === "gather" || fly.hf == null ? fly.h0 : fly.hf;
-        return <motion.li key={c.x.k} className={`plc-fly${st && c.d > 0 ? " is-edge" : ""}`} style={{ top: c.off, zIndex: 30 - c.d, "--d": d }}
+        return <motion.li key={c.x.k} className={`plc-fly${fly.up ? " is-up" : ""}${st && c.d > 0 ? " is-edge" : ""}`} style={{ top: c.off, zIndex: 30 - c.d, "--d": d }}
           initial={{ y: 0, scaleX: 1, scaleY: 1, height: c.h, opacity: 1 }}
           animate={{ y: st ? top - c.off + d * EDGE : 0, scaleX: (st ? (fly.W - 2 * INSET * d) / fly.W : 1) * L, scaleY: L, height: st ? h : c.h, opacity: (st && c.d > 2) || (fly.keep && ph === "set") ? 0 : 1 }}
           transition={ph === "lift" ? { duration: UP, ease: SOFT } : ph === "gather" ? { duration: GATHER, ease: GLIDE } : ph === "travel" ? { duration: TRAVEL, ease: GLIDE } : { duration: SET, ease: SOFT }}>
-          <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: ph === "set" ? 0 : 1 }} transition={{ duration: ph === "set" ? SET : UP, ease: SOFT }} />
+          <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: ph === "set" || !fly.up ? 0 : 1 }} transition={{ duration: ph === "set" ? SET : UP, ease: SOFT }} />
           <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0 && !fly.keep} live={ph === "set" && c.d === 0 && !fly.keep ? "rest" : false} pop /></motion.span>
         </motion.li>; })}</ul></div>}
     </div>
@@ -707,7 +711,7 @@ export function SendCard({ init, sent: s0 = null, onSent, onSee, onClose }) {
         {onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
         <div className="mtc-to">{to.map((k) => <Av key={k} k={k} size={28} />)}<b>{task ? `For ${names}` : `To ${names}`}</b></div>
         {lock ? <p className="mtc-body">{task ? d.what : d.text}</p>
-          : task ? <input className="mtc-t mtc-what" value={d.what} aria-label="The task" onChange={(e) => setD({ ...d, what: e.target.value })} />
+          : task ? <GrowField className="mtc-t mtc-what" value={d.what} aria-label="The task" onChange={(e) => setD({ ...d, what: e.target.value })} />
           : <textarea className="mtc-body mtc-ed" value={d.text} rows={3} aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
         {task ? <>
           <button type="button" className="mtc-when" aria-expanded={pick} disabled={lock} onClick={() => setPick(!pick)}><b>Due {dueLabel(d.due, d.who)}</b>{d.due.why && !lock && <span>{d.due.why}</span>}</button>

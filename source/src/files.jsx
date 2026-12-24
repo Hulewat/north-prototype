@@ -2,6 +2,7 @@
 // open in the same panel as everything else: the file takes the panel, the box under it talks to whoever made it, and
 // what you say is about the slide you're on. Every figure here comes from the prototype's data (deals.js and the
 // lost-demo review); the deals are sample data and the slides say so.
+import { GrowField } from "./grow.jsx";
 import { LongText } from "./longtext.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { H } from "./heavy.js";
@@ -396,7 +397,7 @@ export function DeckStream({ deck, at0 = 0, cm, setCm, by }) {
         <span className="mdv-n">{i + 1}{mine.length ? ` · ${mine.length} comment${mine.length > 1 ? "s" : ""}` : ""}</span>
         <AnimatePresence initial={false}>{mine.map((p, j) => openPin === `${i}-${j}` && <motion.p key={j} className="mdv-c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>{p.t}</motion.p>)}
           {here && here.slide === i && <motion.form key="d" className="mdv-draft" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
-            <Av k={getWho()} size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Comment for ${by}…`} aria-label="Comment" data-kb enterKeyHint="send" />
+            <Av k={getWho()} size={24} /><GrowField ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Comment for ${by}…`} aria-label="Comment" data-kb="" enterKeyHint="send" />
             {draft.trim() ? <button type="submit">Send</button> : <button type="button" className="is-quiet" onClick={() => setCm(null)}>Cancel</button>}</motion.form>}</AnimatePresence>
       </li>; })}</ol>
     {createPortal(<AnimatePresence>{pres != null && <Present key="pres" deck={deck} at={pres} setAt={setPres} onClose={() => setPres(null)} />}</AnimatePresence>, document.body)}
@@ -538,7 +539,7 @@ function Comments({ f, at, cm, setCm, by, children }) {
       {here.map((p, i) => <div key={i} className="cm-pin" style={{ left: `${p.x * 100}%`, top: p.y }}><Av k={p.by || getWho()} size={24} /><p>{p.t}</p></div>)}
       <AnimatePresence>{cm && !cm.pick && (
         <motion.form key="d" className="cm-draft" style={{ left: `${cm.x * 100}%`, top: cm.y }} onSubmit={send} initial={{ opacity: 0, scale: 0.96, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ type: "spring", visualDuration: 0.25, bounce: 0.15 }}>
-          <Av k={getWho()} size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={f.chat ? "Comment for everyone on this…" : `Comment for ${by}…`} aria-label="Comment" />
+          <Av k={getWho()} size={24} /><GrowField ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={f.chat ? "Comment for everyone on this…" : `Comment for ${by}…`} aria-label="Comment" />
         </motion.form>)}</AnimatePresence>
       {/* a phone has no Esc and no click: it says Tap, and Cancel is a tap too */}
       <AnimatePresence>{cm && cm.pick && <motion.p key="h" className="cm-hint" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{onPhone()
@@ -820,7 +821,7 @@ function FilePage({ f, doc, at, setAt, by }) {
     {!deck && <h4>Comments</h4>}{/* a deck's slide number is already lit in its strip and in the composer: said once */}
     <AnimatePresence initial={false} mode="popLayout">{pins.map((p, i) => <motion.div key={`${at}-${i}-${p.t}`} className="fp-c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <Av k={p.by || me} size={24} /><span><b>{PN_F[p.by || me] || p.by}</b>{p.t}</span></motion.div>)}</AnimatePresence>
-    <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
+    <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><GrowField value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
   </section>;
   // a deck is the hero: the slide as big as the window allows with its strip, and its comments under it, not a column beside it
   // that outweighs it (Seth, Dec 21: "the deck should be the hero. especially if there aren't any comments")

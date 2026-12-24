@@ -113,7 +113,8 @@ function useColumnHover(topOf, line = false) {
     const x = ((e.clientX - r.left) / r.width) * CW, y = ((e.clientY - r.top) / r.height) * CH;
     const i = Math.floor((x - x0) / pitch);
     if (!(i >= 0 && i < n)) { setHov(null); return; }
-    const t = topOf ? topOf(i) : top, onX = true; // whole column across, so moving bar to bar never drops out in the gap
+    // a finger anywhere down a column reads it: on the phone you slide along the bars, short ones too (Seth, Dec 23)
+    const t = topOf && e.pointerType !== "touch" ? topOf(i) : top, onX = true; // whole column across, so moving bar to bar never drops out in the gap
     setHov(onX && y >= t - (line ? 16 : 10) && y <= base + 2 ? i : null);
   };
   // a tap (a phone: no pointer hovered first) picks the column the finger landed in, anywhere down its height

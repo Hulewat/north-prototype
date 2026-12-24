@@ -6,7 +6,7 @@
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
-const { chromium, devices } = require('playwright');
+const { chromium, devices } = require('playwright'); const { LOOK, TRY } = require('./lint-dec23.js'); // Dec 23's corrections (63-79): LOOK on every screen, TRY once for the phone and once for the desktop
 const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')) + (process.env.LINT_QS || ''); // LINT_FILE: check another build (to prove a new check catches the old bug)
 const ALLW = process.argv.includes('--all'), ARGS = process.argv.slice(2).filter((a) => a !== '--all');
 const AREAS = ARGS[0] ? ARGS[0].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
@@ -651,9 +651,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a}${at} / ${label}: not reachable from here on this build: ${String(e.message).split('\n')[0].slice(0, 120)})`); await p.screenshot({ path: `/tmp/lint-skip-${a}${at.trim()}-${label.replace(/\W+/g, '-')}.png` }).catch(() => {}); n++; continue; } /* why, and what the screen showed (/tmp/lint-skip-*.png), so a skip is never silent; and it counts as a finding (overnight Dec 19: two places skipped two nights were a real dead zone, the Ask North box over the tiles' foot) */
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)]);
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS), ...await p.evaluate(LOOK)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS), ...await p.evaluate(LOOK)].forEach((x) => found.add(x)); }
     await scrollAll();
     if (found.size) { console.log(`\n${a}${at} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
   }
@@ -685,9 +685,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     for (const [label, step, after] of DESK) { if (process.env.LINT_ONLY && !label.includes(process.env.LINT_ONLY)) continue; /* LINT_ONLY=<words>: only the desktop places whose name has them (a proof on an old build) */
       const t0 = Date.now(); if (process.env.LINT_PROGRESS) process.stderr.write(`desk ${w} / ${label} …\n`); /* LINT_PROGRESS=1: name each place as it starts, so a stall says where it is */
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable: ${String(e.message).split('\n')[0].slice(0, 120)})`); n++; continue; } // a finding, as on the phone
-      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS), ...(after ? await after() : [])]);
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS), ...await d.evaluate(LOOK), ...(after ? await after() : [])]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
-        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS), ...await d.evaluate(LOOK)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
     }
     await dc.close();
@@ -920,6 +920,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
         while (w.nextNode()) { const x = w.currentNode; if (!x.textContent.trim() || t.contains(x)) continue; const g = document.createRange(); g.selectNodeContents(x); for (const b of g.getClientRects()) if (b.width && b.left < r.right - 3 && b.right > r.left + 3 && b.top < r.bottom - 3 && b.bottom > r.top + 3) out.add(`the note "${t.textContent.trim().slice(0, 24)}" covers "${x.textContent.trim().slice(0, 30)}"`); } return [...out]; });
       await c.close(); say("desk 1440 / an answer's note", bad); }
   }
+  // Dec 23's corrections that have to be used to be seen: the calls you can try, a finger on a chart, writing in every field, pointing at every
+  // row, opening conversations, every answer North draws (lint-dec23.js; LINT_ONLY=dec23: these alone; LINT_PART: one of them)
+  for (const ph of [true, false]) if (AREAS.includes(ph ? 'chat' : 'desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'dec23'))
+    await TRY(b, URL, ph, (where, bad) => { if (bad.length) { console.log(`\n${where}`); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } });
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);

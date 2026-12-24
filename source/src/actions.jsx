@@ -65,7 +65,7 @@ export function PinIcon({ id, className = "ibtn" }) {
   const { onHome, toggleHome } = useActions();
   const on = onHome(id);
   return (
-    <button className={className} aria-label={on ? "Take off your Home" : "Add to your Home"} title={on ? "On your Home · click to take it off" : "Add to your Home"}
+    <button className={className} aria-label={on ? "Take off your Dashboard" : "Add to your Dashboard"} title={on ? "On your Dashboard · click to take it off" : "Add to your Dashboard"}
       aria-pressed={on} onClick={(e) => { e.stopPropagation(); toggleHome(id); }}>
       <motion.svg width="16" height="16" viewBox="0 0 16 16" initial={false} animate={{ scale: on ? [1, 1.28, 1] : 1 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
         <path d={STAR} fill={on ? C.navy : "none"} stroke={C.navy} strokeWidth="1.1" strokeLinejoin="round" style={{ transition: "fill .2s" }} />
@@ -74,7 +74,7 @@ export function PinIcon({ id, className = "ibtn" }) {
   );
 }
 
-export function PinButton({ id, className = "btn-sec", label = "Pin to Dashboard", onLabel = "On your Home" }) {
+export function PinButton({ id, className = "btn-sec", label = "Pin to Dashboard", onLabel = "On your Dashboard" }) {
   const { onHome, toggleHome, M } = useActions();
   const on = onHome(id);
   return (

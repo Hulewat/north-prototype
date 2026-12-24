@@ -62,7 +62,8 @@ samples for the longest real content. The sidebar's **Mobile view** shows the ph
 | Chart grammar: axis, target, column hover, tooltip | [`open-charts.jsx` · `useColumnHover`](source/src/open-charts.jsx) |
 | The one tooltip and a number's description | [`visuals.jsx` · `TipBody`](source/src/visuals.jsx) (and `DescTip`) |
 | A field you type in, every kind | [`forms.jsx` · `Field`](source/src/forms.jsx) |
-| Long text, cut with the rest one click away | [`longtext.jsx` · `LongText`](source/src/longtext.jsx) |
+| A field you write a sentence in, growing down as you type | [`grow.jsx` · `GrowField`](source/src/grow.jsx) |
+| Long text, cut with the rest one click away | [`longtext.jsx` · `LongText`](source/src/longtext.jsx) (facts apart by dots: `Dots`) |
 | Tokens and base styles | [`shell.html` · `--words`](source/src/shell.html) (the `:root` block) |
 
 ---

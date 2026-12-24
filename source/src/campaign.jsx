@@ -18,11 +18,11 @@ const MAKE = /\b(dash|dashboard|board|view|page|report|build|make|tracker|live u
 const NAMED = /(?:of|for|on)\s+(?:the\s+|our\s+|my\s+)?([a-z0-9][\w' -]{1,40}?)\s+campaign/i, OURS = /^(latest|current|last|recent|new|newest|portal|portal launch|launch|lisa'?s)$/i;
 onIntent((n) => {
   if (!CAMP.test(n) || !MAKE.test(n)) return null;
-  if (OFF.test(n) && !/\bbuild\b/i.test(n)) { if (!on) return "There’s no campaign dash on your Home."; setOn(false); return "Took the campaign dash off your Home."; }
+  if (OFF.test(n) && !/\bbuild\b/i.test(n)) { if (!on) return "There’s no campaign dash on your Dashboard."; setOn(false); return "Took the campaign dash off your Dashboard."; }
   const m = NAMED.exec(n), name = m && m[1].trim(), other = name && !OURS.test(name) ? name.replace(/\b\w/g, (c) => c.toUpperCase()) : null;
-  if (other) { const was = on; setOn(true); return `I don’t see a ${other} campaign in your data yet. The latest is Lisa’s Portal launch, so ${was ? "that’s the one at the top of your Home" : "I built that one at the top of your Home"}.`; }
-  if (on) return "It’s already at the top of your Home.";
-  setOn(true); return "Built it: Lisa’s Portal launch campaign, at the top of your Home.";
+  if (other) { const was = on; setOn(true); return `I don’t see a ${other} campaign in your data yet. The latest is Lisa’s Portal launch, so ${was ? "that’s the one at the top of your Dashboard" : "I built that one at the top of your Dashboard"}.`; }
+  if (on) return "It’s already at the top of your Dashboard.";
+  setOn(true); return "Built it: Lisa’s Portal launch campaign, at the top of your Dashboard.";
 });
 
 const PU = C.purple, CO = C.coral, NV = C.navy;

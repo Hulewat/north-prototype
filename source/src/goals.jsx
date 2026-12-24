@@ -3,6 +3,7 @@
 // right (say what else should happen and North hands it to whoever owns it), and under both the moves on it as cards, side by
 // side so they compare: who, the move, what it's worth, why, and the one thing to do, always in that order. A goal doing its
 // job says so and asks nothing. Every figure is the prototype's own; what isn't is marked sample.
+import { GrowField } from "./grow.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NorthLogo } from "./marks.jsx";
@@ -78,9 +79,9 @@ export const GOAL_TILES = {
     moves: [
       // a brief: the title says what, in one line. Sit is the story, one paragraph with its numbers in it, leading with the call (who
       // wants what, what it gets or costs), then the evidence. Two lines show, See more for the rest. Nothing repeats; nothing is cut.
-      { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$680K by Dec 31 if he moves back (sample)",
-        sit: "Moving Sam back adds about $680K by Dec 31 but takes coverage from inbound, which is at 128% of pace, so Caleb wants your call. Outbound has booked $130.2K of its $573.8K October pace since Sam and another SDR moved to inbound on Oct 14. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review).",
-        opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb is moving Sam back", st: "on", now: "Sam’s back on Outbound from Monday", next: "I’ll check his pace with Riley on Nov 11",
+      { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$440K by Dec 31 if he moves back (sample)",
+        sit: "Moving Sam back adds about $440K by Dec 31 at his old pace, but takes coverage from inbound, which is at 128% of pace, so Caleb wants your call. Outbound has booked $130.2K of its $573.8K October pace since Sam and another SDR moved to inbound on Oct 14. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review).",
+        opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$440K by Dec 31 at his old $7.5K a day. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb is moving Sam back", st: "on", now: "Sam’s back on Outbound from Monday", next: "I’ll check his pace with Riley on Nov 11",
             steps: [["caleb", "Caleb tells Sam and moves his inbound demos"], ["sam", "Sam is back on Outbound from Monday"], ["orin", "Orin hands Sam the 14 open prospects on his old demo list"]] },
           { k: "b", l: "Keep Sam on inbound and have Orin follow up his lost demos", d: "Orin sends the 11 drafted follow-ups from Sam today. Recovers about +$250K, and inbound keeps both SDRs (sample).", btn: "Keep Sam on inbound", to: "orin", done: "Sam stays on inbound",
             steps: [["orin", "Orin sends the 11 follow-ups from Sam"], ["riley", "Riley books the replies onto Sam’s calendar"], ["caleb", "Caleb reviews Outbound on Friday"]] }] },
@@ -138,9 +139,12 @@ onIntent((n, raw) => { if (getWho() !== "seth" || !DO_ALL.test(String(raw || n).
 // North knows what's been decided: asked whether Sam is moving back (by her, or by Sam), it answers from the decision itself,
 // whichever page it was made on
 const ASK_SAM = /\b(sam|i|am i|is sam)\b.*\b(mov\w*|go\w*|back)\b.*\boutbound\b|\boutbound\b.*\b(sam)\b.*\b(back|mov\w*)\b/i;
-onIntent((n, raw) => { const t = String(raw || n); if (!ASK_SAM.test(t) || /^\s*why\b/i.test(t)) return null;
+// asking whether to move him, or saying to, is the call you can try (chat.jsx trySam), not where the decision stands: "Should we move Sam back
+// to Outbound?" got "Not yet. It’s yours to decide" (overnight, Dec 24)
+const TRY_SAM = /\b(should|could|would|what if|try|test|simulate|worth)\b|^\s*(please\s+)?(move|put|bring|send)\b/i;
+onIntent((n, raw) => { const t = String(raw || n); if (!ASK_SAM.test(t) || TRY_SAM.test(t) || /^\s*why\b/i.test(t)) return null;
   const d = decisionOf("riley-out"); if (!d) return null; const sam = getWho() === "sam";
-  if (!d.own) return sam ? "Not decided yet. It’s waiting on Beyonce’s call" : "Not yet. It’s yours to decide, at the top of Home";
+  if (!d.own) return sam ? "Not decided yet. It’s waiting on Beyonce’s call" : "Not yet. It’s yours to decide, in Your Day";
   const o = d.run ? d.run.o : d.mv.rec;
   if (o.k === "b") return sam ? "No. Beyonce kept you on inbound; Orin is sending your 11 lost-demo follow-ups instead" : "No. You kept Sam on inbound; Orin is sending his 11 lost-demo follow-ups";
   return sam ? "Yes. Beyonce approved it: you’re back on Outbound from Monday. Caleb is moving your inbound demos, and Orin has the 14 open prospects from your old demo list"
@@ -282,7 +286,7 @@ export function GoalSide({ m, item, T }) {
         </div>
       </div>
       <motion.form className="gq-idea" variants={item} transition={T} onSubmit={send}>
-        <input value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()} placeholder="Ask North, or tell it what to do" aria-label={`Tell North a move for ${m.label}`} />
+        <GrowField value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()} placeholder="Ask North, or tell it what to do" aria-label={`Tell North a move for ${m.label}`} />
         <button type="submit" className={`gq-send${idea.trim() && !typing ? " is-on" : ""}`} disabled={!idea.trim() || typing} aria-label="Send to North"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" /></svg></button>
       </motion.form>
     </div>);
@@ -314,7 +318,7 @@ export const TAKES = [
       steps: [["orin", "Orin ranks the 14 open prospects"], ["orin", "Strongest first, each with why"], ["sam", "The list lands with Sam"]] }] },
 ];
 TAKES.forEach((mv) => Object.assign(mv, { why: mv.sit, rec: mv.opts[0], act: mv.opts[0].btn }));
-const STAKE_W = { outbound: 680, hire: 420, bline: 300, onboard: 160 }; // $K to the quarter, or what a missed deadline costs (sample)
+const STAKE_W = { outbound: 440, hire: 420, bline: 300, onboard: 160 }; // $K to the quarter, or what a missed deadline costs (sample)
 const ALL_MOVES = () => [...GOAL_IDS.flatMap((id) => GOAL_TILES[id].moves), ...TAKES];
 // how many things need you right now: your own (not already handed off and running) and the ones an agent is waiting to take
 // counted the way the list shows them: each of yours, and the agents' offers as the one row they sit in
@@ -390,7 +394,7 @@ function OptTray({ mv, onPick, onClose, talk, setTalk }) {
               {!m.me && <NorthLogo size={14} />}<span>{m.t}</span></motion.p>)}
               {busy && <p className="nbo-m is-wait"><NorthLogo size={14} /><span>Thinking it through…</span></p>}</div>}
             <form className="nbo-bar" onSubmit={send}>
-              <input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setTalk(false); } }} placeholder="Ask about this, or say what should happen instead" aria-label="Talk about this call" />
+              <GrowField autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setTalk(false); } }} placeholder="Ask about this, or say what should happen instead" aria-label="Talk about this call" />
               <button type="submit" className="voice nbo-send" disabled={!txt.trim() || busy} aria-label="Send">{ARROW}</button>
             </form>
             <button type="button" className="rt-b nbo-back" onClick={() => setTalk(false)}>Back to the choices</button>
@@ -719,8 +723,8 @@ function Peek({ c: c0, title = true, onPin, flat = false, act = false, startTalk
       </motion.ol>}</AnimatePresence>
       <AnimatePresence initial={false}>{act && canTalk && !talk && !done && <motion.button key="a" type="button" className="pk-ask" onClick={() => { setTalk(true); onPin && onPin(); }}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.25 }}>Tell {nameOf(who)} what to change<kbd>K</kbd></motion.button>}</AnimatePresence>
-      <AnimatePresence initial={false}>{talk && <motion.form key="f" className="pk-cmp" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 38 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-        <input data-kb="" autoComplete="off" ref={(el) => { if (el && !el.dataset.f) { el.dataset.f = "1"; requestAnimationFrame(() => el.focus()); } }} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${nameOf(who)} what to change…`} aria-label={`Note to ${nameOf(who)}`} />
+      <AnimatePresence initial={false}>{talk && <motion.form key="f" className="pk-cmp" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+        <GrowField data-kb="" autoComplete="off" ref={(el) => { if (el && !el.dataset.f) { el.dataset.f = "1"; requestAnimationFrame(() => el.focus()); } }} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${nameOf(who)} what to change…`} aria-label={`Note to ${nameOf(who)}`} />
         <motion.button type="submit" className="voice pk-send" disabled={!txt.trim()} whileTap={{ scale: 0.92 }} aria-label="Send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg></motion.button></motion.form>}</AnimatePresence>
     </div>);
 }

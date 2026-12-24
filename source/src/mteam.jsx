@@ -4,6 +4,7 @@
 // phone's own parts: the Dashboard's tiles and goals (they open the way they do there), the chat's tick rows, plain rows on
 // hairlines, five then "See all N", a file as its picture. Every row opens what it is (its breakdown, its file, its practice) the
 // way the phone opens everything; the bar at the foot asks North (DESIGN-RULES "Team pages", "Phone", "What a screen shows").
+import { Dots } from "./longtext.jsx";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { MenuBtn } from "./mchat.jsx";
@@ -82,7 +83,7 @@ function Rows({ title, sub, rows, onDraft, all, i }) {
     <Sec title={title} sub={sub} i={i}>
       <ul className="mtm-rows">{rows.slice(0, SHOW).map((r) => <li key={r.t}><button type="button" className="mtm-r" onClick={(e) => go(r, e)}>
         <Face k={r.who} n={r.whoN} size={32} />
-        <span className="mtm-rt"><b>{r.t}</b><small>{r.line}</small></span>
+        <span className="mtm-rt"><b><Dots t={r.t} /></b><small><Dots t={r.line} /></small></span>
         {r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</button></li>)}</ul>
       {rows.length > SHOW && <More n={rows.length} onClick={(e) => showView(all || rowsView(title.split(" · ")[0], rows), at(e))} />}
     </Sec>);

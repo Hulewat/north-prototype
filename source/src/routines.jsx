@@ -51,7 +51,7 @@ const SEED = [
     about: "The campaign read the way you read one, early enough to change course.",
     brief: "Read the campaign the way I would, while there’s still time to change course. Tell me the day its pace drifts from the last launch, what you think is causing it and what you’d change. If it’s on pace, one line is enough.",
     roles: { marco: "Reads the campaign as it runs" },
-    whens: ["When a campaign goes live"], sees: "On Home, through its first week", seeOpts: ["On Home, through its first week", "One summary, Friday"],
+    whens: ["When a campaign goes live"], sees: "On the Dashboard, through its first week", seeOpts: ["On the Dashboard, through its first week", "One summary, Friday"],
     checks: [["Replies before opens, by team size", "marco"], ["Who asked for a demo", "marco"], ["Pace against the last launch", "marco"]],
     runs: [["Q4 brokerage sequence", "Today", "Live"], ["September nurture", "Sep 8", "29 demos in week one (sample)"]] },
   { id: "promises", t: "Promise keeper", agent: "north", crew: ["north"], stage: "on", when: "When you promise something with a date", last: "Holding 2 of your promises, none at risk", piece: "rt-promises",

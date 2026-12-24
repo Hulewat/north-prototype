@@ -24,7 +24,7 @@ import { showFile } from "./files.jsx";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
 import { TryIt, TryMove, TrySay } from "./tryit.jsx";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, namedAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
@@ -616,7 +616,7 @@ export function Calls({ onOpen, bundle }) {
 // Tapping an answer does it — no radio, no separate button. Each row says what it gets in one line; the story stays a tap away
 // ("Ask about it"). Once chosen: who does what next, with Undo.
 const SHORT = {
-  outbound: { a: "About +$680K by Dec 31. Inbound loses an SDR.", b: "Orin sends the 11 follow-ups. About +$250K." },
+  outbound: { a: "About +$440K by Dec 31. Inbound loses an SDR.", b: "Orin sends the 11 follow-ups. About +$250K." },
   hire: { a: "Two AEs, the CSM and an engineer now; two more in January.", b: "Full coverage from January; two roles run ahead of demand." },
   bline: { a: "Locks all 30 seats for a year before Nov 14.", b: "Inside the discount limit; they may stay month to month." },
   onboard: { a: "From Monday. About 4 days faster to value.", b: "Prove it on 10 first; decide the rest in four weeks." },
@@ -1474,6 +1474,10 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
     // @ an agent (or "convene the team"): they answer, as on desktop
     if (!about && MAKE.test(q0)) { startQuestions(q0); return; }
+    // asked to make a deck, a doc or a visual with nobody named: whoever makes those starts it, as on desktop (agents-concept.jsx makeAsk)
+    const mk = !about && !agentsIn(q0).length && window.__northAgents && window.__northAgents.make ? window.__northAgents.make(q0) : null;
+    if (mk) { mk.start(); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: mk.task }, { id: id + 0.5, agent: mk.ag, take: { t: mk.text.replace(/, and I’ll tell you here when it’s done\.$/, ". You can watch it in Work.") }, typing: true }]);
+      setTimeout(() => { setMsgs((M) => M.map((x) => (x.id === id + 0.5 ? { ...x, typing: false } : x))); setBusy(false); }, 900); return; }
     const named = AGENT_IDS.filter((id) => new RegExp(`(^|[^a-z])@?${id}\\b`, "i").test(q0)), talky = TALKY.test(q0), group = GROUP.test(q0);
     // two or more agents tagged (or named, asked to talk) always talk it over with each other, whatever the words
     const tagged = agentsIn(q0);
@@ -1514,7 +1518,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     const scripted = !p0 && !fell && a && a.card && !repeat;
     // not a question the script knows, and no Claude to ask: the closest thing North does know, with its chart when there is one
     // a call waiting on you, named by its person or by two of its own words (stems of 4+ letters, common words left out)
-    const decHit = !scripted && !p0 && (fell || repeat) ? (() => { const COMMON = /^(what|when|where|which|with|would|could|should|about|have|this|that|there|their|they|doing|going|does|been|make|need|want|tell|show|know|think|good|well|much|many|more|most|some|thing|things|today|right|really)$/;
+    const decHit = !scripted && !p0 && (fell || repeat) && !namedAnswer(q0) ? (() => { const COMMON = /^(what|when|where|which|with|would|could|should|about|have|this|that|there|their|they|doing|going|does|been|make|need|want|tell|show|know|think|good|well|much|many|more|most|some|thing|things|today|right|really)$/;
       const ws = (q0.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !COMMON.test(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "")).filter((w) => w.length >= 3); if (!ws.length) return null;
       const sc = (m) => { const title = m.t.toLowerCase(), t = `${m.sit || ""} ${m.opts.map((o) => o.l).join(" ")}`.toLowerCase(), who = nameOf(m.who).toLowerCase();
         return ws.filter((w) => title.includes(w)).length * 2 + ws.filter((w) => t.includes(w)).length + (ws.some((w) => who.startsWith(w)) ? 2 : 0); };
@@ -1583,7 +1587,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const buildIt = (A) => { const id = ++SEQ, t0 = Date.now(), dur = BUILD_STEPS.length * STEP_EVERY + 500; setBusy(true);
     setMsgs((M) => [...M, { id, build: true, title: "Booked ARR · Outbound", t0 }]);
     setTimeout(() => { const where = A[2] || QS[2].say;
-      const say = /sync/i.test(where) ? "It’s in Orin’s Monday sync doc, under Outbound." : /home/i.test(where) ? "It’s pinned to your Home, beside your charts." : "Here it is.";
+      const say = /sync/i.test(where) ? "It’s in Orin’s Monday sync doc, under Outbound." : /home/i.test(where) ? "It’s pinned to your Dashboard, beside your charts." : "Here it is.";
       const card = { ...ANSWERS.outbound.card, tray: /sync/i.test(where) ? { button: "Open the sync doc", open: "sync" } : null };
       setMsgs((M) => [...M.map((x) => (x.id === id ? { ...x, done: true, t1: Date.now() } : x)), { id: id + 0.5, turn: true, fresh: true, head: true, t: say, card, k: "made", topic: "Booked ARR · Outbound" }]); setBusy(false); }, dur); };
   // a huddle you asked for (desktop's huddleFor): they talk it over where you can watch, line by line, then the lead comes back

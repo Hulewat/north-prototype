@@ -98,6 +98,7 @@ Every rule, with its date, is in [`changes/RULES.md`](changes/RULES.md).
 | `mteam.jsx`, `mhealth.jsx`, `magents.jsx`, `mmeet.jsx` | the phone's team pages, Company Health, Agents, and meetings, calls and needs |
 | `asks.jsx`, `booked.js` | Say the verb: meetings, tasks and messages asked for anywhere, and one store of the meetings North books, on every calendar |
 | `forms.jsx` | the Field and its kinds |
+| `grow.jsx` | every field you write a sentence in: one line, then it grows down (comments, notes, answers, what to change) |
 | `gauge.jsx` | a metric against its pace, drawn as the chat's ring (reports in Work) |
 | `longtext.jsx` | long content cut, with the rest a click away |
 | `motion-spec.js`, `motion-default.js` | every timing, and the settings parts drawn on their own read |

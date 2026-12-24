@@ -49,16 +49,16 @@ export function VoiceBtn({ onText, label = "Talk", size = 14 }) {
 }
 
 // what to try, from the seat you're in: Sam's work, or arranging a Home (every seat can)
-const EX_BY = { sam: ["Answer Heather: keep Brightwater on the slide", "Tell Paul slide 3 works", "Start Riley on the late-stage deals", "Hand Brightwater to Jordan", "Add expansion win rate to my Home"],
-  _: ["Make a dash of the latest campaign", "Add expansion win rate to my Home", "Move NRR first", "Swap Felix ARR and Total ARR", "Take Net new ARR off my Home"] };
+const EX_BY = { sam: ["Answer Heather: keep Brightwater on the slide", "Tell Paul slide 3 works", "Start Riley on the late-stage deals", "Hand Brightwater to Jordan", "Add expansion win rate to my Dashboard"],
+  _: ["Make a dash of the latest campaign", "Add expansion win rate to my Dashboard", "Move NRR first", "Swap Felix ARR and Total ARR", "Take Net new ARR off my Dashboard"] };
 const exFor = () => EX_BY[getWho()] || EX_BY._;
 // the example for a Home that isn't Sam's: arranging it by voice, one thing at a time
 export const VOICE_DEMO_HOME = [
-  { say: "Add expansion win rate to my Home." },
+  { say: "Add expansion win rate to my Dashboard." },
   { say: "Move expansion win rate first." },
   { say: "Swap NRR and Felix ARR." },
-  { say: "Take Net new ARR off my Home." },
-  { say: "Put Net new ARR back on my Home." },
+  { say: "Take Net new ARR off my Dashboard." },
+  { say: "Put Net new ARR back on my Dashboard." },
 ];
 // the morning, talked through (Seth, Dec 21: "the one thing that i believe is missing is voice ... we need something in the proto to
 // represent it and see ui work and move"). You ask; North answers out loud, and what it talks about lights up as it says it; you say go,

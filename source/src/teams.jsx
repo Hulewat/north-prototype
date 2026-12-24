@@ -3,6 +3,7 @@
 // team. Sales lives by one deck everyone sells from, kept current, and by practice. Marketing by what's going out. Onboarding by
 // each new customer's first week. Customer Value by renewals. RevOps by the data everything runs on. Product & Eng by what
 // other teams are waiting on.
+import { GrowField } from "./grow.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, figFor } from "./lib.js";
@@ -167,7 +168,7 @@ export function PlayPage({ p }) {
             <div className="rp-score-b"><button type="button" className="tm-btn" onClick={again}>Run it again</button></div>
           </motion.section>}
         </div>
-        {!done && <form className="rp-in" onSubmit={send}><input ref={inp} value={v} onChange={(e) => setV(e.target.value)} placeholder={`Answer ${first}…`} aria-label={`Answer ${first}`} />
+        {!done && <form className="rp-in" onSubmit={send}><GrowField ref={inp} value={v} onChange={(e) => setV(e.target.value)} placeholder={`Answer ${first}…`} aria-label={`Answer ${first}`} />
           <button type="submit" className="rp-go" aria-label="Send" disabled={!v.trim() || typing}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 11.5v-9M3 6.5l4-4 4 4" /></svg></button></form>}
       </motion.div>
     </div>

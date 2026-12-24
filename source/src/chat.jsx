@@ -25,7 +25,8 @@ import { FileCard, openFile, showFile } from "./files.jsx";
 import { turn, turnBusy, turning, onceChanged } from "./turn.js";
 import { TEAM_CUT } from "./team-art.js";
 import { Face } from "./agents-team.jsx";
-import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
+import { ROOM_OF_THREAD, ROOMS, dealIn, dealSay, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
+import { READ } from "./teams.jsx";
 import { THREATS as DEAL_THREATS } from "./deals.js";
 import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./voice.jsx";
 import { onIntent } from "./voice-intents.js";
@@ -95,7 +96,7 @@ const ANSWERS = {
       more: {
         stats: [["Projected Dec 31", "$38.94M", "at October's rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
         cols: ["Lever", "Owner", "Adds", "Needs", "Confidence"],
-        rows: [["Outbound back to pace", "Caleb", "+$680K", "One SDR back on outbound", "High"], ["Expansion win rate to 45%", "Heather", "+$300K", "Exec sponsor on the top 10", "Medium"], ["New logos on pace", "Sam", "+$160K", "Hold demo volume", "High"]],
+        rows: [["Outbound back to pace", "Caleb", "+$680K", "Sam back, and his lost demos followed up", "High"], ["Expansion win rate to 45%", "Heather", "+$300K", "Exec sponsor on the top 10", "Medium"], ["New logos on pace", "Sam", "+$160K", "Hold demo volume", "High"]],
         note: "Projection holds churn and downgrades at their 90-day average." },
       fill: 1, rows: [["Outbound back to pace", 0.62, "$680K"], ["Expansion win rate to 45%", 0.28, "$300K"], ["New logos on pace", 0.1, "$160K"]],
       tray: { title: "Run it as a scenario", sub: "Model the three changes together", button: "Run scenario", q: "Run the scenario with all three changes" } },
@@ -226,7 +227,7 @@ const ANSWERS = {
   bline: {
     topic: "Brightline renewal",
     steps: ["Opening Brightline", "Checking seats against Felix use"],
-    text: "Jordan owns it. Brightline cut 12 seats this week, down to 30, before its Nov 14 renewal. All 30 that are left use Felix every week, so the cut came from seats that were never set up, not unhappy agents (Jordan's read). Jordan wants to lock the 30 in with an annual term at 20% off, past the 15% limit (sample), and that's waiting on your call on Home.",
+    text: "Jordan owns it. Brightline cut 12 seats this week, down to 30, before its Nov 14 renewal. All 30 that are left use Felix every week, so the cut came from seats that were never set up, not unhappy agents (Jordan's read). Jordan wants to lock the 30 in with an annual term at 20% off, past the 15% limit (sample), and that's waiting on your call in Your Day.",
     follow: ["What happens at 15% instead?", "Who else is quiet before renewal?", "Draft a note to Jordan"],
   },
   draft: {
@@ -371,7 +372,7 @@ export const UPDATES = {
 const GC_BY = {
   outbound: { people: ["caleb", "heather"], space: "#sales-leadership", ask: "Can we move one SDR back to Outbound for the last two weeks of the month?",
     r1who: "caleb", reply1: "Yes. I'll move Sam back Monday. @North what does that get us by Dec 31?",
-    reply2: "Back at the pre-Oct 14 rate ($7.5K a day) from Nov 2, Outbound adds about $440K by Dec 31. That covers October's $443.6K gap over the quarter, not this month." },
+    reply2: "Back at his old $7.5K a day from Nov 2, Sam adds about $440K by Dec 31. Following up the 11 lost demos as well gets Outbound back to pace, about $680K." },
   year: { people: ["heather", "rick", "caleb"], space: "#monday-sync", ask: "Which lever do we commit to this week?",
     r1who: "rick", reply1: "Outbound first, it's the one we control. @North what if only Outbound recovers?",
     reply2: "Outbound back to pace alone lands the year at about $39.62M, $410K short. Expansion win rate to 45% closes most of the rest ($300K)." },
@@ -481,12 +482,19 @@ const BRIDGE = { doing: "pace plan year", going: "pace plan", track: "pace plan"
 const words = (t) => (t.toLowerCase().match(/[a-z$0-9%.]+/g) || []).map((w) => w.replace(/[.]$/, "")).filter((w) => w.length > 2 && !STOP.has(w)).flatMap((w) => [w, ...(BRIDGE[w] ? BRIDGE[w].split(" ") : [])]);
 const stem = (w) => w.replace(/(ing|ed|es|s)$/, "");
 const OWNS = [["Total ARR", "Rick"], ["NRR", "Dustin Deno"], ["Net new ARR", "Dustin Deno"], ["GRR", "PD and Rick"], ["Felix ARR", "Dustin and Rick"], ["Outbound", "Caleb"], ["Expansion", "Heather, VP Sales"], ["New Business and new logos", "Sam"], ["SMB renewals", "Jordan"], ["product and integrations", "PD"]];
+// an account's or a team's name wins over every other word in the question: "What changed for Coastline this week?" is about Coastline, never the
+// call or the chart that shares the most words with it (found overnight, Dec 23)
+const TEAM_RE = [["Marketing", /\bmarketing\b/i], ["Onboarding", /\bonboarding\b/i], ["Customer Value", /\bcustomer (value|success)\b/i], ["RevOps", /\brev ?ops\b/i], ["Product & Eng", /\b(product|engineering|eng)\b/i], ["Sales", /\bsales\b/i]];
+export function namedAnswer(q) {
+  const d = dealIn(q); if (d) return { text: dealSay(d), card: null, key: null, topic: d.n };
+  const t = TEAM_RE.find(([, re]) => re.test(q)); return t && READ[t[0]] ? { text: READ[t[0]], card: null, key: null, topic: t[0] } : null; }
 export function localAnswer(q) {
   const qs = new Set(words(q).map(stem)); if (!qs.size) return null;
   const score = (t) => { const ws = new Set(words(t).map(stem)); let n = 0; qs.forEach((w) => { if (ws.has(w)) n++; }); return n; };
   // "who owns / runs …": the owners line answers it, before any chart
   if (/^\s*who\b|\bwho (owns|runs|has)\b|\bowner\b/i.test(q)) { const hit = OWNS.filter(([what]) => score(what) > 0);
     if (hit.length) { const by = {}; hit.forEach(([what, who]) => (by[who] = by[who] || []).push(what)); return { text: Object.entries(by).map(([who, w]) => `${who} owns ${w.join(" and ")}.`).join(" "), card: null, key: null, topic: null }; } }
+  { const nm = namedAnswer(q); if (nm) return nm; }
   let best = null, bs = 0;
   Object.entries(ANSWERS).forEach(([k, a]) => { if (!a || !a.text) return; const sc = score(`${a.topic || ""} ${a.topic || ""} ${a.card ? `${a.card.title} ${a.card.sub || ""}` : ""} ${a.text}`); if (sc > bs) { bs = sc; best = { k, a }; } });
   if (best && bs >= 2) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
@@ -2084,7 +2092,7 @@ const northKB = () => KB || (KB = [
   "Fello sells Calvin, an AI teammate for real-estate teams. North is Fello's company-health copilot. Data is October month to date (it's the last days of October).",
   "Scoreboard: Total ARR $35.75M, 89% of the $40.03M plan, $4.28M left; pace by now $37.31M ($1.56M behind); at October's rate the year ends at $38.94M, $1.09M short. Monthly ending ARR May–Oct: $29.5M, $30.6M, $31.3M, $32.06M, $34.15M, $35.75M (best month Sep +$2.09M; Oct +$1.60M). Net new ARR Oct $1.60M vs $1.78M pace, $1.87M target ($180K behind); by month May–Oct 1.62, 1.88, 2.03, 1.32, 1.76, 1.55 ($M). NRR 99.9% vs 100.0% target. GRR 97.7% vs 96.93% target. Felix ARR $12.99M vs $13.06M Oct target ($70K to go), up from $5.1M in May. Avg ARR per account $13.2K (target $12.8K). Paying accounts 2,717 (target 2,800). ARR to GTM comp 31.3x (target 26.0x). Expansion ARR at 72% of pace.",
   "Owners: Total ARR Rick; NRR and Net new ARR Dustin Deno; GRR PD and Rick; Felix ARR Dustin and Rick; Outbound Caleb; Expansion Heather (VP Sales); New Business / new logos Sam; SMB renewals Jordan; product/integrations PD.",
-  "Levers to close the $1.09M: Outbound back to pace +$680K (Caleb, one SDR back on outbound); expansion win rate to 45% +$300K (Heather, exec sponsor on the top 10); new logos on pace +$160K (Sam). All three: $40.08M.",
+  "Levers to close the $1.09M: Outbound back to pace +$680K (Caleb, Sam back on outbound, about $440K of it, and his 11 lost demos followed up); expansion win rate to 45% +$300K (Heather, exec sponsor on the top 10); new logos on pace +$160K (Sam). All three: $40.08M.",
   ...Object.values(ANSWERS).filter((a) => a.topic && a.text).map((a) => `${a.topic}: ${a.text}${a.card && a.card.big ? ` (${a.card.title}: ${a.card.big})` : ""}`),
   ...Object.values(LEADS).map((v) => v.join(" ")),
 ].join("\n"));
@@ -2526,7 +2534,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     if (say && (!hit || (pi.dest === "here" && pageName !== "Dashboard" && pi.add))) return null; // spoken and not clear-cut: North answers it in the thread
     if (hit && pi.dest === "here" && pageName !== "Dashboard" && pi.add) {
       const id = Date.now().toString(36), on0 = acts.onHome(hit.id);
-      const text = on0 ? `${hit.name} is already on your Dashboard. Charts can only be pinned to the Dashboard for now.` : `Charts can only be pinned to the Dashboard for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company Health" ? "Company Health" : "this page"}. Want ${hit.name} on Home?`;
+      const text = on0 ? `${hit.name} is already on your Dashboard. Charts can only be pinned to the Dashboard for now.` : `Charts can only be pinned to the Dashboard for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company Health" ? "Company Health" : "this page"}. Want ${hit.name} there instead?`;
       setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
         return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: on0 ? [] : [`Add ${hit.name} to the Dashboard`], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
       asked.current = true; if (stRef.current === "bar") lift(); return true; }

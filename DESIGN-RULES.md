@@ -128,7 +128,7 @@ taken apart" shows this page under Foundations.
   a size and differ by one thing, weight or color. Never a stack of sizes, colors and weights in one box (three sizes, two
   colors and three weights reads as busy); a date beside a title is the title's size.
 - **Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake
-  or what happens next ("About +$680K by Dec 31 if he moves back"). One that repeats a name, a count or a status already on
+  or what happens next ("About +$440K by Dec 31 if he moves back"). One that repeats a name, a count or a status already on
   screen is cut or folded into the line above.
 - **Cards are overviews, with one move.** A card says enough to act; tapping it opens the whole thing.
 - **Grow a part before adding one.** New information goes into the part that already carries that kind of thing (a row, a
@@ -344,6 +344,11 @@ Before a page is done, ask of every number on it:
   thinner reads as disabled), and the name steps up to 11, the least the phone shows.
 - A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways
   (Seth: "it should grow up and down, not go all the way across"). Enter sends a one-line field; pasted lines join into one.
+  Every place you write a sentence, form or not: a comment, a note, an answer, what to change, a move of your own (`grow.jsx`
+  `GrowField`; Seth, Dec 23, on the add row). What sits beside it, a face, a plus or Send, stays on its last line. Only a name, a
+  search and a number are one line. lint 71 writes in every field.
+- A hint is a hint: a field's placeholder is `--faint` at the weight of what you type, on every field, never the grey of small
+  words (Seth, Dec 23: "the hint text is so dark"). lint 63.
 - No drawn cursor in the designs: the focus tint says you're in it.
 - Kinds (forms.jsx; North · Form field in Figma): one field with optional parts, never a new component. A prefix or suffix
   ($, %, +1) is part of the answer: same colour and size, right against the number. A chevron only when the field opens a
@@ -465,6 +470,8 @@ on the phone the strip and the rows are that. Address: #agents.
 No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's
 name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay
 whole ("Orin is writing…") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.
+Nor a line that ends on its dot: facts kept apart by dots break between facts ("Renews Nov 14" / "30 seats, retention plan"), the dot going
+with the break (`longtext.jsx` `Dots`; lint 77). A hyphenated word stays whole ("late-stage").
 
 ## Space has three steps you can see
 Now part of the foundation: see "Hierarchy" at the top (`--step-on`, `--step-group`, `--step-section`).

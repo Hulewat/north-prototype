@@ -3,6 +3,7 @@
 // K (or a click) starts a conversation with them, addressed. Under the photo, the lead and the three ways you move work
 // forward with someone you manage: ask a question, give a task, add a routine. Beside it, their routines (open one to change it
 // or turn it off) and what they're running right now. Nothing here waits on you; this page is for moving things.
+import { GrowField } from "./grow.jsx";
 import { LongText } from "./longtext.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -85,7 +86,7 @@ function JobCard({ c, open, onToggle, lead }) {
             <span className="agt-talk">{msgs.map((m, i) => <motion.span key={i} className={`agt-msg${m.me ? " is-me" : ""}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
               <b>{m.me ? "You" : who}</b><span>{m.t}</span></motion.span>)}
               {busy && <span className="agt-msg"><b>{who}</b><span><LetterLight text="Thinking it over" /></span></span>}</span>
-            <span className="agt-say"><input value={txt} placeholder={`Ask ${who}, or tell them what to change…`} onChange={(e) => setTxt(e.target.value)}
+            <span className="agt-say"><GrowField value={txt} placeholder={`Ask ${who}, or tell them what to change…`} onChange={(e) => setTxt(e.target.value)}
               onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") { setTxt(""); e.currentTarget.blur(); } }} />
               <AnimatePresence initial={false}>{txt.trim() && <motion.button key="s" type="button" className="agt-send" aria-label="Send" onClick={send} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" /></svg></motion.button>}</AnimatePresence></span></span>

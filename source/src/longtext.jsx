@@ -36,3 +36,8 @@ export function LongText({ as: Tag = "span", text, tip, lines = 1, className = "
       <DescTip text={tip || text} /></motion.div>}</AnimatePresence>, document.body)}
   </>);
 }
+
+// Dots: facts on one line kept apart by dots ("Renews Nov 14 · 30 seats, retention plan"). When the line wraps it breaks between facts, and the
+// dot goes with the break: it never hangs at a line's end (Dec 23, the phone walk). Each dot sits in its fact's own left room, so the
+// first on a line falls outside the box and is clipped
+export const Dots = ({ t }) => { const p = String(t == null ? "" : t).split(" · "); return p.length < 2 ? <>{keepDates(t)}</> : <span className="facts">{p.map((x, i) => <span key={i}>{keepDates(x)}</span>)}</span>; };
