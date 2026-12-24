@@ -5,7 +5,9 @@ refresh.sh --films re-records every move's film and every bento clip, and every 
 changed, so a ship would re-upload ~70MB for nothing (Seth, Dec 15: a publish took 5 hours). For each film (a folder under
 design-system/case/img/films) and each bento clip (a .jpg poster with its .mp4), this compares every still (-p, -s0, -s1 webp; the
 clip's jpg) with the published commit's (design-system/published.txt), both at 160px wide. When no still differs in more than 3% of
-its pixels (a pixel differs when any channel moves by more than 24), the whole film or clip is restored from the published commit.
+its pixels (a pixel differs when any channel moves by more than 24), nor in a quarter of any one 10px block (a word that changed colour,
+a row's text: the sidebar's film kept Dashboard lit in coral a day after it went navy, overnight Dec 24), the whole film or clip is
+restored from the published commit.
 It prints what it kept and what really changed. Run it after refresh.sh --films, before committing.
     python3 tools/ds/keep-same-films.py [--dry]
 """
@@ -36,7 +38,9 @@ def apart(path):
     a, b = small(Image.open(os.path.join(ROOT, path))), small(Image.open(io.BytesIO(old)))
     if a.size != b.size: return 1.0
     diff = ImageChops.difference(a, b); d = diff.get_flattened_data() if hasattr(diff, "get_flattened_data") else diff.getdata()
-    return sum(1 for px in d if max(px) > 24) / len(d)
+    d = [max(px) > 24 for px in d]; w, h = a.size
+    block = max((sum(d[y * w + x] for y in range(by, min(by + 10, h)) for x in range(bx, min(bx + 10, w))) / 100 for by in range(0, h, 10) for bx in range(0, w, 10)), default=0)
+    return max(sum(d) / len(d), 1.0 if block >= 0.25 else 0.0)
 
 changed = set(git('status', '--porcelain', '--', CASE).split('\n'))
 changed = {l[3:] for l in changed if l.strip()}

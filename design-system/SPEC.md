@@ -259,8 +259,9 @@ All charts share one grammar ([`open-charts.jsx` · `export const geo`](../sourc
   then the side with room ([`open-charts.jsx` · `function Target`](../source/src/open-charts.jsx)).
 - **The live month** is a lighter version of its series (`mix(color, "#fff", .45)`); its tooltip says "month to date".
 - **Hover (bars):** only the mark itself, plus 10px of slack above it across the column. The hovered bar stays full strength and
-  **every other bar drops to .45** over 250ms. The tooltip rises from the hovered bar and **glides** to the next (`tipFollow`); the
-  first and last columns align it to their outer edge; it stays `hover.grace` after you leave
+  **every other bar drops to .45** over 250ms. The tooltip rises from the hovered bar and **glides** to the next (`tipFollow`);
+  it's centred on its bar and stops at the first and last bars' outer edges, so it never leaves the chart, under a finger on a phone
+  too (`open-charts.jsx` · `ColumnTip`; wider than 80% of the plot, its last figure goes); it stays `hover.grace` after you leave
   ([`open-charts.jsx` · `useColumnHover`](../source/src/open-charts.jsx), `ColumnTip`).
 - **Tooltip:** paper, 0.5px `--edge`, radius 8, padding 12/14/10, min width 168. An eyebrow (11, `--label`, a swatch), a title
   16/20 600, rows on an 18 line, month-over-month in sea (up) or berry (down), dividers the tooltip's full width. Small charts

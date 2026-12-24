@@ -63,6 +63,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - Marketing's scorecard on its team page: their dashboard's four measures, October against goal (Inbound, Medium+), as the same key-metric tiles the Dashboard uses. October is the dashboard's real month; May to September are sample until Marketing's history is connected. The channel split in each tile's breakdown is October's, from their Spend & ROI table — [L673](../../source/src/App.jsx#L673) `const MK_TILES = (() => {`
 - every team's Q4 goals, as the Dashboard's own goal tiles (its bar, the pace mark for day 28 of 92, the call in the foot). Marketing's four are its dashboard's Q4 goals with October against them; Sales, Onboarding and Product & Eng own the company goals they drive; Customer Value's is NRR (GRR is already its first tile). RevOps has none set yet — [L693](../../source/src/App.jsx#L693) `const TEAM_GOAL_TILES = (() => {`
 - RevOps: the data the other teams' numbers depend on. Channel spend and goals are real (empty in the marketing dashboard); the sync's steps and the past-close-date share are sample until HubSpot is connected — [L710](../../source/src/App.jsx#L710) `"roq-spend": Object.assign(tg("roq-spend", "Spend entered for all 10 channels", "RevOps", `
+- it has climbed since the quarter began: none of the way to 5%, so the bar can't stand past its pace — [L713](../../source/src/App.jsx#L713) `"roq-close": tg("roq-close", "Under 5% of deals past close date", "RevOps", "8.2%", 0 /* i`
 - two decimals throughout, as the ledger reads — [L720](../../source/src/App.jsx#L720) `const $M = (v) => '$${v.toFixed(2)}M'; // two decimals throughout, as the ledger reads`
 - ARR movement as one of leadership's tiles, the same size as the rest: what's left to build to December's plan, opening on ending ARR by month against the plan (the full ledger is the ARR movement page) — [L755](../../source/src/App.jsx#L755) `ARR_TILES["arr-move"] = { ...ARR_TILES["arr-dec"], id: "arr-move", label: "ARR movement", `
 - the heading is a row of its own: what the list explains on the left, its total on the right, styled the same — [L810](../../source/src/App.jsx#L810) `return { title: b.kind === "parts" ? "October" : "What moved Sep to Oct" /* Seth, Dec 16 *`
@@ -218,6 +219,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 
 - One hover, everywhere: the sidebar's highlight. A soft pill opens sideways out of the point the pointer came in at, corners round the whole way, and fades when you leave. Any row or menu item matching HOV gets it, so new lists inherit it without wiring. Timing comes from the dials (Hover → "Sidebar highlight grow from cursor"). — [L4](../../source/src/hover.js#L4) `const HOV = [`
 - a piece's is-open means it can open — [L19](../../source/src/hover.js#L19) `if (el.classList.contains("is-on") || el.classList.contains("is-sel") || (el.classList.con`
+- whatever took the hover, not what would take it now: a row you clicked is in focus, stopped matching and kept its wash — [L38](../../source/src/hover.js#L38) `document.addEventListener("pointerout", (e) => { const el = e.target.closest && e.target.c`
 
 ## lib.js
 
@@ -345,6 +347,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - where a tile's description opens (App.jsx MetricTile, .mtile .mo-tip): over the text, 10px off it, its words on the text's left edge (the tip's 14px padding and its edge, 16 to the left), as wide as its words up to 300; under it only at the screen's top — [L29](../../source/src/longtext.jsx#L29) `setAt({ x: Math.max(16, Math.min(r.left - 16, innerWidth - w - 16)), y: above ? null : r.b`
 - a date never breaks from its month (lint 46) — [L33](../../source/src/longtext.jsx#L33) `{...(cut ? { onClick: open, role: "button", tabIndex: 0, "aria-expanded": !!at, title: und`
 - the description tooltip's own motion: rises 4px out of a 3px blur — [L35](../../source/src/longtext.jsx#L35) `initial={{ opacity: 0, y: at.y != null ? -4 : 4, filter: "blur(3px)" }} animate={{ opacity`
+- Dots: facts on one line kept apart by dots ("Renews Nov 14 · 30 seats, retention plan"). When the line wraps it breaks between facts, and the dot goes with the break: it never hangs at a line's end (Dec 23, the phone walk). Each dot sits in its fact's own left room, so the first on a line falls outside the box and is clipped — [L43](../../source/src/longtext.jsx#L43) `export const Dots = ({ t }) => { const p = String(t == null ? "" : t).split(" · "); return`
 
 ## forms.jsx
 

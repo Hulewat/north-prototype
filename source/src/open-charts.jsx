@@ -3,7 +3,7 @@
 // target = dotted salmon line ending in a small salmon dot, October = lighter (month to date).
 import React, { createContext, useContext, useState, useMemo, useRef, useLayoutEffect } from "react";
 import { MotionCtx, TipBody } from "./visuals.jsx";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, animate, useMotionValue, useMotionTemplate } from "motion/react";
 import { toMotion } from "./lib.js";
 import { C, SERIES, clamp, lerp, stag, win, bezier, useGraceHover } from "./lib.js";
 
@@ -123,21 +123,27 @@ function useColumnHover(topOf, line = false) {
     return i >= 0 && i < n && y >= top - 10 && y <= base + 2 ? i : null; };
   return [hov, onMove, () => setHov(null), setHov, colAt];
 }
-// tooltips sit just above the hovered bar and glide between months (no jump), so they always read as attached to their bar. The first and last columns align to their outer edge so nothing spills out.
+// tooltips sit just above the hovered bar and glide between months (no jump), so they always read as attached to their bar. It sits centred over its column and
+// stops at the first and last columns' outer edges, so nothing spills out (overnight Dec 24: under a finger on a phone, "Week of Sep 28 ·
+// 20 demos scheduled" ran off the screen, and at the ends it switched the side it hung from and jumped half its width as it glided).
 function ColumnTip({ i, y, tip, hold }) {
   const { CW, CH, x0, top, base, pitch, MX, bw, n = 6 } = useContext(GeoCtx);
   const { D } = useContext(MotionCtx);
-  const first = i === 0, last = i === n - 1, compact = CH < 200; // small charts (an opened heatmap square) get a one-line tip that fits the headroom
-  const left = i == null ? 0 : first ? MX(i) - bw / 2 : last ? MX(i) + bw / 2 : MX(i);
-  const ax = first ? "0%" : last ? "-100%" : "-50%", ox = first ? "0%" : last ? "100%" : "50%";
+  const compact = CH < 200; // small charts (an opened heatmap square) get a one-line tip that fits the headroom
+  const left = i == null ? 0 : MX(i);
+  const el = useRef(null), lx = useMotionValue(0), lp = useMotionTemplate`${lx}%`, up = useRef(false);
+  useLayoutEffect(() => { const e = el.current, box = e && e.offsetParent; if (i == null || !box) { up.current = false; return; }
+    const W = box.clientWidth; e.classList.remove("is-tight"); if (e.offsetWidth > W * 0.8) e.classList.add("is-tight"); /* wider than most of the plot: its last figure goes, the week and its number stay ("Everything else 2" told you nothing and hid every bar) */ 
+    const w = e.offsetWidth, k = W / CW, a0 = (MX(0) - bw / 2) * k, a1 = (MX(n - 1) + bw / 2) * k, [lo, hi] = w <= a1 - a0 ? [a0, a1] : [0, W], at = clamp(left * k - w / 2, lo, Math.max(lo, hi - w)) + w / 2, to = (at / W) * 100;
+    if (!up.current) { up.current = true; lx.jump(to); return; } if (Math.abs(lx.get() - to) < 0.01) return; const a = animate(lx, to, toMotion(D.tipFollow)); return () => a.stop(); }, [i, left, tip.title, CW]);
   return (
     <AnimatePresence>
       {i != null && (
-        <motion.div className={`tip tip-level${compact ? " tip-compact" : ""}`} key="ctip" onPointerEnter={() => hold && hold(i)} onPointerLeave={() => hold && hold(null)} initial={{ opacity: 0, scale: 0.94, y: 4, left: `${(left / CW) * 100}%`, top: `${(y / CH) * 100}%` }}
-          animate={{ opacity: 1, scale: 1, y: 0, left: `${(left / CW) * 100}%`, top: `${(y / CH) * 100}%` }}
+        <motion.div className={`tip tip-level${compact ? " tip-compact" : ""}`} key="ctip" ref={el} onPointerEnter={() => hold && hold(i)} onPointerLeave={() => hold && hold(null)} initial={{ opacity: 0, scale: 0.94, y: 4, top: `${(y / CH) * 100}%` }}
+          animate={{ opacity: 1, scale: 1, y: 0, top: `${(y / CH) * 100}%` }}
           exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-          transition={{ ...toMotion(D.tip), left: toMotion(D.tipFollow), top: toMotion(D.tipFollow) }}
-          style={{ x: ax, translate: "0 calc(-100% - 8px)", transformOrigin: `${ox} 100%` }}>
+          transition={{ ...toMotion(D.tip), top: toMotion(D.tipFollow) }}
+          style={{ left: lp, x: "-50%", translate: "0 calc(-100% - 8px)", transformOrigin: "50% 100%" }}>
           {compact
             ? <span className="tip-c"><em>{tip.eyebrow}</em><b>{tip.title}</b>{tip.rows && tip.rows.length > 0 && <span>{tip.rows[tip.rows.length - 1].k} {tip.rows[tip.rows.length - 1].v}</span>}</span>
             : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} sub={tip.sub} rows={tip.rows} act={tip.act} />}

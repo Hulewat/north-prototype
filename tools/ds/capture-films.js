@@ -73,7 +73,7 @@ const FILMS = [
   // the agents talk it through: Riley huddles with Calvin and Orin; open the huddle and their conversation comes in, line by line
   { id: "huddle", at: "dashboard", before: async (p) => { await p.mouse.click(80, 93); await p.clock.runFor(1500); /* Ask North, in the sidebar */
       await p.mouse.click(900, 444); await p.clock.runFor(200); await p.keyboard.type("@Riley talk to Calvin and Orin and figure out why Outbound is behind"); await p.keyboard.press("Enter"); await p.clock.runFor(900); },
-    region: { x: 566, y: 80, w: 800, h: 560 }, pointer: [650, 204], lead: 0.5, start: async (p) => p.mouse.click(650, 204), dur: 4.4, // ends as Riley starts to answer, before the page scrolls to the chart
+    region: { x: 430, y: 78, w: 800, h: 560 }, pointer: [600, 170], lead: 0.5, start: async (p) => { await p.locator(".chat-shell .hd-h").last().click(); await p.mouse.move(600, 170); } /* the line itself, wherever the column stands: at fixed points it clicked beside it once a new chat started at its top, and the film never opened the huddle (overnight Dec 24) */, dur: 4.4, // ends as Riley starts to answer, before the page scrolls to the chart
     layers: [{ id: "scene", name: "The huddle", show: "body", hide: "#film-ptr" }] },
 ];
 
@@ -91,7 +91,7 @@ const FILMS = [
     await p.goto((f.url || URL) + "?r=" + Math.random() + "#" + f.at); await p.clock.runFor(f.url ? 800 : 6000); await p.mouse.move(5, 895); await p.evaluate(KIT);
     // from here the clock only moves when told to: installed, it also flows in real time, so anything on timers or animation frames
     // (Motion's springs, a huddle's turns) ran on while each frame was being pictured, and a move looked faster than it is
-    await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 250); /* a little ahead: the clock still flows until it's paused, and pausing in its past fails */
+    for (let k = 1; ; k++) try { await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 250 * k); break; } catch (e) { if (k > 6) throw e; } /* a little ahead: the clock still flows until it's paused, and pausing in its past fails; on a busy machine 250ms was already past and the whole refresh stopped (overnight Dec 24), so it tries again further ahead */
     if (f.before) { if (f.before.length) await f.before(p); else await p.evaluate(f.before); await p.clock.runFor(300); }
     // the frame: the region at its largest across the film (a tile that grows ends larger than it starts), inside the screen
     const R = typeof f.region === "object" ? f.region : await p.evaluate(([s, g]) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height + g }; }, [f.region, f.grow || 0]);

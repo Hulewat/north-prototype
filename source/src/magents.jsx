@@ -48,7 +48,7 @@ export function MAgents({ onMenu, onBack, onAsk, onDraft }) {
           </Sec>
           <Sec title={rts.length ? `Their routines · ${rts.length}` : "Their routines"} sub={rts.length ? null : `None yet. North offers one when you ask ${team.n} for the same thing twice.`} i={1}>
             {rts.length > 0 && <ul className="mtm-rows">{rts.map((r) => <li key={r.id}><button type="button" className="mtm-r" onClick={(e) => openRt(r, e)}>
-              <RoutineMark /><span className="mtm-rt"><b>{r.t}</b><small>{mine(r, who) ? r.when.charAt(0).toUpperCase() + r.when.slice(1) : `${ownerName(r)}'s · ${r.shared.team} · ${spread(r)}` /* shared: whose, and how far it has spread (desktop's tile line) */}</small></span><em className={r.stage === "on" || r.stage === "off" ? "" : "is-hot"}>{stOf(r)}</em></button></li>)}</ul>}
+              <RoutineMark /><span className="mtm-rt"><b>{r.t}</b><small>{mine(r, who) ? r.when.charAt(0).toUpperCase() + r.when.slice(1) : `${ownerName(r)}’s · ${r.shared.team} · ${spread(r)}` /* shared: whose, and how far it has spread (desktop's tile line) */}</small></span><em className={r.stage === "on" || r.stage === "off" ? "" : "is-hot"}>{stOf(r)}</em></button></li>)}</ul>}
             <button type="button" className="mwk-more mtm-more mag-add" onClick={addRoutine}>Add a routine</button>
           </Sec>
         </motion.div></AnimatePresence>

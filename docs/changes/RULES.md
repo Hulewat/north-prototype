@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`749b310`](https://github.com/Hulewat/north-prototype/commit/749b3106dbf7979c82e6219c8aa2a66072ac04b6). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -124,7 +124,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **A label is one style, and only what's needed (hard rule, Seth, Dec 11)** Never a bold word with a lighter qualifier beside it ("**Rest** · Sales"): two styles side by side in one label. Don't… | Dec 11 | Dec 11 · [`a415132`](https://github.com/Hulewat/north-prototype/commit/a415132329a6239ad9d9948722b747d53220cf6b) |
 | **One style per section** Inside a block: 14 and 13px, weights 400 and 500 (600 for a row's name or a figure), one heading style (15px) (a date… | Dec 10 | Dec 15 · [`2095737`](https://github.com/Hulewat/north-prototype/commit/20957372b76c96e01018984f03a7d3a665c04db9) |
 | **In a small space, one difference at a time** In a card, a row or a tile, the title, its date and its secondary line share a size and differ by one thing, weight or… | Dec 10 | Dec 10 · [`2e89b04`](https://github.com/Hulewat/north-prototype/commit/2e89b04b6020b558db7f6b11ef86ec23a9331fad) |
-| **Secondary text shows intention, or it goes** A smaller line earns its place when it says why this matters, what's at stake or what happens next ("About +$680K by Dec… | Dec 10 | Dec 10 · [`038ae59`](https://github.com/Hulewat/north-prototype/commit/038ae5975dff71f73d4a9b1aa273fcc33f94478f) |
+| **Secondary text shows intention, or it goes** A smaller line earns its place when it says why this matters, what's at stake or what happens next ("About +$440K by Dec… | Dec 10 | Dec 24 · [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) |
 | **Cards are overviews, with one move** A card says enough to act; tapping it opens the whole thing. | Dec 10 | Dec 10 · [`038ae59`](https://github.com/Hulewat/north-prototype/commit/038ae5975dff71f73d4a9b1aa273fcc33f94478f) |
 | **Grow a part before adding one** New information goes into the part that already carries that kind of thing (a row, a card's foot, the page it opens). A… | Dec 10 | Dec 10 · [`038ae59`](https://github.com/Hulewat/north-prototype/commit/038ae5975dff71f73d4a9b1aa273fcc33f94478f) |
 
@@ -270,7 +270,8 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | A field's name sits inside its box, never above it. Click in and the name steps up and shrinks (14 to 10, `field.label`), out of the way of what you… | Dec 14 | Dec 14 · [`e94b19f`](https://github.com/Hulewat/north-prototype/commit/e94b19f3eda074bc140dc244ca38f73bd06d1f6b) |
 | The box is a soft navy tint, radius 4 (`radius-check`), 52 tall, with a 0.5 hairline in `--line` on every state (Seth's Figma edit, Dec 14: North ·… | Dec 14 | Dec 14 · [`e94b19f`](https://github.com/Hulewat/north-prototype/commit/e94b19f3eda074bc140dc244ca38f73bd06d1f6b) |
 | What you type is 14 and 500, in `--ink`. On the phone it and the empty name are 16 and 500 (smaller and the phone zooms the page; thinner reads as… | Dec 14 | Dec 14 · [`ad69f6c`](https://github.com/Hulewat/north-prototype/commit/ad69f6cd8990905474c79dfc513081b70f9cf458) |
-| A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways (Seth: "it should grow up… | Dec 14 | Dec 14 · [`e94b19f`](https://github.com/Hulewat/north-prototype/commit/e94b19f3eda074bc140dc244ca38f73bd06d1f6b) |
+| A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways (Seth: "it should grow up… | Dec 14 | Dec 24 · [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) |
+| A hint is a hint: a field's placeholder is `--faint` at the weight of what you type, on every field, never the grey of small words (Seth, Dec 23: "the… | Dec 24 | Dec 24 · [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) |
 | No drawn cursor in the designs: the focus tint says you're in it. | Dec 14 | Dec 14 · [`e94b19f`](https://github.com/Hulewat/north-prototype/commit/e94b19f3eda074bc140dc244ca38f73bd06d1f6b) |
 | Kinds (forms.jsx; North · Form field in Figma): one field with optional parts, never a new component. A prefix or suffix ($, %, +1) is part of the… | Dec 14 | Dec 14 · [`90326f6`](https://github.com/Hulewat/north-prototype/commit/90326f65160cdc864604bdc500671a11b907ecb7) |
 | A field has two greys: `--mute` for what describes it (the name, the chevron) and the darker `--ink` (#545454, the grey of a menu's other options) for… | Dec 14 | Dec 14 · [`ad69f6c`](https://github.com/Hulewat/north-prototype/commit/ad69f6cd8990905474c79dfc513081b70f9cf458) |
@@ -392,7 +393,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Rule | Since | Last changed |
 |---|---|---|
-| No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's name, a menu's option)… | Dec 16 | Dec 16 · [`e6f87c9`](https://github.com/Hulewat/north-prototype/commit/e6f87c9e790fc2ef0406c94c15dc1d4fd7b4bdec) |
+| No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's name, a menu's option)… | Dec 16 | Dec 24 · [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) |
 
 ### Space has three steps you can see
 
@@ -447,6 +448,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 24 | [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) | Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80… | What a screen shows (desktop and phone); Fields; Never an orphan | +8 −1 |
 | Dec 23 | [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | Answers: no dots behind charts; the headline is the number | Picking a chart | +3 −3 |
 | Dec 23 | [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject | How North answers | +15 −0 |
 | Dec 23 | [`9068ba8`](https://github.com/Hulewat/north-prototype/commit/9068ba826e923dd3aff0467827452266f907d429) | Picking a chart: wording | Picking a chart | +1 −1 |
@@ -581,7 +583,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | Section | Since | Last changed | Since Dec 2 |
 |---|---|---|---|
 | North: engineering handoff | Dec 18 | Dec 19 · [`47a4a18`](https://github.com/Hulewat/north-prototype/commit/47a4a185d3b7c73344d3798e0a191f1add9528ed) | new |
-| 0. How to read the prototype | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| 0. How to read the prototype | Nov 18 | Dec 24 · [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) | changed |
 | 1. Foundation | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Words by role (the hierarchy) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Surfaces and lines | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
@@ -605,7 +607,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 4.1 The grammar (every chart) | Dec 18 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.3 How North answers | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | new |
-| 4.4 A call you can try | Dec 23 | Dec 23 · [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3) | new |
+| 4.4 A call you can try | Dec 23 | Dec 23 · [`e497c76`](https://github.com/Hulewat/north-prototype/commit/e497c765bf1dfef9718a9380d6a3a2f60b9460f2) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
 | 6. Pages (desktop) | Nov 18 | Dec 22 · [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
@@ -618,6 +620,8 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 24 | [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) | Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80… | 0. How to read the prototype | +2 −1 |
+| Dec 23 | [`e497c76`](https://github.com/Hulewat/north-prototype/commit/e497c765bf1dfef9718a9380d6a3a2f60b9460f2) | North's pick is always outlined | 4.4 A call you can try | +2 −2 |
 | Dec 23 | [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3) | Phone: opening a chat never moves it; older chats open finished. Try it: North's pick is always there, lit when it's yours too | 4.4 A call you can try | +2 −1 |
 | Dec 23 | [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a) | Try it: a move you type grows its row, plus and Add on its last line; how many AEs reads without its caption; iPhone typing reaches every field | 4.4 A call you can try | +2 −0 |
 | Dec 23 | [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) | Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover | 4.4 A call you can try | +4 −0 |

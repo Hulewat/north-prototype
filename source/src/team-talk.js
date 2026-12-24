@@ -13,8 +13,9 @@ export const PEOPLE = {
 export const peopleIn = (t) => [...new Set([...(t || "").matchAll(/@([a-z]+)/gi)].map((m) => m[1].toLowerCase()).filter((n) => PEOPLE[n]))];
 // North's name for a conversation: what it's about, from the first thing said (the filler and the question mark left off)
 export const titleOf = (t) => { let x = (t || "").replace(/@[a-z]+[,:]?/gi, "").replace(/\s+/g, " ").trim().replace(/^[,.\s-]+/, "")
-  .replace(/^(thinking about|what about|can we talk about|quick one on|about|re:?)\s+/i, "").replace(/[,.]?\s*(thoughts|can we talk|any ideas|what do you think)\??$/i, "").replace(/[?.!]+$/, "").trim();
-  x = x.split(/\s+/).slice(0, 6).join(" "); return x ? x[0].toUpperCase() + x.slice(1) : "New conversation"; };
+  .replace(/^(?:can|could|would) you (?:please )?/i, "").replace(/^(?:(?:go )?(?:talk|speak|check) (?:to|with) [\w ,]+? and )?(?:figure|find|work) out (?=(?:why|what|how|who|where|when|if|whether)\b)/i, "").replace(/^(thinking about|what about|can we talk about|quick one on|about|re:?)\s+/i, "").replace(/[,.]?\s*(thoughts|can we talk|any ideas|what do you think)\??$/i, "").replace(/[?.!]+$/, "").trim();
+  const w = x.split(/\s+/), cut = w.length > 8; x = w.slice(0, cut ? 7 : 8).join(" ");
+  if (cut) x = x.replace(/(\s+(a|an|the|to|of|for|in|on|at|with|and|or|by|from|my|our|is|are))+$/i, ""); /* a cut never leaves a loose end ("Should we move Sam back to") */ return x ? x[0].toUpperCase() + x.slice(1) : "New conversation"; };
 
 const S = { threads: [], pieces: [], need: [], files: [] }, subs = new Set();
 const emit = () => subs.forEach((f) => f({ ...S }));

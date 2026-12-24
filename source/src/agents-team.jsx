@@ -43,7 +43,7 @@ export function RoutineTiles({ k, name }) {
     if (r.piece) dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: r.chat || (r.id === "mondaysync" ? "t-sync" : "t-web") } })); };
   const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK");
   return <>
-    {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} line={mine(r, who) ? null : `${ownerName(r)}'s · ${r.shared.team} · ${spread(r)}`} onOpen={(e) => openRt(e, r)} />)}</div>
+    {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} line={mine(r, who) ? null : `${ownerName(r)}’s · ${r.shared.team} · ${spread(r)}`} onOpen={(e) => openRt(e, r)} />)}</div>
       : <p className="agt-none">None yet. North offers one when you ask {name} for the same thing twice.</p>}
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} host={open.host} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
   </>;

@@ -9,20 +9,16 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Dec 23, found filming the product) Asked from the chat home, "Make a deck of the late-stage deals for Thursday" is answered with the
-  Outbound chart, not a deck. A "make a deck/doc/video of..." ask should start that piece of work (or say who's on it), never a chart.
-- (Dec 23, found filming the product) The Google Chat reply says Outbound adds about $440K by Dec 31; the Monday sync doc and the levers say
-  $680K for Outbound back to pace. Check which one each means and make the wording tell them apart.
-- (Dec 23, found filming the product) How many AEs to hire, 2 hires to 3: the bars jump to the new scale in one frame (40 bars to 60) while
-  the number and the target glide. They should close up together, as the target moves. Same check on every "try it" chart whose scale changes.
-- (Dec 23, found filming the product) Hand off all 8: the rows turn into lifted cards in one frame (8px wider, with their shadow) before
-  they gather. The lift should ease in over the first frames of the gather.
+- (Dec 24 overnight) A deck you ask for is started and stays in the making: the prototype has no made deck to hand back. If Seth takes the idea in the
+  morning report (it comes back in the chat with the one thing it needs from you), build the late-stage deals deck from deals.js (six slides, a cover, an ask).
+- (Dec 24 overnight) The phone doesn't answer where a decision stands ("Is Sam moving back?" gets Outbound's chart; the desktop says it's waiting on you, in Your
+  Day): the voice-intents answers (goals.jsx onIntent) only run on the desktop.
+- (Dec 24 overnight) Two kinds of apostrophe: about 940 curly and 260 straight in the words people read (agents.jsx, chat.jsx, agents-concept.jsx answers).
+  One pass over the strings, never over what's matched against a typed question; then a lint: no straight apostrophe between two letters on any page.
+- (Dec 24 overnight) Leftover: the phone's job card and its sheet (mday.jsx JobTile, JobsSheet) and agents-log.jsx: check nothing opens them, then remove.
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
-- (Dec 23 overnight) Without Claude, "What changed for Coastline this week?" is answered with whatever scores nearest (Jordan and
-  Caleb's onboarding call on the phone, ARR movement from a page): an account's or a team's name should win over the other words ("How did marketing do today?" gets Felix ARR). The account's
-  own page has what changed (account.jsx ROOMS); answer from that.
 - (Dec 22 overnight) lint 50-52 each look where the correction was: 50 at the ranked list's page (1024, 1440, 2560), 51 at Your Day and the phone, 52 at 900 with Ask North open. Widen 50 to every file page whose header has a move over capped content (Work's files and tasks, the other finished jobs), and 52 to every menu and drawer opened over the full chat.
 - (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing. Dec 22 overnight (north-turns --all, 186 opens and closes): the same at 1920 (conversations 6-8px, Work › Marketing's page 7px) and 2560 (conversations snap and "start moving late" 4 times); the finished job's new 8px glide (the drawer, turn()'s `over`) snaps once at 2560 and is clean 1024 to 1920. Same class: one long first frame swallows a short glide. Once, "a conversation › Ask North: composer snaps 386px" at 2560; alone it's clean on main and the branch, so watch for it before chasing it.
 - (Dec 21 overnight) case-align --all can't finish: alone, the first run's page crashed (three renderers at 1.2-1.4GB each on an
@@ -117,6 +113,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 24 overnight) Marketing's By channel: the ticks count demos and the money beside them is pipeline, so Paid Social's longer bar sits over $410K and Paid
+  Search's shorter one over $497K. Proposed: both are pipeline, and a channel's demos stay on its own page.
+- (Dec 24 overnight) GRR's 101% is teal on the Dashboard and Company Health, and navy on Customer Value (teams' tiles have no "ahead"). Proposed: ahead is teal on
+  the team pages too, as the goals' Ahead is.
+- (Dec 24 overnight) ARR movement's bars start at $20M (item under "Dec 23" below). Proposed: start at $0.
 Answered Dec 23 (closed): More's Teams lose their bare scores; the system Overview's Ask North tile is Chat, without K.
 Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine
 ideas from Dec 15 are dropped: no last-run line, no Skip it (Turn off covers it), and no joining two people's routines (a routine is
@@ -211,6 +212,12 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- Dec 24: the four things found filming the product. A deck, doc or video asked for is started by whoever makes them, desktop and phone (it was answered with a chart, and
+  so was Work's own Create); Sam moving back is $440K everywhere, and $680K is all of Outbound back to pace, his 11 lost demos followed up too; Hand off all 8: the rows lift
+  from where they are (mounting eight cards was one long frame that swallowed the lift); the hiring bars were measured frame by frame and do glide (the jump was the film's
+  own clock). Also: a name in the question wins ("What changed for Coastline this week?"); "Should we move Sam back?" opens the call; every field you write a sentence in
+  grows down (grow.jsx, eleven fields); every hint is the hint's grey; Marketing's and Customer Value's phone charts answer a finger; a card's foot move lights; facts
+  break between their dots (longtext.jsx Dots); a line set to stay whole does; no line names Home; GRR says its pace alone. Lint 63 to 80 new (lint-dec23.js).
 - Dec 23: a question in a new chat starts a new conversation (chat.jsx; it joined an old one with the same or a borrowed subject);
   Your Day's calendar only answers calendar sentences (meetings.jsx findInCalendar; it swallowed questions with "this week" or a
   team's name in them); the notes on an answer's icons hang under them; "You asked us to run the scenario…" reads as a sentence.
@@ -312,17 +319,12 @@ None yet.
 - Dec 17: the phone's Customer Value tiles: "ceiling $5.50M · Under ceiling" and "pace $1.00M · $227K under" wrap their status onto a second line where the siblings hold one (on main too).
 - Dec 17 (for the Agents walk): the Agents page frame is pure white with a 1px edge (main.main: rgb(255,255,255)) where Work's is 59% white, so lint calls it "a white box with an edge on a cream surface"; and at 2560 its leads' list (ul.agt-resp) ends 341px short of its row.
 - Dec 21: lint for "the thing is the hero": on every file page (.fp) the work region (.fp-r) is wider than the words column (.fp-l), at 1024 and 2560; prove on 1678924 (a deck at 1024: slide 260px, comments 400px).
-- Dec 21: the file page's composer (.fp-in) darkens its stroke while you're in it (focus-within); focus.js's rule says no field draws a stroke when you're in it.
 - (Seth, Dec 21 11:31, for tonight) Sidebar account: hovering the Beyonce row also highlights "Back to Turbo" above it. Each row's hover is its own.
 - (done Dec 21, v38) The plan card's "Needs your eyes" keeps a row after it's done: it now ticks off and folds out.
 - (done Dec 21, v38/v42) "Orin's list" opened on the Outbound chart: it now leads with the ranked list, its worth and the move.
 - (Seth, Dec 21 13:56, for tonight) On a smaller window, opening the sidebar while in the chat puts the sidebar behind the chat: it should open over or beside it, never under.
-- Dec 23: the Dashboard's GRR tile reads "pace 97.07% of 96.93%": the pace is over the goal. Check the sample numbers and what the line is meant to say (the real product copied it).
 - Dec 23: a chat's Topics in the side chat, and K over a chart whose tooltip is up: the bubble sits on the tooltip.
 - **ARR bars start at $20M** (Dashboard "ARR movement"; found comparing real North, Dec 23): January ($25M) draws at a quarter of December ($40M) when it was about 60%. Real North copied it. Start at $0, or use the line when the change is the point. Seth to decide.
-- Dec 23: a lint for two styles in one sentence (a text line whose inline children differ in weight or colour), run on every page. Seth: "i hate hate hate when a sentence has two different stylings".
 - Dec 23: Company Health heatmap: seven of our tiles say No target, No data or No pace. Leave out what has no data (asked of engineering in the same list).
 - Dec 23 (Seth, using UAT's Avatar Studio): the studio throws a portrait away when its own check still finds something after one redo (`portrait_quality`, north-avatar-studio `lib/avatar-server.ts`), so the person gets nothing; show the last one with Try again unless a safety check failed. Its home film is 24 frames a second and judders; convert it to 60. The error page's main button sits on the right. All three are in the studio's repo, not here.
 
-- Lint to write (Dec 23 phone walk): a one-line button whose word isn't centred in its box; two blocks in a column with under 8px between them; a tile foot cut with an ellipsis on the phone; a translucent menu open over text; every chart on the phone dragged by touch, both ways, with the menu shut.
-- Phone: a line that wraps after a "·" leaves the dot hanging at its end ("Renews Nov 14 ·", "Security packet ·").

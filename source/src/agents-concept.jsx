@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
 import { DotSphere } from "./goals.jsx";
+import { Dots } from "./longtext.jsx";
 import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx"; // the team pages' bar chart (teams.jsx TeamBars), for a ranking's money // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
 import { turnBusy, overDrawFrom } from "./turn.js";
 import { NorthLogo } from "./marks.jsx";
@@ -58,8 +59,8 @@ const PROJECTS = [
     St("Send Orin the at-risk accounts", "calvin", [], { did: "Calvin sent Orin the $1.98M at risk", ago: "18 min ago" }),
     St("Pull October bookings", "orin", [], { did: "Orin pulled October bookings", ago: "14 min ago" }),
     St("Size the three levers", "orin", [], { did: "Orin sized the three levers", ago: "9 min ago" }),
-    St("Check Orin's numbers", "riley", [], { did: "Riley checked Orin's numbers against the $40.03M plan", ago: "4 min ago" }),
-    St("Write the summary", "orin", ["Drafting the opening", "Adding the three levers", "Adding Calvin's at-risk accounts", "Folding in Riley's check"], { past: "Orin wrote the summary" }),
+    St("Check Orin’s numbers", "riley", [], { did: "Riley checked Orin’s numbers against the $40.03M plan", ago: "4 min ago" }),
+    St("Write the summary", "orin", ["Drafting the opening", "Adding the three levers", "Adding Calvin’s at-risk accounts", "Folding in Riley’s check"], { past: "Orin wrote the summary" }),
     St("Send it to you to review", "orin", ["Sending it to you"], { past: "Orin sent it to you to review" }),
   ] },
   { id: "forecast", t: "Forecast the year with all three levers", owner: "riley", due: "Due Friday", cur: 1, steps: [
@@ -93,7 +94,7 @@ const OUTBOUND = {
     { s: "Compared October to pace", f: "Pace is $573.8K, the straight line to the $664.5K October target. Outbound is at 23%.", src: "Plan", n: 5 },
     { s: "Found what moved it", f: "Demos held fell from 26 to 11 after Oct 14. Deals that closed came in 40% smaller than September.", src: "HubSpot", n: 9 },
   ],
-  rulesUsed: ["Pace is the straight line to the month's target", "Compare with last month before calling something a drop"],
+  rulesUsed: ["Pace is the straight line to the month’s target", "Compare with last month before calling something a drop"],
   people: [{ who: "You", ini: "BE", c: TK.mtd, role: "Asked for this" }, { who: "Caleb", ini: "CA", c: TK.purple, role: "Tagged · can view" }],
   thread: [{ who: "You", ini: "BE", c: TK.mtd, at: "@Caleb", msg: "hey, check this out", when: "10 min ago" }],
   act: "Approve the move",
@@ -145,7 +146,7 @@ function useSim(D, calm) {
   const [ps, setPs] = useState(() => NA.ps || PROJECTS.map((p) => ({ ...p, steps: p.steps.map((s) => ({ ...s })), prog: { sync: 0.55, forecast: 0.3, stall: 0.7 }[p.id], done: false, cm: {} })));
   useEffect(() => { NA.ps = ps; }, [ps]);
   const [tally, setTally] = useState(TODAY);
-  const [feed, setFeed] = useState({ k: 0, text: "Riley checked Orin's numbers against the $40.03M plan", ag: "riley" });
+  const [feed, setFeed] = useState({ k: 0, text: "Riley checked Orin’s numbers against the $40.03M plan", ag: "riley" });
   useEffect(() => {
     const t = setInterval(() => { if (calmR.current || holdStill()) return;
       setPs((P) => P.map((p) => {
@@ -182,7 +183,7 @@ function Step({ p, s, i, D, upd, cmOpen, setCmOpen }) {
     // the agent answers in a beat; for a finished step it puts a redo into the plan right after what it's doing now
     setTimeout(() => upd((q) => {
       const list = [...(q.cm[i] || [])], last = list.length - 1; if (last < 0) return q;
-      list[last] = { ...list[last], reply: state === "done" ? "Got it. I'll redo this with your note, right after the current step." : "Got it. I'll work that in." };
+      list[last] = { ...list[last], reply: state === "done" ? "Got it. I’ll redo this with your note, right after the current step." : "Got it. I’ll work that in." };
       const steps = [...q.steps];
       if (state === "done" && !q.done) steps.splice(q.cur + 1, 0, St(`Redo with your note: ${(s.did || s.l).replace(/^\w+ /, "")}`, s.ag, ["Reworking it with your note"], { changed: true, past: `${AG[s.ag].n} redid it with your note` }));
       return { ...q, steps, cm: { ...q.cm, [i]: list } };
@@ -276,11 +277,11 @@ const SOURCES = [
 ];
 // what each agent is thinking, revealed as its project moves along (at = how far along, 0–1). Every number is the prototype's.
 const THINK = {
-  sync: [[0.05, "Calvin sent the $1.98M at risk. I'll need that for the risk line."], [0.2, "October bookings are in. Plan is $40.03M; at October's rate we land at $38.94M. The gap is $1.09M."],
-    [0.4, "Outbound is the lever we control. Back to pace it's worth about $680K by Dec 31."], [0.5, "That leaves about $410K. Expansion and new logos have to close it."],
-    [0.62, "Riley checked it: all three land at $40.08M, $50K over plan. I'll say plainly there's no margin."], [0.7, "If a tenth of the $1.98M at risk slips, that's about $200K, roughly the expansion lever. That goes in."],
+  sync: [[0.05, "Calvin sent the $1.98M at risk. I’ll need that for the risk line."], [0.2, "October bookings are in. Plan is $40.03M; at October’s rate we land at $38.94M. The gap is $1.09M."],
+    [0.4, "Outbound is the lever we control. Back to pace it’s worth about $680K by Dec 31."], [0.5, "That leaves about $410K. Expansion and new logos have to close it."],
+    [0.62, "Riley checked it: all three land at $40.08M, $50K over plan. I’ll say plainly there’s no margin."], [0.7, "If a tenth of the $1.98M at risk slips, that’s about $200K, roughly the expansion lever. That goes in."],
     [0.8, "Leading with the gap, then the three levers, then the risk. One page."], [0.95, "Reads right. Sending it to you."]],
-  forecast: [[0.05, "Plan is $40.03M for the year. Starting from October's rate: $38.94M."], [0.3, "Running each lever on its own first, so you can see what each one is worth."],
+  forecast: [[0.05, "Plan is $40.03M for the year. Starting from October’s rate: $38.94M."], [0.3, "Running each lever on its own first, so you can see what each one is worth."],
     [0.45, "Outbound back to pace adds about $680K."], [0.55, "Expansion and new logos together add about $460K."], [0.65, "All three: $40.08M. Only $50K over plan. Testing the downside next."],
     [0.8, "Taking a tenth of the $1.98M at risk off puts us about $150K under plan."], [0.95, "So the forecast holds only if renewals hold. Saying that up top."]],
   stall: [[0.05, "Time to first contract is 30.0 days across new accounts."], [0.3, "Grouping accounts by onboarding step to see where the days go."],
@@ -289,7 +290,7 @@ const THINK = {
 const thoughtsOf = (p) => THINK[p.id].filter(([at]) => at <= (p.done ? 1 : Math.min(1, (p.cur + p.prog) / p.steps.length)));
 const MAKES = { orin: "sync", riley: "forecast", calvin: "stall" };
 const OUT = { sync: "Monday sync summary", forecast: "Year-end forecast", stall: "Where accounts stall" };
-const COLLAB = [{ from: ["out", "riley"], to: "orin", l: "Riley's check" }, { from: ["ag", "calvin"], to: "orin", l: "At-risk accounts" }];
+const COLLAB = [{ from: ["out", "riley"], to: "orin", l: "Riley’s check" }, { from: ["ag", "calvin"], to: "orin", l: "At-risk accounts" }];
 // how far along the thing itself is (0–1), from the project's steps
 const madeOf = (p) => (p.done ? 1 : Math.min(1, (p.cur + p.prog) / p.steps.length));
 
@@ -414,7 +415,7 @@ function LiveDoc({ p, D }) {
   };
   return (
     <div className="doc">
-      <div className="doc-h"><span>Monday sync · the path to $40M</span><em>{prog >= 1 ? "Draft ready" : prog > 0 ? "Orin is writing…" : "Starts once the levers are sized"}</em></div>
+      <div className="doc-h"><span><Dots t="Monday sync · the path to $40M" /></span><em>{prog >= 1 ? "Draft ready" : prog > 0 ? "Orin is writing…" : "Starts once the levers are sized"}</em></div>
       {DOC.map((b, i) => {
         const k = Math.max(0, Math.min(1, shown - i)); if (k <= 0) return null;
         const e = ed[b.id], typing = k < 1, text = e && e.state !== "reading" ? b.alt : b.t;
@@ -471,7 +472,7 @@ function Thinking({ p, id, D, setPs }) {
   const list = useRef(null);
   useEffect(() => { const l = list.current; if (l) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); }, [th.length]); // follow the newest thought
   const send = (k) => { const v = txt.trim(); if (!v) return; setRep((R) => ({ ...R, [k]: { you: v } })); setTxt(""); setOpen(null);
-    setTimeout(() => setRep((R) => ({ ...R, [k]: { ...R[k], it: "Good call. Changing course: I'll work that in before I go on." } })), 1300);
+    setTimeout(() => setRep((R) => ({ ...R, [k]: { ...R[k], it: "Good call. Changing course: I’ll work that in before I go on." } })), 1300);
     setPs((P) => P.map((q) => { if (q.id !== p.id || q.done) return q; const steps = [...q.steps]; steps.splice(q.cur + 1, 0, St(`Work in your note: ${v.length > 38 ? v.slice(0, 38) + "…" : v}`, id, ["Working in your note"], { changed: true, past: `${a.n} worked in your note` })); return { ...q, steps }; })); };
   return (
     <div className="tk2">
@@ -705,7 +706,7 @@ function reviseLocal(d) { const n = (d.note || "").toLowerCase(); let r = d.resu
   return r; }
 async function reviseOf(sm, d) {
   if (sm) try { const r = await sm.json([`Rewrite this finished work result to follow the note. Use only these facts and keep every number exactly as written; never add numbers, names or claims.`,
-    `Result: ${d.result}`, `It's for: ${d.who}`, d.next ? `Next step: ${d.next}` : "", `Note: ${d.note}`, `Reply with JSON only: {"text": "<the rewritten result, one or two plain sentences>"}`].filter(Boolean).join("\n"), { modelTier: "quick", cache: false });
+    `Result: ${d.result}`, `It’s for: ${d.who}`, d.next ? `Next step: ${d.next}` : "", `Note: ${d.note}`, `Reply with JSON only: {"text": "<the rewritten result, one or two plain sentences>"}`].filter(Boolean).join("\n"), { modelTier: "quick", cache: false });
     if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
   return reviseLocal(d); }
 const naSeen = (id) => { const j = naJobs().find((x) => x.id === id); if (j && !j.seen) naUpdate((JS) => JS.map((x) => (x.id === id ? { ...x, seen: true } : x))); };
@@ -768,7 +769,7 @@ function naMatch(q, msgs = [], all = msgs) {
       return qn.includes(n) ? 100 + n.length : qn.includes(base) ? 10 + q2.filter((w) => qn.includes(w)).length * 5 - q2.filter((w) => !qn.includes(w)).length : /\srate$/.test(base) && qn.includes(base.replace(/\srate$/, "")) ? 8 : 0; };
     const key = Object.keys(DESC).map((k) => [k, score(k)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
     const d = key && DESC[key], low = d && (/^[A-Z][a-z]/.test(d) ? d[0].toLowerCase() + d.slice(1) : d);
-    if (key) return { ag: "fia", chat: "Definitions", text: `${key}: ${low} That's how Company Health counts it.`, facts: [`Company Health's definition of ${key}: ${DESC[key]}`], jobs: [] };
+    if (key) return { ag: "fia", chat: "Definitions", text: `${key}: ${low} That’s how Company Health counts it.`, facts: [`Company Health’s definition of ${key}: ${DESC[key]}`], jobs: [] };
   }
   const lastNa = [...msgs].reverse().find((m) => m.role === "agent" && m.na), lastAny = [...msgs].reverse().find((m) => m.role === "user" || m.role === "north" || m.role === "agent");
   // 1. picking a conversation back up: "that thing with Orin about Sam's list", "what did Orin and I talk about"
@@ -1476,7 +1477,7 @@ function briefOf(q, jobs, scope) {
     const all = jobs.filter((j) => !j.arch), need = all.filter((j) => j.st === "need"), mine = all.filter((j) => j.mine && j.st !== "need");
     const run = mine.filter((j) => j.st === "run").sort((a, b) => b.prog - a.prog), stuck = mine.filter((j) => j.st === "wait").length, later = mine.filter((j) => j.st === "queue").length;
     const top = need.find((j) => WORTH[j.need]) || need[0], worth = top && WORTH[top.need];
-    facts.push(`${need.length} decisions wait on the user`, top && `most valuable: "${top.t}"${worth ? ` (${worth})` : ""}`, `${run.length} of the user's jobs running`, `${stuck} waiting on data`, `${later} queued`);
+    facts.push(`${need.length} decisions wait on the user`, top && `most valuable: "${top.t}"${worth ? ` (${worth})` : ""}`, `${run.length} of the user’s jobs running`, `${stuck} waiting on data`, `${later} queued`);
     const text = (need.length ? `You’ve got ${n2w(need.length)} ${need.length === 1 ? "call" : "calls"} to make. I’d start with ${qt(top.t)}${worth ? `: it’s ${lower1(worth).replace(/\.$/, "")}` : ""}.` : "Nothing’s waiting on you right now.")
       + ` ${run.length ? `${cap(n2w(run.length))} of your jobs ${run.length === 1 ? "is" : "are"} moving${stuck ? `, and ${n2w(stuck)} ${stuck === 1 ? "is" : "are"} waiting on data` : " and nothing’s stuck"}` : "None of your jobs are running"}${later ? `. ${cap(n2w(later))} more start after that.` : "."}`;
     return { ag: "north", text, facts, jobs: [...need, ...run].slice(0, 6), subs: true };
@@ -1514,7 +1515,7 @@ async function voiceOf(sm, b, q, hist = [], jobs = []) {
   const mine = jobs.filter((j) => !j.arch && (j.ag === b.ag || (j.with || []).includes(b.ag))).slice(0, 14).map((j) => `${j.t} (${j.st === "need" ? "needs the user" : j.st === "run" ? stepTxt(j) : j.st})`);
   const prompt = [b.ag === "north" ? `You are North, Fello's company copilot. You see every team's numbers and everything the agents (Orin, Riley, Calvin, Marco, Fia) are doing, and you answer for the whole company.` : `You are ${a.n}, the ${a.role} agent in North at Fello, talking with a colleague in a quick chat.`,
     conv ? `The conversation so far:\n${conv}` : "", `They just said: "${q}"`,
-    `Reply as ${a.n}, first person, like a sharp colleague in a chat: warm, direct, plain words, 1 to 2 short sentences, under 40 words. Sound like a person, not a status report: leave out step counts and team names unless they asked for them. No lists, no markdown, no greetings. If they ask you to do something, say plainly what you'll do.`,
+    `Reply as ${a.n}, first person, like a sharp colleague in a chat: warm, direct, plain words, 1 to 2 short sentences, under 40 words. Sound like a person, not a status report: leave out step counts and team names unless they asked for them. No lists, no markdown, no greetings. If they ask you to do something, say plainly what you’ll do.`,
     `Use only these facts and keep every number and job name exactly as written; never invent numbers, names or dates:`, `- ${[...b.facts.filter(Boolean), ...mine.map((x) => `job: ${x}`)].join("\n- ")}`,
     `A draft you can improve on: ${b.text}`, `Reply with JSON only: {"text": "<your reply>"}`].filter(Boolean).join("\n\n");
   try { const r = await sm.json(prompt, { modelTier: "quick", cache: false }); if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}

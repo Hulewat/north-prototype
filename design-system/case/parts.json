@@ -202,7 +202,7 @@
         },
         {
           "file": "source/src/open-charts.jsx",
-          "line": 152,
+          "line": 159,
           "name": "MonthlyBars"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2429,
+          "line": 2437,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 669,
+          "line": 677,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 673,
+          "line": 681,
           "name": "PushShape"
         }
       ],
@@ -530,7 +530,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 152,
+          "line": 159,
           "name": "MonthlyBars"
         },
         {
@@ -651,7 +651,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 255,
+          "line": 262,
           "name": "MonthlyLine"
         },
         {
@@ -767,7 +767,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 295,
+          "line": 302,
           "name": "PaceLine"
         },
         {
@@ -901,7 +901,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 343,
+          "line": 350,
           "name": "Segments"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3709,
+          "line": 3717,
           "name": "chat-shell is-bub"
         }
       ],
@@ -1994,7 +1994,7 @@
         "**A label is one style, and only what's needed (hard rule, Seth, Dec 11).** Never a bold word with a lighter qualifier beside it (\"**Rest** · Sales\"): two styles side by side in one label. Don't name a state when there is only one, and don't say where something is used beside it (a deck card isn't only for Sales). If a qualifier matters, it's its own line with a reason.",
         "**One style per section.** Inside a block: 14 and 13px, weights 400 and 500 (600 for a row's name or a figure), one heading style (15px) (a date beside a heading is the same size). If a section needs a third size or color to explain itself, the content is wrong, not the type.",
         "**In a small space, one difference at a time.** In a card, a row or a tile, the title, its date and its secondary line share a size and differ by one thing, weight or color. Never a stack of sizes, colors and weights in one box (three sizes, two colors and three weights reads as busy); a date beside a title is the title's size.",
-        "**Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake or what happens next (\"About +$680K by Dec 31 if he moves back\"). One that repeats a name, a count or a status already on screen is cut or folded into the line above.",
+        "**Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake or what happens next (\"About +$440K by Dec 31 if he moves back\"). One that repeats a name, a count or a status already on screen is cut or folded into the line above.",
         "**Cards are overviews, with one move.** A card says enough to act; tapping it opens the whole thing.",
         "**Grow a part before adding one.** New information goes into the part that already carries that kind of thing (a row, a card's foot, the page it opens). A new component only when nothing in the system can hold it."
       ]
@@ -2095,7 +2095,8 @@
         "A field's name sits inside its box, never above it. Click in and the name steps up and shrinks (14 to 10, `field.label`), out of the way of what you type; it moves on the click, not the first keystroke, and stays up while anything is in it.",
         "The box is a soft navy tint, radius 4 (`radius-check`), 52 tall, with a 0.5 hairline in `--line` on every state (Seth's Figma edit, Dec 14: North · Form field). The hairline is the box's edge, never a focus signal: focus deepens the tint a step. Draw it inset (an outline or border rounds up to a full pixel).",
         "What you type is 14 and 500, in `--ink`. On the phone it and the empty name are 16 and 500 (smaller and the phone zooms the page; thinner reads as disabled), and the name steps up to 11, the least the phone shows.",
-        "A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways (Seth: \"it should grow up and down, not go all the way across\"). Enter sends a one-line field; pasted lines join into one.",
+        "A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways (Seth: \"it should grow up and down, not go all the way across\"). Enter sends a one-line field; pasted lines join into one. Every place you write a sentence, form or not: a comment, a note, an answer, what to change, a move of your own (`grow.jsx` `GrowField`; Seth, Dec 23, on the add row). What sits beside it, a face, a plus or Send, stays on its last line. Only a name, a search and a number are one line. lint 71 writes in every field.",
+        "A hint is a hint: a field's placeholder is `--faint` at the weight of what you type, on every field, never the grey of small words (Seth, Dec 23: \"the hint text is so dark\"). lint 63.",
         "No drawn cursor in the designs: the focus tint says you're in it.",
         "Kinds (forms.jsx; North · Form field in Figma): one field with optional parts, never a new component. A prefix or suffix ($, %, +1) is part of the answer: same colour and size, right against the number. A chevron only when the field opens a menu: 20 box, a 10 by 5 stroke at 1.5 in `--mute`, centred on the name and answer (Seth: the 16 one was \"too small, think Ramp, Stripe\"). Open, the field becomes the top of North's menu: the chosen option navy, the rest dark grey at one weight (Seth: \"in North if it's not the selected option in the dropdown it's grey\"). Email: Tab finishes the company domain, a slip in a common domain gets a one-tap fix. Phone: formats as you type, starts at +1; type + or paste a number with its code and it becomes that country, formatted its way; tap the code to pick a country (North's menu, growing from the field; no flags); says how many digits are missing. Amount: commas as you type, 40k and 1.2m expand.",
         "A field has two greys: `--mute` for what describes it (the name, the chevron) and the darker `--ink` (#545454, the grey of a menu's other options) for the answer and its $, % or code. Seth, Dec 14: first \"not blue\", then \"make that light grey the answer text\". Navy stays for moves only.",
@@ -2203,7 +2204,7 @@
       "short": "Never an orphan",
       "id": "never-an-orphan",
       "title": "Never an orphan",
-      "lead": "No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay whole (\"Orin is writing…\") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.",
+      "lead": "No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay whole (\"Orin is writing…\") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page. Nor a line that ends on its dot: facts kept apart by dots break between facts (\"Renews Nov 14\" / \"30 seats, retention plan\"), the dot going with the break (`longtext.jsx` `Dots`; lint 77). A hyphenated word stays whole (\"late-stage\").",
       "items": []
     },
     {
