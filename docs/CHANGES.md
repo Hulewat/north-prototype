@@ -6,9 +6,9 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **949 changes** (merges aside): 218 up to the Dec 2 handoff and 731 since. 613 of them are in the
+Since Nov 18, main has taken **970 changes** (merges aside): 218 up to the Dec 2 handoff and 752 since. 622 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
-**Dec 23, 2026**.
+**Dec 24, 2026**.
 
 **How to use this page.** It tells you what's new and where to look. It is not the spec. That is
 [`HANDOFF.md`](../HANDOFF.md), rewritten from the code on Dec 18 and kept honest by `tools/review/doccheck.js`. The why behind
