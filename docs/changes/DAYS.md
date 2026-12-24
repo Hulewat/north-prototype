@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`8d66d9f`](https://github.com/Hulewat/north-prototype/commit/8d66d9f870cf5acf0b62273a341b54d326a9d6b8). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 966 changes over 23 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 968 changes over 23 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Thu Dec 24, 2026](#thu-dec-24-2026) | 6 | 4 | 2 |
+| [Thu Dec 24, 2026](#thu-dec-24-2026) | 8 | 5 | 3 |
 | [Wed Dec 23, 2026](#wed-dec-23-2026) | 54 | 32 | 13 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
@@ -32,7 +32,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Thu Dec 24, 2026
 
-6 changes.
+8 changes.
 
 - [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) **product**, **rules**, **spec**, **checks**, **docs** · Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80 (Dec 23's corrections)
 - [`749b310`](https://github.com/Hulewat/north-prototype/commit/749b3106dbf7979c82e6219c8aa2a66072ac04b6) **product**, **checks**, **build** · Overnight: dots sit as they did; checks tightened
@@ -40,6 +40,8 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`b0ea00c`](https://github.com/Hulewat/north-prototype/commit/b0ea00c6fc577745d8f004d7052717f6e9a7fa1f) **design system**, **docs** · Change lists
 - [`c23b4f7`](https://github.com/Hulewat/north-prototype/commit/c23b4f783d3873eead8757dde31fc9ea3203c615) **product**, **design system**, **checks**, **build** · Overnight: a meeting is never called This
 - [`8d66d9f`](https://github.com/Hulewat/north-prototype/commit/8d66d9f870cf5acf0b62273a341b54d326a9d6b8) **checks** · Backlog: tonight's one-frame snaps
+- [`858509c`](https://github.com/Hulewat/north-prototype/commit/858509ceba0a23c7b6bcad0c07d50e2e6acfd597) **docs** · Change lists
+- [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · Small charts' tip stacked, Ask North everywhere, ARR from $0, one measure in a list, ahead is teal on team pages; Company Health's two hidden tiles back at 1024
 
 ## Wed Dec 23, 2026
 

@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`8d66d9f`](https://github.com/Hulewat/north-prototype/commit/8d66d9f870cf5acf0b62273a341b54d326a9d6b8). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -176,7 +176,8 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **A page you open breathes, in groups (Seth, Dec 16: "everything is so jammed", then "so evenly so you can't tell what goes with what")** What belongs together sits close: the tabs, the number under them (18px), the chart (14px), its key (12px). The next… | Dec 16 | Dec 16 · [`76f71c5`](https://github.com/Hulewat/north-prototype/commit/76f71c54d1c9e5ec8547a04e7dac9ef2e7a009a8) |
 | **What a number is goes in the title's tooltip** The title has a dotted underline; a tap (a hover on desktop) opens the chat's tooltip (.tip, DescTip in visuals.jsx: one… | Dec 16 | Dec 16 · [`0ce5588`](https://github.com/Hulewat/north-prototype/commit/0ce558802aa56f20d4daf4259f9882f16042f352) |
 | **A dropdown takes the surface it sits on** cream on a cream card or page, white on the page's white (Seth, Dec 16: "can we make all the dropdowns when its on a… | Dec 16 | Dec 16 · [`790cc1e`](https://github.com/Hulewat/north-prototype/commit/790cc1e8e329370f8a27d11d02b5d838b947c07f) |
-| **There is one tooltip: the chat's (.tip)** A chart's, a description's and the Agents scene's alike; no pointer, no other surface (Seth, Dec 16: "these tool tips… | Dec 16 | Dec 16 · [`0ce5588`](https://github.com/Hulewat/north-prototype/commit/0ce558802aa56f20d4daf4259f9882f16042f352) |
+| **There is one tooltip: the chat's (.tip)** A chart's, a description's and the Agents scene's alike; no pointer, no other surface (Seth, Dec 16: "these tool tips… | Dec 16 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
+| **"Ask North" is the only way we say it** (Seth, Dec 24: "should just be Ask North everywhere"): on a tooltip, a mark, a button. Never "Click to ask North", "Tap… | Dec 24 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
 | **A description is one plain sentence, under 90 characters** what the number is. No caveats ("Sample figures"), nothing the title already says (the goal's amount), nothing the chat… | Dec 16 | Dec 16 · [`0ce5588`](https://github.com/Hulewat/north-prototype/commit/0ce558802aa56f20d4daf4259f9882f16042f352) |
 | **The number sits under the tabs, over the chart it's drawn from** A goal's number keeps its gap under it ("$1.09M short of the $40.03M plan") and no verdict word: "Behind" is what the… | Dec 16 | Dec 16 · [`76f71c5`](https://github.com/Hulewat/north-prototype/commit/76f71c54d1c9e5ec8547a04e7dac9ef2e7a009a8) |
 | **A list says what its figure is and ends in its total** The heading is one row: what it lists on the left, the figure's name ("Pipeline") at the right in the quieter type; no… | Dec 16 | Dec 16 · [`760e314`](https://github.com/Hulewat/north-prototype/commit/760e314f03c35b8a499e05c745a16334313d845d) |
@@ -348,6 +349,9 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **The good answer has to look good** Set it to the best case: if it still looks like a miss, it's the wrong chart or the wrong comparison. | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
 | **Every choice changes the picture** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the… | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) |
 | **Nothing made up passes as real** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull. | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
+| **Bars start at zero** (Dec 24). A bar's length is the number, so an axis from $20M draws $36M as twice $28M. When only the change matters and… | Dec 24 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
+| **In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller… | Dec 24 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
+| **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour. | Dec 24 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
 | **The chart holds still** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
 
 ### A list beside a chart says how it relates, and adds up
@@ -448,6 +452,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 24 | [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | Small charts' tip stacked, Ask North everywhere, ARR from $0, one measure in a list, ahead is teal on team pages; Company Health's two hidden tiles back at 1024 | Phone; Picking a chart | +7 −1 |
 | Dec 24 | [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) | Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80… | What a screen shows (desktop and phone); Fields; Never an orphan | +8 −1 |
 | Dec 23 | [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | Answers: no dots behind charts; the headline is the number | Picking a chart | +3 −3 |
 | Dec 23 | [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject | How North answers | +15 −0 |
@@ -587,7 +592,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 1. Foundation | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Words by role (the hierarchy) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Surfaces and lines | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| Data and status | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| Data and status | Nov 18 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | changed |
 | Type | Nov 18 | Dec 21 · [`6fbd98a`](https://github.com/Hulewat/north-prototype/commit/6fbd98a20509bf9d56c336144137dc44084848a7) | changed |
 | Space | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Surfaces | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -599,12 +604,12 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 2.5 Buttons | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 2.6 Checkbox | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 2.7 Fields | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| 2.8 One tooltip | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
+| 2.8 One tooltip | Dec 18 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | new |
 | 2.9 Keyboard | Nov 18 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | changed |
 | 3.1 One transition | Dec 18 | Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) | new |
 | 3.2 Timings | Nov 18 | Dec 22 · [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) | changed |
 | 4. Charts | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| 4.1 The grammar (every chart) | Dec 18 | Dec 24 · [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741) | new |
+| 4.1 The grammar (every chart) | Dec 18 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.3 How North answers | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | new |
 | 4.4 A call you can try | Dec 23 | Dec 23 · [`e497c76`](https://github.com/Hulewat/north-prototype/commit/e497c765bf1dfef9718a9380d6a3a2f60b9460f2) | new |
@@ -620,6 +625,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 24 | [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | Small charts' tip stacked, Ask North everywhere, ARR from $0, one measure in a list, ahead is teal on team pages; Company Health's two hidden tiles back at 1024 | Data and status; 2.8 One tooltip; 4.1 The grammar (every chart) | +8 −3 |
 | Dec 24 | [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741) | Overnight: a chart's reading stays on the screen, the sidebar's and the huddle's films recorded as they are now, transcript names in graphite, conversation names that never end loose; refresh with films | 4.1 The grammar (every chart) | +3 −2 |
 | Dec 24 | [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) | Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80… | 0. How to read the prototype | +2 −1 |
 | Dec 23 | [`e497c76`](https://github.com/Hulewat/north-prototype/commit/e497c765bf1dfef9718a9380d6a3a2f60b9460f2) | North's pick is always outlined | 4.4 A call you can try | +2 −2 |
