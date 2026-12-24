@@ -436,6 +436,7 @@ which question is in design-system/project/choose.json ("questions"); the system
 - **Bars start at zero** (Dec 24). A bar's length is the number, so an axis from $20M draws $36M as twice $28M. When only the change matters and zero flattens it, draw a line (Paying accounts), or bars of the change itself (net new). lint 82.
 - **In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83.
 - **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour.
+- **On the phone, what you opened stays open until you close it** (Seth, Dec 24: "it shouldn't close unless you close it"). Picking a scenario changes the chart and leaves the choices there for the next one. lint 88.
 - **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.
 
 ## A list beside a chart says how it relates, and adds up

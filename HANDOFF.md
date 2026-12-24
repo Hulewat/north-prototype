@@ -411,7 +411,9 @@ It's the full chat's card with controls under the chart ([`tryit.jsx` · `TryIt`
 Swapping a move shows only that move: the rest of the plan folds away, and under it are what you could run instead (an icon, its name,
 what it adds, one full-width row each; never one that adds nothing) and Remove on its own row. On the phone a finger does what the
 pointer does: slide along the bars to read each part, on the caption's line under them, and the slider follows from wherever you
-touch it. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
+touch it. On the phone the list stays open until its × closes it, so you can go through one scenario after another: what you pick trades places
+with the row above it, nothing else in the list moves, and the same spot takes you back. With a mouse, pointing at a choice already shows
+it, so a pick closes the list. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
 What you type for a move of your own grows its row down, never sideways. How many AEs says "20 of 40 demos", with each label where its number
 is (what the hires need under the coral bar, "40 a month" where the 40 end) and a centred 1 hire / 2 hires / 3 hires. North's pick is always there, always outlined, also
 when your choice matches it; pressed again it goes back to yours. On the phone a chat moves up the list when something is said in it, never when it's opened.
