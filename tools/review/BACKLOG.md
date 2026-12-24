@@ -9,6 +9,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 23, found filming the product) How many AEs to hire, 2 hires to 3: the bars jump to the new scale in one frame (40 bars to 60) while
+  the number and the target glide. They should close up together, as the target moves. Same check on every "try it" chart whose scale changes.
+- (Dec 23, found filming the product) Hand off all 8: the rows turn into lifted cards in one frame (8px wider, with their shadow) before
+  they gather. The lift should ease in over the first frames of the gather.
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
