@@ -190,7 +190,10 @@ taken apart" shows this page under Foundations.
   page's frame (.main) sets it once, a filter bar docked in the top bar too (Seth, Dec 16: "the company health has old drop downs").
 - **There is one tooltip: the chat's (.tip).** A chart's, a description's and the Agents scene's alike; no pointer, no other
   surface (Seth, Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). lint flags any
-  role="tooltip" that isn't a .tip.
+  role="tooltip" that isn't a .tip. On a small chart it's the same tip, stacked: when, then the number, then one line at most
+  (Seth, Dec 24: "it should be stacked"), centred on its column and inside the chart. lint 72.
+- **"Ask North" is the only way we say it** (Seth, Dec 24: "should just be Ask North everywhere"): on a tooltip, a mark, a button.
+  Never "Click to ask North", "Tap to ask North" or "Ask ›". lint 81.
 - **A description is one plain sentence, under 90 characters:** what the number is. No caveats ("Sample figures"), nothing the
   title already says (the goal's amount), nothing the chat should say instead (where it lands goes in `about`, for the chat).
   A team's read is the one thing that matters, under 120 characters (Seth, Dec 16: "too long of description"). lint checks both.
@@ -426,6 +429,9 @@ which question is in design-system/project/choose.json ("questions"); the system
 - **The good answer has to look good.** Set it to the best case: if it still looks like a miss, it's the wrong chart or the wrong comparison.
 - **Every choice changes the picture.** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the chart opened to make room for the 20 that weren't there). It opens, slides or counts to the new picture; it never repaints in place.
 - **Nothing made up passes as real.** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull.
+- **Bars start at zero** (Dec 24). A bar's length is the number, so an axis from $20M draws $36M as twice $28M. When only the change matters and zero flattens it, draw a line (Paying accounts), or bars of the change itself (net new). lint 82.
+- **In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83.
+- **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour.
 - **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.
 
 ## A list beside a chart says how it relates, and adds up

@@ -231,25 +231,28 @@ const CH = [
   ["Misc.", 5, 3, 36588, 25612, null],
   ["Email", 2, 2, 40712, 6712, null],
   ["Organic Social", 0, 0, 4000, 0, null],
-].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say }));
+].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say })).sort((a, b) => b.pipe - a.pipe); // by what it's worth, as its rows show it (Seth, Dec 24)
 // a column's label under a chart: its first word, or its first two where the first would read the same as another's ("Paid",
 // "Paid", "Paid" said nothing: Seth's walk, Dec 14)
 const shortLabs = (ls) => { const w = ls.map((l) => l.split(/[ /(]+/).filter(Boolean).map((x) => x.replace(/[),]$/, ""))), one = w.map((x) => x[0]);
   return w.map((x, i) => (one.filter((o) => o === one[i]).length > 1 && x[1] ? `${x[0]} ${x[1]}` : x[0])); };
 const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${v}`);
 const chCols = (r) => Array.from({ length: 14 }, (_, i) => r === 0 ? C.purple : r < 3 ? "#8a73d6" : "#b9abeb");
+export const CH_TITLE = "By channel · October’s pipeline"; // no total: the goal above it leaves Misc. out ($2.69M against $2.72M)
+// a money axis: $0, $700K, $1.4M
+export const ax$ = (v) => (!v ? "$0" : v >= 1e6 ? `$${+(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`);
 export function Channels() {
-  const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.sch)), sched = CH.reduce((a, c) => a + c.sch, 0), h = hov != null ? CH[hov] : null;
+  const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.pipe)), h = hov != null ? CH[hov] : null;
   return (
     <section className="dh-s tm-onb">
-      <h2 className="dh-sec">By channel · {sched} demos in October</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.slice(0, SHOW).map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
+      <h2 className="dh-sec">{CH_TITLE}</h2>
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.slice(0, SHOW).map((c, r) => { const k = Math.max(1, Math.round((c.pipe / max) * 14)), cols = chCols(r); /* the ticks are the figure beside them: demos under a pipeline figure put the longer bar on the smaller number (Seth, Dec 24) */
         return <div key={c.l} data-ask={`${c.l}, October`} data-ask-v={`${c.sch} demos · ${money(c.pipe)} pipeline`} data-ask-f={`${c.l} booked ${c.sch} demos in October and ${c.held} were held, for ${money(c.pipe)} of pipeline and ${c.rev ? money(c.rev) : "no"} revenue.${c.say ? ` ${c.say}.` : ""} It has no spend or goal entered, so its cost per demo can’t be worked out yet.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(channelView(r), e.currentTarget)}>
           <span>{c.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b style={{ color: figFor(cols[0]) }}>{money(c.pipe)}</b></div>; })}</div>
-      <SeeAll n={CH.length} onClick={(e) => showView(tickAllView(`By channel · ${sched} demos in October`, CH.map((c) => ({ l: c.l, n: c.sch, fig: money(c.pipe) })), channelView, C.purple), e.currentTarget)} />
-      <p className="tm-under">Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</p>
+      <SeeAll n={CH.length} onClick={(e) => showView(tickAllView(CH_TITLE, CH.map((c) => ({ l: c.l, n: c.pipe, fig: money(c.pipe) })), channelView, C.purple, ax$), e.currentTarget)} />
+      <p className="tm-under">No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</p>
     </section>
   );
 }
@@ -546,10 +549,10 @@ function channelView(i) {
   const pipes = splitTo(c.pipe, Math.max(1, c.held), i * 31);
   const rows = Array.from({ length: n }, (_, j) => ({ t: broker(i * 60 + j + 7), owner: pickOf(aes, i * 7 + j), st: j < c.held ? "Held" : "Not held", p: j < c.held ? pipes[j] : 0 })).sort((a, b) => b.p - a.p);
   return { id: `ch-${i}`, t: c.l, kind: "Channel · October",
-    ctx: { title: "By channel", /* the page is October's already; the count was noise (Seth, Dec 16) */ cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
+    ctx: { title: "By channel", /* the page is October's already; the count was noise (Seth, Dec 16) */ cols: CH.map((x, j) => ({ parts: [[x.pipe, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${k$(x.pipe || 0)} pipeline`, rows: [{ k: "Demos scheduled", v: String(x.sch) }, { k: "Held", v: String(x.held) }] } })), fmt: ax$, keys: [["Pipeline", C.purple]], sel: i, go: channelView },
     // the one thing the figures under it don't say, in a line (Seth, Dec 16: "this should be shorter"): the figures are the stats,
     // and "No spend entered" is the cost per demo's own line
-    read: !c.sch ? "No demos in October." : c.say ? `${c.say}.` : `${ORD[i]} of ${CH.length} channels in October’s demos.`,
+    read: !c.sch ? "No demos in October." : c.say ? `${c.say}.` : `${ORD[i]} of ${CH.length} channels by October’s pipeline.`,
     stats: [["Demos scheduled", String(c.sch)], ["Held", `${c.held}`], ["Pipeline", k$(c.pipe)], ["Revenue", c.rev ? k$(c.rev) : "$0"], ["Cost per demo", "No spend entered"]],
     list: c.sch ? { title: `October demos · ${c.sch}`, /* the page is the channel already (Seth, Dec 16) */ cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
     note: "Totals are October’s, from the marketing dashboard. The company names are sample until the CRM is connected." };
@@ -580,7 +583,7 @@ function demoWeekView(i) {
 const iniOf = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
 // a page's pieces come in with opacity and a short rise only: no blur, which repainted the whole page every frame of the open
 const IN2 = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE, delay: 0.12 + i * 0.04 } } });
-const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a, [x]) => a + x, 0))); const st = m > 40 ? 20 : m > 16 ? 10 : 4; return Math.max(st, Math.ceil(m / st) * st); };
+const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a, [x]) => a + x, 0))); if (m > 1000) { const u = 10 ** Math.floor(Math.log10(m)); return u * [1, 1.2, 1.4, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find((q) => q * u >= m); } /* money: its half is a round number too */ const st = m > 40 ? 20 : m > 16 ? 10 : 4; return Math.max(st, Math.ceil(m / st) * st); };
 // ---- a deal, opened from Sales: built like every team page. North's call first (what it is, what moves it, what it's worth to
 // do it), the one move as the button, the numbers, where it is in the pipeline, its odds by day, what North sees, the steps to
 // signed, their side, ours, and what's happened. SAMPLE deals (deals.js), detail written to match each one's fields
@@ -729,7 +732,7 @@ export function ViewPage({ v: v0 }) {
       {/* its figures first, then the chart they come from (Seth, Dec 16: "the numbers should be at the top ... above the graph") */}
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{/^No /.test(x) || x.length > 14 ? <span>{x}</span> : x}</dd></div>)}</motion.dl>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(2)}><h2 className="dh-sec">{v.ctx.title}</h2>
-        <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
+        <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} fmt={v.ctx.fmt} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {/* the list's heading says what its figure is, at the figure's side ("Pipeline" over the money: Seth, Dec 16, "the conferences
           show money so i don't understand") */}
@@ -826,16 +829,16 @@ export function TeamTools({ dept }) {
 
 // ================================================================== the chat's tick rows, for any list of counts (a row each, its ticks,
 // its figure at the right); a row opens its breakdown
-function tickAllView(title, rows, viewOf, col) {
+function tickAllView(title, rows, viewOf, col, fmt) {
   // the page is named by the part before " · " ("By channel"); its chart takes only the rest ("52 demos in October"), so the name
   // is said once (overnight Dec 15: the channel See all said "By channel" as its title and again over its chart)
   const [name, ...more] = title.split(" · ");
   return { id: `all-${title}`, t: name, eye: "", // no eyebrow: "North · All 10" said the list's own heading again (Seth, Dec 15: it leaves)
    
-    ctx: { title: more.length ? more.join(" · ") : title, ask: name, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
+    ctx: { title: more.length ? more.join(" · ") : title, ask: name, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), fmt, keys: [], sel: null, go: viewOf },
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
 }
-function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
+function TickList({ title, rows: all, note, viewOf, col = C.purple, fmt }) {
   const [hov, setHov] = useState(null), rows = all.slice(0, SHOW), max = Math.max(...all.map((r) => r.n)), onPick = (r, e) => showView(viewOf(r), e.currentTarget);
   return (
     <section className="dh-s tm-onb">
@@ -845,7 +848,7 @@ function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
           <b style={{ color: figFor(x.col || col) }}>{x.fig ?? x.n}</b></div>; })}</div>
-      {all.length > SHOW && <SeeAll n={all.length} onClick={(e) => showView(tickAllView(title, all, viewOf, col), e.currentTarget)} />}
+      {all.length > SHOW && <SeeAll n={all.length} onClick={(e) => showView(tickAllView(title, all, viewOf, col, fmt), e.currentTarget)} />}
       {note && <p className="tm-under">{note}</p>}
     </section>
   );
@@ -855,13 +858,14 @@ function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
 // against October's quota. Sample until engineering connects HubSpot; New ARR's $1.52M is Company Health's
 const PSTAGES = [["Discovery", 212], ["Demo held", 168], ["Proposal", 104], ["Pricing", 52], ["Contract out", 37]].map(([l, n], i) => ({ l, n, v: Math.round(n * (21 + i * 2.2)) * 1000 }));
 PSTAGES.forEach((x) => (x.f = `${x.n} open deals are at ${x.l}, worth $${(x.v / 1e6).toFixed(2)}M, about $${Math.round(x.v / x.n / 1000)}K each. Sample until HubSpot is connected.`));
+export const ST_TITLE = `Pipeline by stage · ${k$(PSTAGES.reduce((a, x) => a + x.v, 0))} open`; // its ticks are the money beside them, as By channel's are (Seth, Dec 24)
 function stageView(r) {
   // the named late-stage deals (the list above on the page) sit in their own stage here, then the rest of the stage's count
   const named = r >= 2 ? DEALS.filter((d) => d.stage === r - 2) : [];
   const S = PSTAGES[r], aes = staff("Sales", "Account executive · New Business"), amts = splitTo(S.v - named.reduce((a, d) => a + d.arr * 1000, 0), S.n - named.length, r * 19);
   const rows = [...named.map((d) => [d.n, `${d.agents} agents · last touch ${d.touch.toLowerCase()}`, "Sam", `Closes ${d.close}`, `$${d.arr}K`, !!d.threats[0], null, null, dealView(d)]), ...amts.map((a, i) => [broker(i * 9 + r * 70 + 600), `${8 + Math.round(rnd(i + r * 7) * 60)} agents · last touch ${1 + Math.round(rnd(i + 3 + r) * 20)} days ago`, pickOf(aes, i + r * 3), `Closes ${r >= 3 ? "Nov" : "Dec"} ${1 + Math.round(rnd(i + r * 5) * 27)}`, k$(a), false])].sort((a, b) => parseInt(b[4].replace(/\D/g, "")) * (b[4].includes("M") ? 1000 : 1) - parseInt(a[4].replace(/\D/g, "")) * (a[4].includes("M") ? 1000 : 1));
   return { id: `stage-${r}`, t: `Pipeline · ${S.l}`, kind: "Sales · pipeline",
-    ctx: { title: `Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`, cols: PSTAGES.map((x) => ({ parts: [[x.n, C.navyFill]], lab: x.l, tip: { eyebrow: x.l, title: `${x.n} deals`, rows: [{ k: "Worth", v: k$(x.v) }] } })), keys: [["Open deals", C.navyFill]], sel: r, go: stageView },
+    ctx: { title: ST_TITLE, cols: PSTAGES.map((x) => ({ parts: [[x.v, C.navyFill]], lab: x.l, tip: { eyebrow: x.l, title: k$(x.v), rows: [{ k: "Deals", v: String(x.n) }] } })), fmt: ax$, keys: [["Worth", C.navyFill]], sel: r, go: stageView },
     read: `${S.n} deals worth ${k$(S.v)} are at ${S.l}.${r === 4 ? " These are the closest to signing." : ""}`,
     stats: [["Deals", String(S.n)], ["Worth", k$(S.v)], ["Average", k$(S.v / S.n)]],
     list: { title: `Every deal at ${S.l} · ${S.n}`, cols: [], rows }, note: "Sample deals until engineering connects HubSpot." };
@@ -916,7 +920,7 @@ function AtRisk() {
 }
 
 export function TeamOwn({ dept }) {
-  if (dept === "Sales") return <><TickList title={`Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`} rows={PSTAGES.map((x) => ({ ...x, fig: k$(x.v) }))} col={C.navyFill} viewOf={stageView} note="Ticks are deals; the figure is what they’re worth. Sample until HubSpot is connected." />
+  if (dept === "Sales") return <><TickList title={ST_TITLE} rows={PSTAGES.map((x) => ({ ...x, n: x.v, fig: k$(x.v) }))} col={C.navyFill} fmt={ax$} viewOf={stageView} note="Sample until HubSpot is connected." />
     <Deals /><TickList title={`Account executives · October against quota`} rows={REPS} viewOf={repView} note="Closed won against a $120K October quota each. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
   if (dept === "Onboarding") return <><FirstWeeks /><TickList title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} rows={SPECS} viewOf={specView} note="Sample counts until onboarding’s records are connected." /></>;

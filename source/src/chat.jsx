@@ -3597,7 +3597,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       if (pick || !e.target.closest) return;
       if (e.target.closest(".chat-shell, .chat-pill, [class*='dialkit'], button, a, input")) return;
       const card = e.target.closest(PICK); if (!card) return;
-      if (!(e.target.closest("svg") || e.target.closest(".tip") || e.target.closest("[class*='plot'], [class*='chart']"))) return; // the tooltip's "Click to ask North" counts as the chart
+      if (!(e.target.closest("svg") || e.target.closest(".tip") || e.target.closest("[class*='plot'], [class*='chart']"))) return; // the tooltip's "Ask North" counts as the chart
       const t = readTarget(e.target); if (!t || !t.point) return;
       e.preventDefault(); e.stopPropagation();
       setHeld({ id: aimId(t.card), el: t.card, k: "point" });

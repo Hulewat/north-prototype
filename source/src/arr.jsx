@@ -131,9 +131,9 @@ function YearChart({ d, M }) {
   const [hi, setHi] = useState(null), [plotRef, Wv] = usePlotW();
   const Hv = 270, base = 251.7, top = 27.4; // the plan label is the plot's top line, right under the title
   const plan = d.year === "2025" ? null : d.end[11];
-  const vals = [...d.end, d.start], mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn;
+  const mx = Math.max(...d.end, d.start), span = mx; // from $0, as on the Dashboard (Seth, Dec 24)
   const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((s) => span / s <= 5) || 10;
-  const lo = Math.max(0, Math.floor((mn - span * 0.2) / step) * step), hiV = mx + step * 0.2, k = (base - top) / (hiV - lo), Y = (v) => base - (v - lo) * k;
+  const lo = 0, hiV = mx + step * 0.2, k = (base - top) / (hiV - lo), Y = (v) => base - (v - lo) * k;
   const ticks = []; for (let v = lo; v <= mx + 1e-9; v += step) ticks.push(+v.toFixed(2));
   const fmtAx = (v) => (v === 0 ? "$0" : step < 1 ? `$${v.toFixed(step < 0.25 ? 1 : 2)}M` : `$${v}M`);
   const gx = Math.ceil(Math.max(...ticks.map((t) => labW(fmtAx(t), 11.7)))) + 12; // the gutter fits its widest label: the chart stands on the page's edge (Seth, Dec 16)

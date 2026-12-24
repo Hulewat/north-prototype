@@ -20,7 +20,7 @@ const Sm = ({ x, y, fill = AX, size = 11, w = 500, anchor = "start", children })
 const Well = ({ x, y, w, h }) => <rect x={x + 0.25} y={y + 0.25} width={w - 0.5} height={h - 0.5} rx={1} fill={PP} stroke={LN} strokeWidth={0.5} />;
 const Fill = ({ x, y, w, h, c }) => <rect x={x} y={y} width={w} height={Math.max(0, h)} rx={1} fill={c} filter="url(#grain)" />;
 // North's chart flag, the same as a chart in chat: a navy line through what you're on, its label on a navy flag at the top
-// ("Aug · 97.4% GRR  Ask ›"), following the pointer on a spring; flips to the left near the right edge. dot: the point on a line
+// ("Aug · 97.4% GRR  K to ask"), following the pointer on a spring; flips to the left near the right edge. dot: the point on a line
 const FT = { type: "spring", stiffness: 520, damping: 44 };
 function Flag({ x, top, base, lab, ask = "K to ask", dot }) { const fw = Math.ceil((lab.length + (ask ? ask.length + 2 : 0)) * 6.3 + 16), side = x + fw > W - 16 ? -fw : 0;
   return <motion.g className="cv-hv" initial={false} animate={{ x }} transition={FT}>
@@ -169,7 +169,7 @@ export function CoverArt({ k, className, crop, frame, live, onGo, slides }) { co
   const click = (e) => { if (h == null) return; e.stopPropagation(); if (L.go && onGo) onGo(h); else dispatchEvent(new CustomEvent("north:compose", { detail: { text: L.ask(h), mode: "float" } })); };
   return <><svg ref={svgR} className={`${className || ""} is-live`} viewBox={vb} preserveAspectRatio={par} role="img" onPointerMove={move} onPointerLeave={() => setH(null)} onClick={click}
     style={{ cursor: h != null ? "pointer" : "default", pointerEvents: "auto" }}><rect x="-40" y="0" width={W + 80} height={H} fill="transparent" /><Art t={0} h={h} slides={slides} /></svg>
-    <CoverTip svg={svgR} tip={h != null && L.tip ? L.tip(h, slides) : null} act={L.go && onGo ? null : "Click to ask North"} k={h} /></>; }
+    <CoverTip svg={svgR} tip={h != null && L.tip ? L.tip(h, slides) : null} k={h} /></>; }
 // Company Health's tip over a cover: the same white card, rising from the part you're on (the art's own units turned into the
 // page's), following it on the same spring; it lives on the page so the cover's scale never changes its type
 function CoverTip({ svg, tip, act, k }) {

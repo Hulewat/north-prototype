@@ -74,7 +74,7 @@ export const GOAL_TILES = {
     desc: "Ending ARR on December 31, against the plan.", about: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", /* about: what the chat says; desc: the tooltip, one line */ lenses: [["monthly", "Monthly"]],
     openFoot: "$1.09M short of the $40.03M plan", openPct: "Behind",
     // November and December at October's rate, a straight line to where it lands: the $38.94M at the top, drawn (Seth, Dec 16)
-    series: { vals: ENDS, proj: [(A.end[9] + LANDS) / 2, LANDS], projLabels: ["Nov", "Dec"], lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
+    series: { vals: ENDS, proj: [(A.end[9] + LANDS) / 2, LANDS], projLabels: ["Nov", "Dec"], lo: 0, hi: 42, ticks: [0, 10, 20, 30, 40], fmt: (v) => (v ? `$${v}M` : "$0"), valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
     moves: [
       // a brief: the title says what, in one line. Sit is the story, one paragraph with its numbers in it, leading with the call (who

@@ -129,12 +129,11 @@ function useColumnHover(topOf, line = false) {
 function ColumnTip({ i, y, tip, hold }) {
   const { CW, CH, x0, top, base, pitch, MX, bw, n = 6 } = useContext(GeoCtx);
   const { D } = useContext(MotionCtx);
-  const compact = CH < 200; // small charts (an opened heatmap square) get a one-line tip that fits the headroom
+  const compact = CH < 200; // small charts (an opened heatmap square, the phone's) get the tip without its rows, stacked: when, then the number, then the one row worth a line
   const left = i == null ? 0 : MX(i);
   const el = useRef(null), lx = useMotionValue(0), lp = useMotionTemplate`${lx}%`, up = useRef(false);
   useLayoutEffect(() => { const e = el.current, box = e && e.offsetParent; if (i == null || !box) { up.current = false; return; }
-    const W = box.clientWidth; e.classList.remove("is-tight"); if (e.offsetWidth > W * 0.8) e.classList.add("is-tight"); /* wider than most of the plot: its last figure goes, the week and its number stay ("Everything else 2" told you nothing and hid every bar) */ 
-    const w = e.offsetWidth, k = W / CW, a0 = (MX(0) - bw / 2) * k, a1 = (MX(n - 1) + bw / 2) * k, [lo, hi] = w <= a1 - a0 ? [a0, a1] : [0, W], at = clamp(left * k - w / 2, lo, Math.max(lo, hi - w)) + w / 2, to = (at / W) * 100;
+    const W = box.clientWidth, w = e.offsetWidth, k = W / CW, a0 = (MX(0) - bw / 2) * k, a1 = (MX(n - 1) + bw / 2) * k, [lo, hi] = w <= a1 - a0 ? [a0, a1] : [0, W], at = clamp(left * k - w / 2, lo, Math.max(lo, hi - w)) + w / 2, to = (at / W) * 100;
     if (!up.current) { up.current = true; lx.jump(to); return; } if (Math.abs(lx.get() - to) < 0.01) return; const a = animate(lx, to, toMotion(D.tipFollow)); return () => a.stop(); }, [i, left, tip.title, CW]);
   return (
     <AnimatePresence>
@@ -145,7 +144,7 @@ function ColumnTip({ i, y, tip, hold }) {
           transition={{ ...toMotion(D.tip), top: toMotion(D.tipFollow) }}
           style={{ left: lp, x: "-50%", translate: "0 calc(-100% - 8px)", transformOrigin: "50% 100%" }}>
           {compact
-            ? <span className="tip-c"><em>{tip.eyebrow}</em><b>{tip.title}</b>{tip.rows && tip.rows.length > 0 && <span>{tip.rows[tip.rows.length - 1].k} {tip.rows[tip.rows.length - 1].v}</span>}</span>
+            ? <span className="tip-c"><em>{tip.eyebrow}</em><b>{tip.title}</b>{tip.rows && tip.rows.length > 0 && !/^everything else$/i.test(tip.rows[tip.rows.length - 1].k) && <span>{tip.rows[tip.rows.length - 1].k} {tip.rows[tip.rows.length - 1].v}</span>}</span>
             : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} sub={tip.sub} rows={tip.rows} act={tip.act} />}
         </motion.div>
       )}
@@ -225,12 +224,14 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
   const [hov, onMove, onLeave, holdHov, colAt] = useColumnHover((i) => Y(sum(cols[i])));
   const grid = ticks.filter((t) => t !== lo), N = cols.length;
   const g = (i) => E(stag(win(p, 0.05, 0.7), i, N, spread));
-  const lw = (i) => (cols[i] && cols[i].lab ? String(cols[i].lab).length * 6 : 0), at = now ?? sel ?? N - 1;
+  const lw = (i) => (cols[i] && cols[i].lab ? labW(String(cols[i].lab), 11, 600) + 2 : 0), at = now ?? sel ?? N - 1;
   // a label at either end that would run past the plot sits on that edge instead of centring over its column ("Organic Social" ran off a phone)
   const labX = (i) => { const h = lw(i) / 2, x = MX(i); return x + h > CW ? [CW, "end"] : x - h < 0 ? [0, "start"] : [x, "middle"]; };
+  const span = (i) => { const [x, a] = labX(i), w = lw(i); return a === "end" ? [x - w, x] : a === "start" ? [x, x + w] : [x - w / 2, x + w / 2]; }; // where it's drawn, the ones held at an edge too
   const fits = (k) => cols.every((_, i) => i + k >= N || ((at - i) % k + k) % k !== 0 || (lw(i) + lw(i + k)) / 2 + 8 <= pitch * k);
   let step = 1; while (step < N && !fits(step)) step++;
-  const labOn = (i) => i === hov || (!(hov != null && Math.abs(i - hov) < step) && ((at - i) % step + step) % step === 0);
+  const tight = (i) => { const a = labX(i)[1], j = a === "end" ? i - step : i + step; return a !== "middle" && i !== at && cols[j] && (a === "end" ? span(j)[1] + 8 > span(i)[0] : span(i)[1] + 8 > span(j)[0]); }; // held at an edge, it has moved toward its neighbour: it steps aside when they'd touch
+  const labOn = (i) => i === hov || (!tight(i) && !(hov != null && Math.abs(i - hov) < step) && ((at - i) % step + step) % step === 0);
   return (
     // K over a column asks about that column: the chart's name, the column's tip, and every figure in it for North to answer from
     <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => { const i = hov ?? colAt(e); if (i != null && onPick) onPick(i, e); }}

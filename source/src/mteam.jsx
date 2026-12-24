@@ -12,7 +12,7 @@ import { NorthAsk, MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { DEPTS, fileWho, OWN_FILES, teamPeople } from "./dept.jsx";
 import { LANES } from "./health.jsx";
 import { pinTile, TEAM_GOALS } from "./App.jsx";
-import { READ, TOOLS, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+import { READ, TOOLS, CH_TITLE, ST_TITLE, ax$, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
   REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, BUYERS,
   showPlay, rowsView, dealRows, TeamBars, Q_TODAY } from "./teams.jsx";
 import { FILES, showFile, showView, Preview, SlideThumb } from "./files.jsx";
@@ -62,7 +62,7 @@ function Faces({ dept, onDraft }) {
 }
 
 // ---- the chat's tick rows: a row each, its count as lit ticks, its figure at the right; a row opens its breakdown. Five, then all
-function Ticks({ title, sub, rows, viewOf, col = C.purple, fig, i }) {
+function Ticks({ title, sub, rows, viewOf, col = C.purple, fig, fmt, i }) {
   const max = Math.max(...rows.map((r) => r.n)), shown = rows.slice(0, SHOW);
   return (
     <Sec title={title} sub={sub} i={i}>
@@ -71,7 +71,7 @@ function Ticks({ title, sub, rows, viewOf, col = C.purple, fig, i }) {
           <span>{r.l}</span>
           <i className="nmc-mini">{Array.from({ length: 10 }, (_, j) => <i key={j} className={j < n ? "grain" : ""} style={j < n ? { background: c, borderColor: "transparent" } : null} />)}</i>
           <b style={{ color: figFor(c) }}>{fig ? fig(r) : r.fig ?? r.n}</b></button>; })}</div>
-      {rows.length > SHOW && <More n={rows.length} onClick={(e) => showView(tickAllView(title, rows.map((r) => ({ ...r, fig: fig ? fig(r) : r.fig })), viewOf, typeof col === "function" ? C.purple : col), at(e))} />}
+      {rows.length > SHOW && <More n={rows.length} onClick={(e) => showView(tickAllView(title, rows.map((r) => ({ ...r, fig: fig ? fig(r) : r.fig })), viewOf, typeof col === "function" ? C.purple : col, fmt), at(e))} />}
     </Sec>);
 }
 
@@ -141,13 +141,13 @@ const k$ = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1
 function Own({ dept, onDraft }) {
   if (dept === "Sales") { const deals = dealRows(), oct = deals.filter((d) => d.oct).reduce((a, d) => a + d.arr, 0);
     return <>
-      <Ticks title={`Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`} sub="What each stage is worth. Sample until HubSpot is connected" rows={PSTAGES} fig={(x) => k$(x.v)} col={C.navyFill} viewOf={stageView} i={0} />
+      <Ticks title={ST_TITLE} sub="Sample until HubSpot is connected" rows={PSTAGES.map((x) => ({ ...x, n: x.v }))} fmt={ax$} fig={(x) => k$(x.v)} col={C.navyFill} viewOf={stageView} i={0} />
       <Rows title={`Late-stage deals · $${deals.reduce((a, d) => a + d.arr, 0)}K`} sub={`$${oct}K of it closing in October`} rows={deals} onDraft={onDraft} i={1} />
       <Ticks title={`Account executives · ${REPS.length}`} sub="Closed won in October against a $120K quota each. Sample" rows={REPS} fig={(x) => `$${x.n}K`} viewOf={repView} i={2} />
       <Deck i={3} /><Practice i={4} /></>; }
-  if (dept === "Marketing") { const sched = CH.reduce((a, c) => a + c.sch, 0), NOW = weekCols().length - 1;
+  if (dept === "Marketing") { const NOW = weekCols().length - 1;
     return <>
-      <Ticks title={`By channel · ${sched} demos in October`} sub="Ticks are demos; the figure is pipeline. No channel has its spend entered yet" rows={CH.map((c) => ({ ...c, n: c.sch, fig: k$(c.pipe || 0) }))} col={C.purple} viewOf={channelView} i={0} />
+      <Ticks title={CH_TITLE} sub="No channel has its spend entered yet" fmt={ax$} rows={CH.map((c) => ({ ...c, n: c.pipe, fig: k$(c.pipe || 0) }))} col={C.purple} viewOf={channelView} i={0} />
       <Chart title="Demos scheduled by week" sub="Last 11 weeks. The split by channel is sample" cols={weekCols()} hi={60} ticks={[0, 20, 40, 60]} now={NOW} keys={WCH} onPick={(w, e) => showView(demoWeekView(w), e && e.currentTarget)} i={1} />
       <Rows title="Milestones" rows={MILES} onDraft={onDraft} i={2} /></>; }
   if (dept === "Onboarding") return <>

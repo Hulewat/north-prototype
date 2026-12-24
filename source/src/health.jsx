@@ -27,13 +27,13 @@ const STATUS = [["On Pace", "30", 30 / 36, GREEN.deep], ["Behind", "4", 4 / 36, 
 
 // scoreboard: chart = what the card opens to first (amounts → monthly bars, rates → monthly line)
 export const CARDS = [
-  { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [30, 35] },
+  { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 0, hi: 40, ticks: [10, 20, 30] },
   { label: "Net new ARR", value: "$1.60M", foot: "pace $1.78M of $1.87M", pct: "86%", pctColor: C.target, kind: "bars", vals: [1.4, 1.1, 0.7, 0.76, 2.09, 1.6], lo: 0, hi: 2.3, ticks: [1, 2] },
   { label: "NRR", value: "99.9%", foot: "target 100.0%", pct: "100%", kind: "line", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4 },
   { label: "GRR", value: "97.7%", foot: "pace 97.07%", pct: "101%", kind: "line", vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.3, hi: 99.2 },
   { label: "Felix ARR", value: "$12.99M", foot: "pace $12.99M of $13.06M", pct: "100%", kind: "bars", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [5, 10] },
-  { label: "Avg ARR per account", value: "$13.2K", foot: "target $12.8K", pct: "103%", kind: "bars", vals: [11.3, 11.61, 11.77, 11.96, 12.65, 13.16], lo: 11, hi: 13.6, ticks: [12, 13] },
-  { label: "Paying accounts", value: "2,717", foot: "target 2,800", pct: "97%", kind: "bars", vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2600, 2700, 2800] },
+  { label: "Avg ARR per account", value: "$13.2K", foot: "target $12.8K", pct: "103%", kind: "bars", vals: [11.3, 11.61, 11.77, 11.96, 12.65, 13.16], lo: 0, hi: 15, ticks: [5, 10] },
+  { label: "Paying accounts", value: "2,717", foot: "target 2,800", pct: "97%", kind: "line", vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2540, hi: 2850 },
   { label: "ARR to GTM comp", value: "31.3x", foot: "target 26.0x", pct: "120%", kind: "line", vals: [27.8, 28.9, 29.6, 30.2, 30.8, 31.3], lo: 24.5, hi: 32.5 },
 ];
 
@@ -89,6 +89,9 @@ export const statusOf = (p, foot) => (/^ceiling/.test(foot || "") && p != null &
 // status on these pages: navy on pace, purple behind, red off plan (no salmon)
 export const SC = { on: GREEN.deep, behind: PURPLE, off: OFF, none: C.mute };
 export const TXT = { on: C.navy, behind: PURPLE, off: OFF, none: C.mute };
+// a figure's status, ahead included: past its target or pace it's teal, on every page (Seth, Dec 24: GRR's 101% was teal on Company Health
+// and navy on Customer Value). On pace stays navy, as the goals' On pace and Ahead do
+export const inkFor = (p, st) => (st === "on" && p > 100 ? C.teal : TXT[st]);
 
 // ------------------------------------------------------------------ small parts
 export function FSeg({ value, onChange, options, M, id }) {
@@ -266,7 +269,7 @@ export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
   useLayoutEffect(() => { const el = vizRef.current; if (!el) return; const ro = new ResizeObserver(() => setMw(Math.round(el.clientWidth))); ro.observe(el); setMw(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   const Wv = mw > 0 ? mw : Wv0;
   const [hov, setHov] = useGraceHover(M.hover ? M.hover.grace * 1000 : 180);
-  const x0 = Math.ceil(labW("$40M", 11.5)) + 8, top = 26, base = Hv - foot, lo = 25, hi = 42, n = YE.vals.length; // the gutter fits "$40M": the chart stands on the page's edge (Seth, Dec 16)
+  const x0 = Math.ceil(labW("$40M", 11.5)) + 8, top = 26, base = Hv - foot, lo = 0, hi = 46 /* room over the plan line for its name, under the words above */, n = YE.vals.length; // the gutter fits "$40M": the chart stands on the page's edge (Seth, Dec 16)
   const pitch = (Wv - x0) / n, bw = Math.min(40, pitch * 0.56);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const cx = (i) => x0 + pitch * (i + 0.5);
@@ -289,10 +292,10 @@ export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
             <svg viewBox={`0 0 ${Wv} ${Hv}`} role="img" aria-label="Total ARR by month, May to October, projected to December against the $40.03M plan" onPointerLeave={() => setHov(null)}
               onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * Wv, y = ((e.clientY - r.top) / r.height) * Hv, i = Math.floor((x - x0) / pitch);
                 const on = i >= 0 && i < n && y >= Y(Math.max(YE.vals[i], i === n - 1 ? YE.plan : 0)) - 10 && y <= base + 2; setHov(on ? i : null); }}>
-              {[25, 30, 35, 40].map((g) => (
+              {[0, 10, 20, 30, 40].map((g) => (
                 <g key={g} opacity={gridP}>
-                  {g !== 25 && <line x1={x0} x2={Wv} y1={Y(g)} y2={Y(g)} stroke={C.line} strokeWidth="0.5" />}
-                  <text x={x0 - 8} y={Y(g) + 4} textAnchor="end" fontSize="11.5" fontWeight="500" fill={C.mute}>{`$${g}M`}</text>
+                  {g !== 0 && <line x1={x0} x2={Wv} y1={Y(g)} y2={Y(g)} stroke={C.line} strokeWidth="0.5" />}
+                  <text x={x0 - 8} y={Y(g) + 4} textAnchor="end" fontSize="11.5" fontWeight="500" fill={C.mute}>{g ? `$${g}M` : "$0"}</text>
                 </g>
               ))}
               <line x1={x0} x2={Wv} y1={base} y2={base} stroke={C.edge} strokeWidth="0.75" />
@@ -305,7 +308,7 @@ export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
                     {proj
                       ? <path d={bar(x + 0.5, y + 0.5, bw - 1)} fill={C.paper} stroke={ARRC} strokeWidth="1" strokeDasharray="3 2.5" />
                       : <path d={bar(x, y, bw)} fill={mtd ? mix(ARRC, C.paper, 0.42) : ARRC} filter="url(#grain)" />}
-                    {!proj && [30, 35].map((g) => Y(g) > y + 1 && <rect key={g} x={x} y={Y(g) - 0.375} width={bw} height="0.75" fill={C.paper} />)}
+                    {!proj && [10, 20, 30].map((g) => Y(g) > y + 1 && <rect key={g} x={x} y={Y(g) - 0.375} width={bw} height="0.75" fill={C.paper} />)}
                     <text x={cx(i)} y={Hv - 4} textAnchor="middle" fontSize="11.5" fontWeight={mtd ? 600 : 500} fill={mtd ? C.navy : C.mute} opacity={gridP}>{YE.months[i]}</text>
                   </g>
                 );
@@ -313,7 +316,7 @@ export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
               <line x1={x0} x2={x0 + (Wv - 6 - x0) * planP} y1={Y(YE.plan)} y2={Y(YE.plan)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
               <circle cx={Wv - 4} cy={Y(YE.plan)} r={4 * planP} fill={C.target} />
               <text x={x0 + 4} y={Y(YE.plan) - 8} fontSize="11.5" fontWeight="600" fill={C.target} opacity={planP}>{`Plan ${fmt(YE.plan)}`}</text>
-              <line x1={cx(n - 1)} x2={cx(n - 1)} y1={Y(YE.plan) + 1.5} y2={Y(YE.proj) - 1.5} stroke={OFF} strokeWidth="2" strokeLinecap="round" opacity={gapP} />
+              <line x1={cx(n - 1)} x2={cx(n - 1)} y1={Y(YE.plan) + 1} y2={Y(YE.proj) - 0.5} stroke={OFF} strokeWidth="2" strokeLinecap="round" opacity={gapP} />
             </svg>
             <AnimatePresence>
               {tip && (
@@ -360,14 +363,14 @@ function ArrCard({ M, p, style, dim, go }) {
 function pinMeta(id, metrics) {
   if (id === "arr") {
     const v = YE.vals.slice(0, YE.nAct);
-    return { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", c: { kind: "bars", vals: v, lo: 25, hi: 37, ticks: [30, 35], label: "pin-arr" }, to: ["health"] };
+    return { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", c: { kind: "bars", vals: v, lo: 0, hi: 40, ticks: [10, 20, 30], label: "pin-arr" }, to: ["health"] };
   }
   const k = metrics.findIndex((m) => m.id === id);
   if (k >= 0) { const m = metrics[k], cd = CARDS[k]; return { label: m.label, value: m.value, foot: m.foot, pct: m.pct, pctColor: m.pctColor, c: { ...cd, label: "pin-" + id }, to: ["health"] }; }
   const mm = /^(\d+)-(\d+)$/.exec(id);
   if (mm) {
     const m = metricFor(+mm[1], +mm[2]), S = m.series;
-    return { label: m.n, value: m.v, foot: `${m.lane} · ${m.foot}`, pct: m.p != null ? m.s : "", pctColor: m.st === "on" ? C.navy : TXT[m.st],
+    return { label: m.n, value: m.v, foot: `${m.lane} · ${m.foot}`, pct: m.p != null ? m.s : "", pctColor: inkFor(m.p, m.st),
       c: S ? { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((t) => t > S.lo), label: "pin-" + id } : null, to: ["metric", +mm[1], +mm[2]] };
   }
   return null;
@@ -707,7 +710,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
                 <motion.h5 variants={item} transition={toMotion(M.open.content)}>Rest of the {m.lane} lane</motion.h5>
                 {m.tiles.filter((_, i) => i !== m.c).map(([tn, tv, tp, ts, tf]) => { const st = statusOf(tp, tf); return (
                   <motion.div className="mo-mv" key={tn} variants={item} transition={toMotion(M.open.content)}>
-                    <b>{tn}</b><em style={{ color: st === "on" ? C.navy : TXT[st] }}>{tv}</em><small className="hx-pct" style={{ color: TXT[st] }}>{ts}</small>
+                    <b>{tn}</b><em style={{ color: st === "on" ? C.navy : TXT[st] }}>{tv}</em><small className="hx-pct" style={{ color: inkFor(tp, st) }}>{ts}</small>
                   </motion.div>); })}
               </div>
               <div className="mo-fill" />

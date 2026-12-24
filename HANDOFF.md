@@ -119,7 +119,8 @@ its colour, never what's near it.
 | `--purple-t` | `#744ccb` | Purple for words on paper: watch, and figures beside purple ticks |
 
 **One status per number, kept once** ([`lib.js` · `STATUS`](source/src/lib.js), read with `inkOf`): on (words), watch (purple),
-ahead (sea), behind (berry). Its % wears that colour on every page. A number with a ceiling (time to value) over its ceiling is
+ahead (sea), behind (berry). Its % wears that colour on every page, a team's included ([`health.jsx` · `inkFor`](source/src/health.jsx):
+over 100% is ahead). A number with a ceiling (time to value) over its ceiling is
 off, berry ([`health.jsx` · `statusOf`](source/src/health.jsx)). The heatmap keeps its own band scale (under 70, 70–84, 85–99,
 100–119, 120+). Salmon means "where it needs to be", berry means "behind": never swap them, never use either as decoration. A
 salmon dot on a bar or a row has no outline; a point on a line or area chart keeps its thin paper ring.
@@ -234,7 +235,7 @@ grows down a line at a time. Kinds (amount, email, phone, select) are parts of t
 under the box; a line that can fix it is the fix, as a navy move.
 
 ### 2.8 One tooltip
-There is one tooltip, the chat's (`.tip`, [`visuals.jsx` · `TipBody`](source/src/visuals.jsx)): a chart's, a description's and the
+The way to ask is always written "Ask North", nothing else around it. There is one tooltip, the chat's (`.tip`, [`visuals.jsx` · `TipBody`](source/src/visuals.jsx)): a chart's, a description's and the
 Agents scene's alike. What a number is goes in its title's tooltip: the title has a dotted underline, a hover (a tap on the phone)
 opens one plain sentence under 90 characters ([`visuals.jsx` · `DescTip`](source/src/visuals.jsx)). Long text is cut with an
 ellipsis; inside something you open, opening it shows the rest; on its own, a click shows it in the tooltip
@@ -326,7 +327,7 @@ All charts share one grammar ([`open-charts.jsx` · `export const geo`](source/s
   ([`open-charts.jsx` · `useColumnHover`](source/src/open-charts.jsx), `ColumnTip`).
 - **Tooltip:** paper, 0.5px `--edge`, radius 8, padding 12/14/10, min width 168. An eyebrow (11, `--label`, a swatch), a title
   16/20 600, rows on an 18 line, month-over-month in sea (up) or berry (down), dividers the tooltip's full width. Small charts
-  collapse it to one line (`.tip-compact`).
+  stack it with nothing extra: when (11/16), the number (14/18, 600), one detail (12) at most (`.tip-compact`, padding 8/12/9).
 - **Labels never touch.** Where columns are too close for every label (a phone), every other one shows, counted from now; the
   column under your finger shows its own.
 - **Every chart is live.** Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the
@@ -336,6 +337,10 @@ All charts share one grammar ([`open-charts.jsx` · `export const geo`](source/s
 - **A list beside a chart adds up.** Its heading is a row (what it explains, its total); its rows are kinds of movement (new
   logos, expansion, downgrades, churn) that sum to the heading, with "Everything else" worked out, never typed. Hovering a row
   shows the chart without it ([`App.jsx` · `moverList`](source/src/App.jsx), `KINDS`, `Drill`).
+
+- **Bars start at zero,** every one. When the change is the point and zero flattens it, use a line (Paying accounts).
+- **A row's bar is the figure beside it** (By channel and Pipeline by stage are both money), longest first
+  ([`teams.jsx` · `CH_TITLE`](source/src/teams.jsx)).
 
 Targets: one number draws one line for the year; a list of targets draws each month's own, a coral mark over each bar
 ([`open-charts.jsx` · `MonthlyBars`](source/src/open-charts.jsx), `tgt`). When targets change by month, always pass the list:

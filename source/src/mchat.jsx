@@ -3,7 +3,7 @@
 // Asking turns the screen into the thread: paper ground under a white fade, your bubble, North's answer, then the chart card.
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
-// Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
+// Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask North" hands that reading to North.
 import { speak, hush } from "./voice.jsx";
 import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, titleOf, actLine, keepTask, dueLabel, CardEnter } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
@@ -272,7 +272,7 @@ export function Flag({ x, W, text, ask, tone, onAsk, stem }) {
   return (
     <motion.button type="button" ref={ref} className={`nmc-flag is-${tone}${stem ? (onLeft ? " is-jr" : " is-jl") : ""}`} initial={false} animate={{ x: left }} transition={stem ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 44 }}
       onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); if (ask) onAsk(); }} tabIndex={ask ? 0 : -1}>
-      {text}{ask && <em>Ask ›</em>}
+      {text}{ask && <em>Ask North</em>}
     </motion.button>);
 }
 
@@ -405,7 +405,7 @@ function Ring({ c, onAsk }) {
 // ------------------------------------------------------------------ ARR movement (Figma 176:958, Home)
 // Ending ARR by month, the whole year, from desktop's numbers (arr-data.js): closed months navy, October to date lighter,
 // November and December the plan, dotted. The plan line dotted coral with its label; $5M gridlines. Built to the frame's
-// geometry (317 × 200 plot: $20M on y178, 7.6px per $1M, bars 13.7 wide on a 22.9 pitch from x46.6). Drag to read a month.
+// geometry (317 × 200 plot: $0 on y178 since Dec 24, 3.8px per $1M, bars 13.7 wide on a 22.9 pitch from x46.6). Drag to read a month.
 export function ArrBars({ c, onAsk, full, d, noBig }) {
   const A = d || arrData("all", "2026"), G = A.cols.map((q) => q.g), NOW = G.indexOf("live"), hasPlan = G.includes("plan"), plan = A.end[11];
   // drawn at the width it has: the frame's 317 (353 full) only until it's measured. Stretched with preserveAspectRatio="none", a
@@ -415,12 +415,12 @@ export function ArrBars({ c, onAsk, full, d, noBig }) {
   // the labels keep the frame's column (40 wide, bars from 46.6) and the twelve bars share what's left (22.9 pitch, 13.7 wide, 4.8 to
   // the right edge at 317), so a narrow phone neither squeezes the words nor pushes $40M off the card
   const W = cw, H = 200, base = 178, x0 = 46.6, pitch = (W - 4.8 - x0) / (11 + 13.7 / 22.9), bw = pitch * (13.7 / 22.9), L = 40;
-  // the scale: Home's frame is $20M–$40M at 7.6px per $1M; other segments and years find their own steps the same way
-  const mn = Math.min(...A.end), mx = Math.max(...A.end), step = [0.5, 1, 2, 5, 10].find((q) => (mx - mn) / q <= 4) || 10;
-  const lo = Math.floor(mn / step) * step - step, hi0 = Math.round(mx / step) * step, hi = hi0 < mx - step * 0.3 ? Math.ceil(mx / step) * step : hi0;
+  // the scale: from $0, so a bar's length is its number (Seth, Dec 24); $0–$40M at 3.8px per $1M, and other segments and years find their steps the same way
+  const mx = Math.max(...A.end), step = [0.5, 1, 2, 5, 10].find((q) => mx / q <= 4.2) || 10;
+  const lo = 0, hi0 = Math.round(mx / step) * step, hi = hi0 < mx - step * 0.3 ? Math.ceil(mx / step) * step : hi0;
   const ppm = 152 / (hi - lo), yOf = (v) => base - (v - lo) * ppm;
   const grid = []; for (let v = lo; v <= hi + 1e-9; v += step) grid.push(+v.toFixed(2));
-  const fx = (v) => (step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`);
+  const fx = (v) => (!v ? "$0" : step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`);
   const p = usePlay();
   const s = useScrub(12, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - x0 + (pitch - bw) / 2) / pitch), 0, 11));
   const r = s.reading, xOf = (i) => x0 + i * pitch + bw / 2;
@@ -1621,7 +1621,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     const when = v.last ? v.last.split(" · ")[0].toLowerCase() : "just now", t = (d && d.text) || (u && u.text) || `No change since ${v.since || "you started watching"}.`;
     setTimeout(() => setMsgs((M) => [...M, { id, turn: true, fresh: true, update: true, when, topic: tp, t, card: (!(d && d.text) && u && u.card) || null, k: null, sk: TOPIC_KEY[tp] || null }]), 300); };
   const W = useMemo(() => ({ watched, toggle: toggleWatch }), [watched, msgs]);
-  // a reading on a chart (Ask ›) rides along over the bar: you write the question about it, or just send
+  // a reading on a chart (Ask North) rides along over the bar: you write the question about it, or just send
   const [quote, setQuote] = useState(null);
   const onAskAny = (q) => { if (q && typeof q === "object" && q.open) { onOpenChat && onOpenChat(q.open); return; }
     if (q && typeof q === "object" && q.quote) { setQuote(q.quote); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { const e = document.querySelector(".nmc-bar .ed"); e && e.focus(); }, 60); return; }

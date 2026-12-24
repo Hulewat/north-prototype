@@ -2400,7 +2400,7 @@ function RankChart({ rows }) {
   const soft = mix(TK.navyFill, TK.white, 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
   // its tip is the charts' own (visuals.jsx TipBody, as the team pages' bars): who, what they're worth, when they last moved. Never under
   // 200 tall: below it the tip goes to its one-line form (open-charts.jsx ColumnTip, for a heatmap square), which dropped the amount
-  // (Seth, Dec 22: "this hover state is not correct ... it doesn't even have the amount"). No "Click to ask North": this page sits over
+  // (Seth, Dec 22: "this hover state is not correct ... it doesn't even have the amount"). No "Ask North": this page sits over
   // the conversation, so a click on a bar has no composer to go to
   const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: r[0], title: `${r[2]} ARR`, sub: `Last touched ${r[3]}`, act: false } }));
   const ticks = [0, 15, 30, 45], fmt = (v) => `$${v}K`, ax = Math.ceil(Math.max(...ticks.map((t) => labW(fmt(t))))) + 8;

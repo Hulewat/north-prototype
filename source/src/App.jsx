@@ -16,7 +16,7 @@ import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionVal
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
 import { C, inkOf, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo, labW } from "./open-charts.jsx";
-import { CompanyHealth, LANES, metricFor, SC, TXT, status, statusOf, Mini, CARDS, GREEN, OFF } from "./health.jsx";
+import { CompanyHealth, LANES, metricFor, SC, inkFor, status, statusOf, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
 import { useWho, setSeat, seatOf } from "./seat.js";
 import { TuneLayer } from "./tune.jsx";
@@ -51,7 +51,7 @@ const MONTHS_L = ["January", "February", "March", "April", "May", "June", "July"
 const KPIS = [
   { id: "felix", label: "Felix ARR · Oct", ctx: "pace $12.99M of $13.06M", hover: "$70K to the October target", val: 12.99, fmt: (v) => `$${v.toFixed(2)}M`, pct: 100, state: "on", fill: 1, goal: null },
   { id: "total", label: "Total ARR", ctx: "proj. $38.94M of $40.03M plan", hover: "$1.09M short of plan at this rate", val: 35.75, fmt: (v) => `$${v.toFixed(2)}M`, pct: 89, state: "watch", fill: 35.75 / 40.03, goal: 37.31 / 40.03 },
-  { id: "nrr", label: "NRR · Monthly", ctx: "target 100.0%", hover: "0.1 pts to target", val: 99.9, fmt: (v) => `${v.toFixed(1)}%`, pct: 100, state: "ahead", fill: 99.9 / 100, goal: null },
+  { id: "nrr", label: "NRR · Monthly", ctx: "target 100.0%", hover: "0.1 pts to target", val: 99.9, fmt: (v) => `${v.toFixed(1)}%`, pct: 100, state: "on", fill: 99.9 / 100, goal: null },
   { id: "netnew", label: "Net new ARR · Oct", ctx: "pace $1.78M of $1.87M", hover: "$180K behind pace", val: 1.6, fmt: (v) => `$${v.toFixed(2)}M`, pct: 86, state: "behind", fill: 1.6 / 1.87, goal: 1.78 / 1.87 },
 ];
 const BOARD = [
@@ -444,8 +444,8 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
   // the plot draws at its real width at every width, so its labels are their size everywhere (Seth, Dec 16 "Tonight" 4: at 1024 the
   // 1079 viewBox was scaled to ~620, its labels came out ~6px and the card had a hole above the plot); the phone's choices stay under 600
   const narrow = pw > 0 && pw < 600, real = pw > 0;
-  const Wv = real ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = Math.ceil(labW("$40M", narrow ? 12 : 11.7)) + 12; /* the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) */ // plotH: a shorter plot (leadership's hero), same $20M–$40M range
-  const Y = (v) => base - (v - 20) * k;
+  const Wv = real ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 40, gx = Math.ceil(labW("$40M", narrow ? 12 : 11.7)) + 12; /* the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) */ // plotH: a shorter plot (leadership's hero), same $0–$40M range
+  const Y = (v) => base - v * k; // from $0: a bar's length is its number (Seth, Dec 24: from $20M, January read as a quarter of December when it was over 60% of it)
   const KX = (1079 - 51) / (803 - 51), pitch = real ? (Wv - gx - 2) / 12 : 62.55 * KX, bw = narrow ? pitch * 0.6 : real ? Math.min(39.8, pitch * 0.6) : 39.8,
     bx = real ? (i) => gx + 2 + pitch * i + (pitch - bw) / 2 : (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;
   const cx = (i) => bx(i) + bw / 2;
@@ -498,10 +498,10 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
         <div className="arr-plot" ref={plotRef}>
           <svg ref={svgRef} viewBox={`0 0 ${Wv} ${Hv}`} onPointerMove={onMove} onPointerLeave={() => setHov(null)} role="img" aria-label="Ending ARR by month against the $40.03M plan">
             <defs><clipPath id="arr-area"><path d={areaD} /></clipPath><clipPath id="arr-sweep"><rect x="0" y="0" width={bx(0) + (cx(9) - bx(0) + 30) * lineDraw} height={Hv} /></clipPath></defs>
-            {[20, 25, 30, 35, 40].map((v, i) => (
+            {[0, 10, 20, 30, 40].map((v, i) => (
               <g key={v} opacity={stag(win(p, 0, 0.35), i, 5, 0.6)}>
-                {v !== 40 && <line x1={gx} x2={Wv} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 20 ? C.edge : C.line} strokeWidth="0.5" />}
-                <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize={narrow ? 12 : 11.7} fontWeight="500" fill={C.mute}>{`$${v}M`}</text>
+                {v !== 40 && <line x1={gx} x2={Wv} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? C.edge : C.line} strokeWidth="0.5" />}
+                <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize={narrow ? 12 : 11.7} fontWeight="500" fill={C.mute}>{v ? `$${v}M` : "$0"}</text>
               </g>
             ))}
             <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
@@ -556,7 +556,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
             </AnimatePresence>
             {m < 0.5 && ARR.slice(0, 10).map((v, i) => {
               const top = base - (base - Y(v)) * rise(i).g;
-              return [25, 30, 35, 40].filter((gv) => Y(gv) > top + 1).map((gv) => (
+              return [10, 20, 30, 40].filter((gv) => Y(gv) > top + 1).map((gv) => (
                 <line key={`${i}-${gv}`} x1={cx(i) - bw / 2} x2={cx(i) + bw / 2} y1={Y(gv) + 0.25} y2={Y(gv) + 0.25} stroke={C.paper} strokeWidth="0.75" opacity={(1 - m * 2) * (hov != null && hov !== i ? 0.45 : 1)} />
               ));
             })}
@@ -662,7 +662,7 @@ const METRICS = [
 ];
 // Company Health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart
 const $K1 = (v) => `$${v.toFixed(1)}K`, NUM = (v) => Math.round(v).toLocaleString("en-US"), PCT = (v) => `${v.toFixed(1)}%`, PCT2 = (v) => `${v.toFixed(2)}%`, XX = (v) => `${v.toFixed(1)}x`;
-const $M = (v) => (v < 10 ? `$${v.toFixed(2)}M` : `$${v.toFixed(1)}M`);
+const $M = (v) => `$${v.toFixed(2)}M`; // two decimals, as the headline over the chart has: $35.75M and $35.8M read as two numbers
 const $Mf = (v) => (v === 0 ? "$0" : `$${+v.toFixed(2)}M`);
 // ARR movement's own three numbers: where October is, what's left to build, and the plan. They open like any Home tile, and
 // what they open into is drawn from arr-data.js, the same numbers as the ledger under them (sample data)
@@ -727,9 +727,9 @@ const ARR_TILES = (() => {
       desc: "Ending ARR so far this month, all accounts.",
       lenses: [["monthly", "Monthly"], ["kind", "What moved it"], ["segment", "By segment"]], openFoot: `October to date · ${$M(A.end[9])} of the ${$M(OCT_TARGET)} October target`, openPct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`,
       bridge: BR_TOTAL,
-      series: { vals: ends, lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: OCT_TARGET, tLabel: `Target ${$M(OCT_TARGET)}`, start: A.end[8], now: A.end[9], plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
+      series: { vals: ends, lo: 0, hi: 42, ticks: [0, 10, 20, 30, 40], fmt: $Mf, valFmt: $M, tgt: OCT_TARGET, tLabel: `Target ${$M(OCT_TARGET)}`, start: A.end[8], now: A.end[9], plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
         segs: [["Medium+", mid.end[9], pctOf(mid.end[9], A.end[9])], ["Ind & Small", small.end[9], pctOf(small.end[9], A.end[9])]], tot: A.end[9], kind: NET_KIND },
-      preview: { kind: "bars", vals: ends, lo: 25, hi: 37, ticks: [30, 35] } },
+      preview: { kind: "bars", vals: ends, lo: 0, hi: 40, ticks: [10, 20, 30] } },
     "arr-left": { ...base, id: "arr-left", act: { l: `Plan the ${$M(left)} with Orin`, q: `@Orin December’s plan needs ${$M(left)} more over November and December, about ${$M(left / 2)} a month. Only September added that much this year. What gets us there?` }, label: "Left to build", value: $M(left), f: 1, foot: `over Nov and Dec, about ${$M(left / 2)} a month`, pct: "", hover: `Only September has added more than ${$M(left / 2)} this year`,
       desc: "What December's plan still needs beyond today.",
       lenses: [["monthly", "Net new a month"], ["segment", "By segment"]], keyMonthly: [["Net new", "sw"], ["Month to date", "mtd"], ["Needed a month", "dot"]], openFoot: `Net new by month against the ${$M(left / 2)} a month the plan needs`, openPct: "",
@@ -745,9 +745,9 @@ const ARR_TILES = (() => {
       moversTitle: "The plan, month by month", movers: [
         ["October", "target", $M(OCT_TARGET), C.navy, C.navyFill], ["November", "plan", $M(A.end[10]), C.navy, C.navyFill], ["December", "plan", $M(A.end[11]), C.navy, C.navyFill],
         ["Felix in December", `${A.share[11]}% of ARR`, $M(A.felix[11]), C.purple, C.purple]],
-      series: { vals: ends, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf,
+      series: { vals: ends, lo: 0, hi: 42, ticks: [0, 10, 20, 30, 40], fmt: $Mf, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf,
         segs: [["Medium+", mid.end[11], pctOf(mid.end[11], A.end[11])], ["Ind & Small", small.end[11], pctOf(small.end[11], A.end[11])]], tot: A.end[11] },
-      preview: { kind: "bars", vals: ends, lo: 25, hi: 41, ticks: [30, 40] } },
+      preview: { kind: "bars", vals: ends, lo: 0, hi: 40, ticks: [10, 20, 30] } },
   };
 })();
 // ARR movement as one of leadership's tiles, the same size as the rest: what's left to build to December's plan, opening on
@@ -758,7 +758,7 @@ const CH_METRICS = [
   { id: "ch-total", label: "Total ARR", value: "$35.75M", text: inkOf("total"), fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", bridge: BR_TOTAL, secondary: "Pin to Dashboard",
-    series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
+    series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 0, hi: 42, ticks: [0, 10, 20, 30, 40], fmt: $Mf, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
       segs: [["Medium+", 31.1, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 } },
   { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: inkOf("netnew"), fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
@@ -782,12 +782,12 @@ const CH_METRICS = [
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target $12.8K", openPct: "103%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
     bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.002, rows: [["New logos", "new", AVG_STEP[2]], ["Expansion and downgrades", "expdown", AVG_STEP[0]], ["Churn", "churn", AVG_STEP[1]]] },
-    series: { vals: AVG_V, lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
+    series: { vals: AVG_V, lo: 0, hi: 15, ticks: [0, 5, 10, 15], fmt: (v) => (v ? `$${v}K` : "$0"), valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
   { id: "ch-pay", label: "Paying accounts", value: "2,717", text: inkOf("pay"), fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", secondary: "Pin to Dashboard",
     bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "new", 65], ["Reactivated", "react", 3], ["Churned", "churn", -49], ["Merged", "merge", -2]] },
-    series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
+    series: { line: true, vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2540, hi: 2850, ticks: [2600, 2700, 2800], fmt: NUM, valFmt: NUM, unit: "", tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: inkOf("gtm"), fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market pay.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "October: $1.55M ÷ $49.5K = 31.3x", secondary: "Pin to Dashboard",
@@ -874,7 +874,7 @@ function LensChart({ m, lens, p, ghost, range }) {
     : (() => { const R = windowOf(m, range, 100, false); return <MonthlyLine p={p} color={col} vals={R ? R.vals : [99.1, 99.8, 100.2, 99.4, 100.7, 99.9]} labels={R ? R.labels : undefined} lo={R ? R.lo : 98.5} hi={R ? R.hi : 101.5} ticks={R ? R.ticks : [99, 100, 101]} tgt={100} tLabel="Target 100.0%" ghost={ghost} />; })();
   const S = {
     felix: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], tgt: 13.06, start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13] },
-    total: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], tgt: 36, start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], segs: [["Medium+", 31.10, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 },
+    total: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 0, hi: 42, ticks: [0, 10, 20, 30, 40], tgt: 36, start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], segs: [["Medium+", 31.10, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 },
     netnew: { vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [0, 1, 2], tgt: 1.87, start: 0, now: 1.6, plo: 0, phi: 2.1, pticks: [0, 1, 2], segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6 },
   }[m.id];
   const fmt = (v) => (v === 0 ? "$0" : `$${v}M`);
@@ -1079,7 +1079,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
 // closed, every Home tile previews the chart it opens into (bars or line), faint until hovered — same as the Company Health scoreboard
 const PREVIEW = {
   felix: { kind: "bars", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [5, 10] },
-  total: { kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [30, 35] },
+  total: { kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 0, hi: 40, ticks: [10, 20, 30] },
   nrr: { kind: "line", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4 },
   netnew: { kind: "bars", vals: NET_MAYOCT, lo: 0, hi: 2.3, ticks: [1, 2] },
 };
@@ -1100,7 +1100,7 @@ function pinTile(id) {
   if (!S) return null;
   return {
     id, label: m.n.includes(m.lane) || SEAT_OWN(id) ? m.n : `${m.lane} ${/^[A-Z][a-z]/.test(m.n) ? m.n[0].toLowerCase() + m.n.slice(1) : m.n}`, value: m.v, text: C.navy, fill: C.navyFill, f: Math.min(1, (m.p ?? 0) / 100), mark: null,
-    foot: m.foot, pct: m.p != null ? m.s : "", pctColor: m.st === "on" ? C.navy : TXT[m.st], hover: m.openFoot,
+    foot: m.foot, pct: m.p != null ? m.s : "", pctColor: inkFor(m.p, m.st), hover: m.openFoot,
     desc: m.desc, owner: m.owner, lenses: [["monthly", "Monthly"]], openFoot: m.openFoot, openPct: m.s, linked: "None yet", secondary: "Pin to Dashboard",
     moversTitle: `Rest of the ${m.lane} lane`, movers: m.tiles.filter((_, i) => i !== c).map(([tn, tv, tp, , tf]) => [tn, "", tv, C.navy, SC[statusOf(tp, tf)]]),
     preview: { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((t) => t > S.lo) },

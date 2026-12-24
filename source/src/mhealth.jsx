@@ -16,7 +16,7 @@ import { MenuBtn, toast } from "./mchat.jsx";
 import { NorthAsk, MKeys, Detail, openFrom } from "./mhome.jsx";
 import { Face, Sec } from "./mteam.jsx";
 import { DOWN } from "./mmeet.jsx";
-import { LANES, TALK, OWNERS, status, SC, TXT, heat, HeatKey, metricFor, askFor } from "./health.jsx";
+import { LANES, TALK, OWNERS, status, SC, TXT, inkFor, heat, HeatKey, metricFor, askFor } from "./health.jsx";
 import { pinTile, CH_METRICS } from "./App.jsx";
 import { DR_PRESETS } from "./daterange.jsx";
 import { TEAM_SIZES, FELIX } from "./drop.jsx";
@@ -105,7 +105,7 @@ function Heat({ onOpen, onAsk }) {
       <div className="mwk-card-s"><AnimatePresence mode="popLayout" initial={false}><motion.div key={`${sel.r}-${sel.c}`} className="mch-read-in"
         initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: EASE }}>
         <span className="mtm-rt"><b>{tile ? tile.label : `${m.lane} ${m.n.charAt(0).toLowerCase() + m.n.slice(1)}`}</b><small>{m.p == null ? (m.v === "—" ? "No data connection yet" : m.foot) : m.foot}</small></span>
-        <span className="mch-read-v"><b>{m.v}</b>{m.p != null && <small style={{ color: TXT[st] }}>{m.kind === "ceiling" ? m.s : `${m.s} of ${m.kind || "pace"}`}</small>}</span>
+        <span className="mch-read-v"><b>{m.v}</b>{m.p != null && <small style={{ color: inkFor(m.p, st) }}>{m.kind === "ceiling" ? m.s : `${m.s} of ${m.kind || "pace"}`}</small>}</span>
       </motion.div></AnimatePresence></div>
       <button type="button" className="mwk-card-f mwk-go" onClick={() => go(sel.r, sel.c, card.current)}><span>{tile ? "See the details" : "Ask what it would take"}</span>{GO_ARROW}</button>
     </article>

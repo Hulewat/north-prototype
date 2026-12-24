@@ -87,7 +87,7 @@ const RULES = [
   { k: "buttons:1", at: "work", show: WORK1, marks: `[${mk(`K.$(".wk-pic")`, 3)}]`,
     no: `K.leaf("Lisa needs your OK on the 0:40 quote").insertAdjacentHTML("afterend", '<span style="display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid #093555;border-radius:6px;font-size:12px;color:#093555">▶ Play</span>');` },
   { k: "every-chart-is-live-decks-included", at: "dashboard", go: async (p) => { await felix(p); const bb = await p.locator(".mtile.is-open svg").first().boundingBox(); await p.mouse.move(bb.x + bb.width * 0.79, bb.y + bb.height * 0.55); await p.waitForTimeout(700); },
-    show: `[K.solid(K.$(".mtile.is-open svg")), K.solid(K.pre("Click to ask North"))]`, clip: `K.pad(K.U([K.R(K.$(".mtile.is-open svg")), K.R(K.solid(K.pre("Click to ask North")))]), 16, 12)` },
+    show: `[K.solid(K.$(".mtile.is-open svg")), K.solid(K.$(".tip-ask"))]`, clip: `K.pad(K.U([K.R(K.$(".mtile.is-open svg")), K.R(K.solid(K.$(".tip-ask")))]), 16, 12)` },
   { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0", at: "dashboard", go: felix, show: SIDE, marks: `[${mk(`K.row("Sep → Oct", 380)`, 2, 0)}]`,
     no: `K.leaf("Sep → Oct").textContent = "Moved Felix ARR most"; K.style(K.leaf("+$1.44M"), "visibility:hidden!important")` },
   { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1", at: "dashboard", go: felix, show: SIDE, marks: `[${mk(`K.leaf("+$1.44M")`, 5, 3)}]`,

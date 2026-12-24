@@ -630,9 +630,9 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .ch-pin.act { background: none; } .ch-pin.act.is-on { color: var(--navy); font-weight: 500; }
 .nav-count { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 9px; background: var(--navy); color: var(--paper); font-size: 11px; font-weight: 600; line-height: 1; }
 .talk-sync { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 500; color: var(--mute); }
-.tip.tip-compact { min-width: 0; padding: 7px 11px; border-radius: 6px; }
-.tip-c { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: 12px; line-height: 15px; }
-.tip-c em { font-style: normal; color: var(--mute); display: inline-flex; align-items: center; gap: 5px; } .tip-c b { font-size: 13px; font-weight: 600; color: var(--navy); } .tip-c > span { color: var(--ink); } .tip.is-tight .tip-c > span { display: none; }
+.tip.tip-compact { min-width: 0; padding: 8px 12px 9px; border-radius: 6px; }
+.tip-c { display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; font-size: 11px; line-height: 16px; } /* stacked, as the full tip is (Seth, Dec 24: "it should be stacked"): on one line it ran the width of a phone's chart and hid its bars */
+.tip-c em { font-style: normal; color: var(--mute); display: inline-flex; align-items: center; gap: 5px; } .tip-c b { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--words); } .tip-c > span { font-size: 12px; color: var(--detail); }
 /* pinned charts on Home */
 .pinned { margin-top: 56px; }
 .pinned .board-head { justify-content: flex-start; gap: 8px; }
@@ -1096,6 +1096,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .ho-foot:hover { background: var(--shade, var(--line)); filter: brightness(.97); }
 @container pg (max-width: 940px) {
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sgrid-arr .arr-slot { grid-column: 1 / -1; } /* spanning three of two columns made a third, 1px wide, with two tiles in it */
   .ch-status { position: relative; top: auto; right: auto; width: auto; max-width: none; margin-top: 24px; }
   .ch-head { height: auto; }
   .ch-filters, .ch-dock { flex-wrap: wrap; height: auto; }
@@ -1283,6 +1284,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .ch-dock { position: relative; flex-wrap: wrap; justify-content: flex-start; }
   .fpick span { display: none; }
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sgrid-arr .arr-slot { grid-column: 1 / -1; } /* spanning three of two columns made a third, 1px wide, with two tiles in it */
   /* too narrow for the grid (a small laptop): the squares scroll sideways inside the card under the lanes, which hold still at its
      left edge, and its scroll bar is always drawn (North's own, the ::-webkit-scrollbar rules), so you can see there's more (Seth,
      Dec 18: "can we just have a scroll bar in this container horizontally"). No scrollbar-width here: in Chrome it swaps North's
@@ -4633,6 +4635,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .dhp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; min-height: 28px; }
 .dhp-meta .dh-here { margin: 0; }
 .dhp-st { font-size: 14px; line-height: 20px; color: var(--mute); }
+.top.is-dept, .top.is-arr { margin-left: 0; } /* the tiles stand on the page's edge, with its titles and goals (they sat 5px in, from Sam's old Home) */
 .dhp .top.is-dept { margin-top: 56px; } /* band ends 16px under the header; the tiles start 40px under the band, the gap every page uses */
 .dhp-nonum { margin: 56px 0 0; }
 .dh { display: flex; flex-direction: column; gap: 44px; margin: 48px 0 56px; }
