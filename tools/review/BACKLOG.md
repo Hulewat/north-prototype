@@ -9,6 +9,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 23, found filming the product) Asked from the chat home, "Make a deck of the late-stage deals for Thursday" is answered with the
+  Outbound chart, not a deck. A "make a deck/doc/video of..." ask should start that piece of work (or say who's on it), never a chart.
+- (Dec 23, found filming the product) The Google Chat reply says Outbound adds about $440K by Dec 31; the Monday sync doc and the levers say
+  $680K for Outbound back to pace. Check which one each means and make the wording tell them apart.
 - (Dec 23, found filming the product) How many AEs to hire, 2 hires to 3: the bars jump to the new scale in one frame (40 bars to 60) while
   the number and the target glide. They should close up together, as the target moves. Same check on every "try it" chart whose scale changes.
 - (Dec 23, found filming the product) Hand off all 8: the rows turn into lifted cards in one frame (8px wider, with their shadow) before
