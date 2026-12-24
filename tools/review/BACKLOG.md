@@ -16,6 +16,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - (Dec 24 overnight) Two kinds of apostrophe: about 940 curly and 260 straight in the words people read (agents.jsx, chat.jsx, agents-concept.jsx answers).
   One pass over the strings, never over what's matched against a typed question; then a lint: no straight apostrophe between two letters on any page.
 - (Dec 24 overnight) Leftover: the phone's job card and its sheet (mday.jsx JobTile, JobsSheet) and agents-log.jsx: check nothing opens them, then remove.
+- (Dec 24 overnight) north-turns --all, 204 opens and closes: 8 findings, all of the known kinds (one long first frame): a picked conversation snaps 7-8px
+  (1024 once, 2560 twice) or starts late (2560 twice), its title stalls 153ms at 1024, Company Health 9px at 1440, and "a conversation › Ask North: composer
+  snaps 386px" at 2560 for the second time (Dec 22 was the first): look at that one next. case-turns, case-motion, case-align at 1024 and 2560: clean.
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
