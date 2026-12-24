@@ -99,7 +99,7 @@ export function readMeeting(q, ctx = THIS) {
   // what it's called: what you said it's about, else the thing in front of you, else who's in it
   const ab = raw.match(/\b(?:about|re|regarding|to (?:discuss|go over|talk about|review))\s+(?:the\s+)?(.+?)(?=[,.!?]|\s+(?:with|first|asap|next|this|tomorrow|today|at \d|for \d)\b|$)/i);
   // "the deck", "this chart", "it": the thing in front of you, by its own name
-  const abT = ab && !(c && /^(the |this |that |our |my )?(it|this|that|one|deck|chart|doc|document|plan|number|numbers|goal|draft|file|slides)$/i.test(ab[1].trim())) ? ab[1].trim() : null;
+  const abT = ab && !(c && /^(the |this |that |our |my )?(it|this|that|one|deck|chart|doc|document|plan|number|numbers|goal|draft|file|slides)$/i.test(ab[1].trim())) && !/^(it|this|that|these|those|one)$/i.test(ab[1].trim()) /* pointing at nothing: named by who's in it, never a meeting called "This" */ ? ab[1].trim() : null;
   const about = abT || (c && (/\b(this|that|it)\b/i.test(raw) || ab) ? c.t : null) || (c && !who.some((w) => !w.why) ? c.t : null);
   return draftFrom({ raw, who, dur, from, to, fixed, about, ctx: about && c && about === c.t ? c : null }); }
 function draftFrom({ who, dur, from, to, fixed, about, ctx }) {
