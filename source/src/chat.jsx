@@ -19,9 +19,10 @@ import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summar
 import { HomeWork } from "./home-work.jsx";
 import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
-import { TryIt, TryMove, TrySay } from "./tryit.jsx";
+import { TryIt, TryMove, TrySay, startLater, wentWith, laterText } from "./tryit.jsx";
 import { PHOTOS } from "./photos.js";
-import { FileCard, openFile, showFile } from "./files.jsx";
+import { FileCard, DeckCard, openFile, showFile } from "./files.jsx";
+import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedeck.js";
 import { turn, turnBusy, turning, onceChanged } from "./turn.js";
 import { TEAM_CUT } from "./team-art.js";
 import { Face } from "./agents-team.jsx";
@@ -106,6 +107,9 @@ const ANSWERS = {
   tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October's rate", "Sizing the three moves", "Working out what each one takes"],
     text: "The plan today clears $40M by $50K, which is one slipped deal. Swap a move or add your own, and see what holds.",
     card: { kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." }, follow: [] },
+  // the plan you went with, two weeks on: the same card, each move beside what you picked it for (tryit.jsx startLater)
+  tryLater: { topic: "Getting to $40M", steps: ["Reading what each move has closed", "Projecting each one to Dec 31"], get text() { return laterText(); },
+    card: { kind: "try", try: "later", title: "Getting to $40M, two weeks on", sub: "What each move you went with is on track to bring by Dec 31. Sample data." }, follow: [] },
   trySam: { topic: "Move Sam back to Outbound", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
     text: "Outbound is $444K short of its target and Inbound is $280K over. Moving Sam back evens that out, and how far depends on what he books a day.",
     card: { kind: "try", try: "sam", title: "Move Sam back to Outbound", sub: "Each team against its target, today and by Dec 31. Sample data." }, follow: [] },
@@ -451,6 +455,7 @@ function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
+  if (wentWith() && /\bhow(’s|'s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back
   if (/simulat|\btry\b.*40|path to|close the gap/.test(s)) return ANSWERS.tryPath;
   if (/(move|moving|put|bring|keep) sam|sam (back|move)/.test(s)) return ANSWERS.trySam;
   if (/how many (aes?|reps|people|hires)|\bhir(e|es|ing)\b|headcount/.test(s)) return ANSWERS.tryHire;
@@ -2479,7 +2484,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     focusInput();
   }
   // a plan card listening for changes (asks.jsx PlanCard): the field says what to say to it
-  const [planOn, setPlanOn] = useState(false);
+  const [planOn, setPlanOn] = useState(false), lateDeck = useLate();
   useEffect(() => { const h = (e) => setPlanOn(!!e.detail); addEventListener("north:plan", h); return () => removeEventListener("north:plan", h); }, []);
   // the room for an answer: everything below your question down to the bottom of the thread
   const [reserve, setReserve] = useState(0);
@@ -2581,6 +2586,16 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     later(500, () => postTo(id, { role: "agent", agent: "north", chit: true, text: r.came.length === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }));
     later(SPEC.say[1].report[1][0] * 1000, () => { landReport(r.came); postTo(id, { role: "agent", agent: "north", chit: true, report: r.came, text: reportLine(r.came.length) });
       if (stRef.current !== "full" || chatRef.current !== id) dispatchEvent(new CustomEvent("north:report-back", { detail: { id, n: r.came.length } })); }); };
+  // the deck you asked for, back where you asked (latedeck.js): Orin's line, the slide it can't finish, and the question. Away from the chat,
+  // the note by Ask North brings you to it, as a hand-off's report does
+  const deckBack = (id, topic, job) => later(MADE_IN * 1000, () => { arrive(id); window.__northAgents && window.__northAgents.drop && window.__northAgents.drop(job);
+    const k = postTo(id, { role: "agent", agent: "orin", typing: true, topic, lookAt: "slide 6" });
+    later(900, () => { stick.current = stick.current || id === chatRef.current; setMsgs((x) => x.map((mm) => (mm.id === k ? { ...mm, typing: false, na: true, chit: true, deck: true, text: READY } : mm))); });
+    if (stRef.current !== "full" || chatRef.current !== id) dispatchEvent(new CustomEvent("north:report-back", { detail: { id, n: 1, t: "Your deck’s ready. Orin has one question", ag: "orin" } })); });
+  // a plan you went with, two weeks on: North brings it back to the conversation you decided it in (tryit.jsx)
+  const laterRef = useRef(null); laterRef.current = () => { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); setChat(id); stick.current = true;
+    setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id: Date.now().toString(36) + "l", role: "north", chat: id, topic: "Getting to $40M", day: "Nov 11", answer: { ...ANSWERS.tryLater }, fresh: true, last: true }]); };
+  useEffect(() => { const f = () => laterRef.current(); addEventListener("north:try-later", f); return () => removeEventListener("north:try-later", f); }, []);
   const replyOf = (who, about) => /pricing|renewal/i.test(about) ? "Let’s hold pricing until onboarding is done. I’ll bring it back here after the setup call." : "Got it. I’ll come back to you here.";
   // the walkthrough's webinar conversation (sample): Heather and Jordan talk it through, Riley joins when a number comes up
   const runWebinar = (id) => {
@@ -2697,6 +2712,10 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // say the verb, North brings the rest: "set up a meeting about this chart", "add a meeting with Paul and Jordan". "This" is the
     // chart you pointed at (or highlighted), else what this conversation is about; "them" is who's in it. North answers with the
     // meeting as a card to check and book (it reaches other people, so nothing goes out until you say)
+    // the deck's one question (latedeck.js): what you type is read as its answer first. The slide fills in, then Orin says so
+    { const cur = !north && !qt && chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, r = cur && cq ? readOwner(cq, cur) : null;
+      if (r) { postTo(cur, { role: "user", text: cq }); setVal && setVal(""); if (stRef.current === "bar") lift(); if (r.fill) later(500, r.fill);
+        later(r.fill ? 1100 : 700, () => postTo(cur, { role: "agent", agent: "orin", na: true, jobs: [], snap: {}, text: r.text, ...(r.tell ? { next: r.tell } : { chit: true }) })); return; } }
     if (!north && cq) { const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, here = cur ? msgsRef.current.filter((x) => x.chat === cur) : [];
       const tp = here.find((x) => x.topic), ctx = qt && (qt.k === "chart" || qt.k === "point" || qt.k === "text") ? { k: `q:${qt.t}`, t: qt.k === "text" ? qt.t.slice(0, 48) : String(qt.t).split(" · ")[0], full: qt.k === "text" ? null : String(qt.t), kind: qt.k }
         : tp ? { k: `chat:${cur}`, t: tp.topic, kind: "chat", people: [...new Set(here.filter((x) => x.role === "person").map((x) => x.who))] } : getThis();
@@ -2709,7 +2728,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
       // a task only you will see just happens; North says where it went
       if (md && md.kind === "task" && md.who === "me") { const id = cur || newChatId(); keepTask(md); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
         later(450, () => postTo(id, { role: "agent", agent: "north", chit: true, text: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}. It's on your day.` })); return; }
-      if (md) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (qt) setQuote && setQuote(null); if (stRef.current === "bar") lift();
+      if (md) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, ...(cur ? {} : { topic: titleOf(cq) }) /* in a conversation it stays in it: a heading saying your words again came up over them */ }); setChat(id); setVal && setVal(""); if (qt) setQuote && setQuote(null); if (stRef.current === "bar") lift();
         later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, meet: md, text: actLine(md) })); return; } }
     // a page that answers for itself (Meetings: "Thursday", "the pipeline review"): the page brings it up and the bar steps away
     if (!north && cq && window.__northPageFind && !peopleIn(cq).length && !document.documentElement.classList.contains("ask-page")) { const r = window.__northPageFind(cq); if (r) { setVal && setVal(""); close(); return; } }
@@ -2835,7 +2854,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (named.length === 1 && lastNa && lastNa.agent !== named[0]) { bringNa(lastNa, named[0]); setVal(""); return; }
         runAgents(named, ask, false, qt); setVal(""); return; } }
     // a call you can try (tryit.jsx) is answered with the try, before the agents' jobs or the chart you pointed at claim it
-    const tryA = !tagged.length && [ANSWERS.tryPath, ANSWERS.trySam, ANSWERS.tryHire].find((x) => x === answerFor(ask, null, cont)) || null;
+    const tryA = !tagged.length && [ANSWERS.tryPath, ANSWERS.tryLater, ANSWERS.trySam, ANSWERS.tryHire].find((x) => x === answerFor(ask, null, cont)) || null;
     const na = !tryA && !north && tagged.length < 2 && window.__northAgents && window.__northAgents.match(ask, msgsRef.current.filter((m) => m.chat == null || m.chat === hereId), msgsRef.current);
     if (na) { runNa(na, ask, qt); setVal(""); return; }
     // the agents: "convene the team …" gets all three and North's sum-up; "@Riley …" gets the ones you tagged
@@ -2927,7 +2946,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), ...(more ? [] : [{ id: base + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }]),
       { id: mid, role: "agent", agent: na.ag, typing: true, topic, lookAt: "the work" }]);
     const land = (text) => { setMsgs((x) => x.map((mm) => (mm.id === mid ? { ...mm, typing: false, text, na: true, q: ask, jobs: na.jobs, snap: na.snap, acted: na.actedOn || null } : mm)));
-      if (na.started) { const cm = msgsRef.current.find((mm) => mm.id === mid); autoWatch(na.started, cm && cm.chat, topic); } };
+      if (na.started) { const cm = msgsRef.current.find((mm) => mm.id === mid); if (na.brings && cm && cm.chat) deckBack(cm.chat, topic, na.started); else autoWatch(na.started, cm && cm.chat, topic); } };
     const t0 = Date.now(), sm = sampleRef.current;
     (sm ? window.__northAgents.voice(sm, na, ask, hist.filter((m) => m.chat === inChat)) : Promise.resolve(na.text)).catch(() => na.text).then((t) => setTimeout(() => land(t || na.text), Math.max(0, 700 - (Date.now() - t0))));
     const st = stRef.current; if (st === "bar") lift();
@@ -3248,7 +3267,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       attach: { k: "chart", t: `@${x.n} · ${x.t} · Done`, title: x.t, big: "Done" } };
       land([w]); pend.current.push(w); };
     addEventListener("north:hand-done", hd);
-    const rb = (e) => { const x = e.detail; if (!x) return; const w = { id: `rep-${x.id}-${Date.now()}`, t: x.n === 1 ? "Where the one you handed off stands" : `Where the ${x.n} you handed off stand`, st: "done", ag: "north", n: "North", report: x.id };
+    const rb = (e) => { const x = e.detail; if (!x) return; const w = { id: `rep-${x.id}-${Date.now()}`, t: x.t || (x.n === 1 ? "Where the one you handed off stands" : `Where the ${x.n} you handed off stand`), st: "done", ag: x.ag || "north", n: x.ag ? AGENTS[x.ag].n : "North", report: x.id };
       land([w]); pend.current.push(w); };
     addEventListener("north:report-back", rb);
     return () => { clearInterval(t); clearInterval(d); removeEventListener("north:ready-open", o); removeEventListener("north:ready-leave", lv); removeEventListener("north:watch-job", wj); removeEventListener("north:hand-done", hd); removeEventListener("north:report-back", rb); };
@@ -4107,6 +4126,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
                       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
+                    : m.deck ? <CardAfter m={m}><DeckCard /></CardAfter>
                     : m.plan ? <CardAfter m={m}><PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm))); planBack(m.chat, r); }} /></CardAfter>
                     : m.report ? <CardAfter m={m}><ReportCard items={m.report} /></CardAfter>
                     : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
@@ -4188,7 +4208,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     </motion.div>
                   ) : (
                     // grows with what you write (up to ~8 lines, then scrolls) · Enter sends · Shift+Enter for a new line
-                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={barPh ? barPh : planOn ? "Say who does what, or “hand them off”…" /* a plan's in front of you: the field says it takes the changes */ : msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
+                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={barPh ? barPh : chat && lateDeck.made && lateDeck.chat === chat && !lateDeck.who ? "Say a name, or “you pick”…" /* the deck's one question */ : planOn ? "Say who does what, or “hand them off”…" /* a plan's in front of you: the field says it takes the changes */ : msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
                       : jt && chat === jobKey(jt.id) ? `Ask ${AGENTS[jt.ag].n} about this, or @ someone in…`
                       : isBar ? (bub ? "Ask North…" : barPick ? `Try “${barPick}”` : "Ask North anything…")
                       : isNew ? "Ask North anything, or @ a teammate…"

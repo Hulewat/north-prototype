@@ -398,6 +398,13 @@ table does nothing. A new chat starts empty: no subject carries over.
 
 ### 4.4 A call you can try
 
+**It comes back.** Once you go with a plan, North brings the same card back two weeks later, in the conversation you decided it in
+([`tryit.jsx` · `startLater`](source/src/tryit.jsx)). The headline is where the year lands now. Each move says what it's on track for beside what
+you picked it for ("$240K of $680K"), and what's missing is drawn faint after what's there. Only the move that's furthest behind can be
+swapped, and it's the navy button ("Swap Outbound"): what it already has open stays, and the new move goes on the end, so every move
+keeps its colour. The prototype stands in for two weeks going by with See Nov 11, after Go with these; build it as a scheduled message,
+and take each move's figure from its own pipeline (the prototype's are sample data).
+
 Some calls open as something you try before you decide, not an answer to accept (Seth, Dec 23). Three examples, all sample data:
 Getting to $40M (swap, remove or add moves), Move Sam back to Outbound (a slider), How many AEs to hire (one, two or three).
 It's the full chat's card with controls under the chart ([`tryit.jsx` · `TryIt`](source/src/tryit.jsx)).
@@ -416,6 +423,18 @@ when your choice matches it; pressed again it goes back to yours. On the phone a
 - **Typing your own move works** when North can size it from what was typed. When it can't, it asks for the one thing it needs and never makes a number up.
 - **Pressing the button hands it over** and says when North will come back with how it turned out.
 - Timings: `tryIt` in [`motion-spec.js`](source/src/motion-spec.js).
+
+### 4.5 Work that comes back with one question
+
+Ask for a deck and whoever makes it finishes everything they can, then returns to the same conversation with the thing itself and the one
+question only you can answer ([`latedeck.js` · `readOwner`](source/src/latedeck.js), [`files.jsx` · `DeckCard`](source/src/files.jsx)).
+- **The gap is drawn, not described.** The card is the slide it couldn't finish, with the hole in its headline ("Who calls Meridian's owner by
+  Friday?"). Your answer takes the question's place there and in the open deck, on `deck.name`, and the line never re-breaks.
+- **The chat bar says what it takes** ("Say a name, or "you pick"…"). A name, "me", or "you pick" answers it; an agent's name is turned down when a
+  person has to do it; anything else is a new question and the deck waits. "Actually, Caleb" changes it.
+- **Then one move:** Tell Heather, which writes the message for you to send.
+- A deal's slide is its ask, one a slide: who does what by when, then what it's worth, where it stands and what's in the way.
+- Asked from somewhere else, the note by Ask North brings you back to it, as a hand-off's report does.
 
 ## 5. Window sizes and devices
 

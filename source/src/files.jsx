@@ -18,7 +18,9 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
 import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx";
-import { C } from "./lib.js";
+import { C, toMotion } from "./lib.js";
+import { SPEC } from "./motion-spec.js";
+import { LATE, LATE_FILE, GAP, useLate, ownerOf, nameFor } from "./latedeck.js";
 import { DECISIONS, DONE, useDone, snooze, snoozeLine, nameOf, PFace } from "./mchat.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
 const OCT_K = sumK(OCT);
@@ -51,6 +53,7 @@ export const REVIEW = {
 // the rest of the files, one home each (the team they're about). Reports quote Company Health's own October figures.
 const kv = (rows) => ["kv", rows];
 export const FILES = [
+  LATE_FILE, // the deck Orin brings back to the chat (latedeck.js): in the lists once it's made
   { k: "review", dept: "Sales", ...REVIEW, st: "Done" },
   // the deal itself, as a room four people work in (account.jsx): opens beside its conversation
   { k: "acct-coast", dept: "Sales", t: "Coastline Brokers", kind: "Account", by: "sam", st: "Sample deal", room: "coast" },
@@ -284,7 +287,30 @@ export function TranscriptView({ doc, min, wait = 520 }) {
 
 const usd = (k) => `$${k}K`;
 // any other deck's slide: a cover, a statement or a short list, in the same 960 × 540 frame and the same two type sizes
+// a deal's slide is its ask. The name at its head is whoever has it; where nobody does it asks, and the name you say takes the question's
+// place, there and in the deck, without the rest of the line moving down
+const FILL = SPEC.deck[1], fillT = toMotion(FILL.name[1]);
+function Owner({ who }) { const ref = useRef(null), [w, setW] = useState(null), n = who ? nameFor(who) : "Who";
+  useLayoutEffect(() => { const el = ref.current && ref.current.querySelector(`[data-n="${n}"]`); if (el) setW(el.offsetWidth); }, [n]);
+  return <span ref={ref} className="sd-own" style={{ width: w == null ? undefined : w, transitionDuration: `${fillT.duration}s`, transitionTimingFunction: `cubic-bezier(${fillT.ease.join(",")})` }}>
+    <AnimatePresence initial={false}><motion.span key={n} data-n={n} className={who ? "" : "is-ask"} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={fillT}>{n}</motion.span></AnimatePresence></span>; }
+const Who = ({ who, size }) => <span className="sd-face" style={{ width: size, height: size }}><AnimatePresence initial={false}>{who && <motion.span key={who} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={fillT}><PFace id={who === "you" ? "seth" : who /* her seat's own face (photos.js) */} size={size} /></motion.span>}</AnimatePresence></span>;
+function AskSlide({ x }) { useLate(); const who = ownerOf(x);
+  return <div className="sd sd-ask"><header><p>{x.n}</p><Who who={who} size={96} /></header>
+    <h3><span><Owner who={who} /> {x.l[0]}</span><span>{x.l[1]}<motion.i initial={false} animate={{ opacity: who ? 0 : 1 }} transition={fillT}>?</motion.i></span></h3>
+    <dl>{[[x.arr, `a year, ${x.agents} agents`], x.at, x.way].map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>; }
+function AsksSlide({ s }) { useLate();
+  return <div className="sd sd-asks"><header><h3>{s.t}</h3><p>{s.sub}</p></header>
+    <ul>{s.rows.map((x) => { const who = ownerOf(x); return <li key={x.id}><Who who={who} size={32} /><b className={who ? "" : "is-ask"}>{who ? nameFor(who) : "Nobody yet"}</b><span>{x.l.join(" ")}</span><em>{x.arr}</em></li>; })}</ul></div>; }
+// the deck, handed back in the chat: the slide itself, so you see the gap your answer fills, over the file it's in
+export function DeckCard({ phone }) { const L = useLate(), f = LATE_FILE, el = useRef(null);
+  return <button ref={el} type="button" className="fcard is-pic" onClick={() => showFile(LATE, el.current, { at: L.who ? 0 : GAP, page: !!phone })}>
+    <span className="fcard-s"><span className="fcard-pic" aria-hidden="true" inert=""><Fit><Slide s={f.slides[GAP]} fk={LATE} /></Fit></span>
+      <span className="fcard-t"><b>{f.t}</b><small>Deck · {f.slides.length} slides</small></span></span>
+    <span className="fcard-f"><AnimatePresence mode="popLayout" initial={false}><motion.span key={f.st} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fillT}>{f.st}</motion.span></AnimatePresence></span></button>; }
 function GenSlide({ s, fk, live, onGo, slides }) {
+  if (s.layout === "ask") return <AskSlide x={s.x} />;
+  if (s.layout === "asks") return <AsksSlide s={s} />;
   // a cover slide is the file's front page: the same art its board cover shows, under the title
   const art = s.layout === "cover" && hasCoverArt(fk);
   return (

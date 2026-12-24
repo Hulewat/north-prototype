@@ -24,6 +24,7 @@ import { useReplay } from "./lib.js";
 import { LANES as HLANES, status as hStatus, OWNERS, DESC } from "./health.jsx";
 import { getWho, useWho, seatOf, SEATS } from "./seat.js";
 import { C as TK } from "./lib.js";
+import { wantsLate } from "./latedeck.js";
 
 // ---------------------------------------------------------------- dials
 const SPEC = {
@@ -735,7 +736,7 @@ export function makeAsk(q) { const m = String(q || "").trim().replace(/[.?!]+$/,
   // never the lane's chart (Seth, Dec 21: "this chart doesn't make sense")
   const made = art ? "visual" : /\b(decks?|slides?|presentation)\b/i.test(task) ? "deck" : /\b(docs?|document|memo|one[- ]pager)\b/i.test(task) ? "doc" : null;
   const STEPS = { deck: ["Pulling what goes in it", "Laying out the slides", "Writing each one"], doc: ["Pulling what goes in it", "Writing the first draft"], visual: ["Reading the brief", "Drawing the first one"] };
-  return { ag, task, lane, start: () => naAdd(task, [ag], lane, STEPS[made], made ? { made } : null), text: `On it. I’m ${ing(task)} now, and I’ll tell you here when it’s done.` }; }
+  return { ag, task, lane, start: () => naAdd(task, [ag], lane, STEPS[made], made ? { made } : null), text: `On it. I’m ${ing(task)} now, and I’ll tell you here when it’s done.`, brings: made === "deck" && wantsLate(task) }; } // brings: this one has a made deck to hand back (latedeck.js)
 const TAKE = /(make of|think|thoughts|take on|your take|view|agree|weigh in|opinion|anything to add|add to|what do you say|chime in|see it|what about you)/i;
 const RECALL = /(we (talked|spoke|discussed|were talking)|talked about|we chatted|pick (it |this |that )?(back )?up|that thing|last time|earlier|where (were|did) we|catch me up on (what|our)|our (chat|conversation))/i;
 // msgs: the chat you're in · all: every chat (picking something back up can reach any of them)
@@ -794,7 +795,7 @@ function naMatch(q, msgs = [], all = msgs) {
   const dm = q.match(DO);
   if (dm) { const ag = (dm[1] || dm[2]).toLowerCase(), task = cap(q.slice(dm[0].length - dm[3].length).trim().replace(/[.?!]+$/, "")), lane = crewOf(task).lane;
     const sid = naAdd(task, [ag], lane); return { ag, chat: task, started: sid, text: `On it. I’m ${ing(task).charAt(0).toLowerCase() + ing(task).slice(1)} now, and I’ll tell you here when it’s done.`, facts: [`started "${task}" in ${LANE_N[lane]}`], jobs: [] }; }
-  { const mk = !agN && makeAsk(q); if (mk) { const sid = mk.start(); return { ag: mk.ag, chat: mk.task, started: sid, text: mk.text, facts: [`started "${mk.task}" in ${LANE_N[mk.lane]}`], jobs: [] }; } }
+  { const mk = !agN && makeAsk(q); if (mk) { const sid = mk.start(); return { ag: mk.ag, chat: mk.task, started: sid, text: mk.text, brings: mk.brings, facts: [`started "${mk.task}" in ${LANE_N[mk.lane]}`], jobs: [] }; } }
   // 3b. bringing another agent into an agent's thread ("@Riley what do you make of this?"): their side of the same work, from the jobs
   if (agN && lastNa && agN !== lastNa.agent && (lastAny === lastNa || lastAny?.role === "user") && (TAKE.test(q) || ql.replace(/@?\w+[,:]?/, "").trim().length < 3)) {
     const other = lastNa.agent, O = AG[other].n, listed = (lastNa.jobs || []).map((r) => jobs.find((j) => j.id === r.id)).filter(Boolean);
@@ -849,6 +850,7 @@ async function naSteer(id, note) {
     if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
   return steerLocal(j, note); }
 if (typeof window !== "undefined") window.__northAgents = {
+  drop: (id) => naUpdate((JS) => JS.filter((x) => x.id !== id)), // handed back as the thing itself (latedeck.js): it's a file now, not a job
   make: (q) => makeAsk(q), // the phone's chat starts the same work (mchat.jsx)
   Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note), Images: (p) => <ImageSet {...p} />,
   // one visual on its own (a task's panel lays them out and opens one big): its picture, and the set it belongs to

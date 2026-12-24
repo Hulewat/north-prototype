@@ -235,6 +235,10 @@ const SPEC = {
     obSpacing: ["First run: answers between offers", [2, 1, 5, 1]],
     obPeekMs: ["First run: topics strip opens itself for (ms)", [3600, 800, 8000, 100]],
   }, ".chat-shell"],
+  deck: ["A deck that comes back to the chat", {
+    name: ["The name you say fills its slide", { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }],
+    back: ["The deck comes back after (s, the prototype's stand-in for making it)", [7, 2, 30, 0.5]],
+  }, ".sd-own"],
   tryIt: ["A call you can try", {
     count: ["The headline counts to its new number (s)", [0.5, 0, 2, 0.05]],
     fade: ["Words and tooltips fade in (s)", [0.24, 0, 1, 0.02]],
