@@ -1,15 +1,15 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`749b310`](https://github.com/Hulewat/north-prototype/commit/749b3106dbf7979c82e6219c8aa2a66072ac04b6). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
 | Component | Group | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|---|
 | [Column](#column) | Charts | 13 | 14 | Dec 16 |
-| [StackedColumn](#stackedcolumn) | Charts | 12 | 13 | Dec 16 |
-| [Line](#line) | Charts | 6 | 7 | Dec 16 |
-| [HorizontalBars](#horizontalbars) | Charts | 4 | 5 | Dec 23 |
+| [StackedColumn](#stackedcolumn) | Charts | 10 | 11 | Dec 16 |
+| [Line](#line) | Charts | 8 | 9 | Dec 16 |
+| [HorizontalBars](#horizontalbars) | Charts | 3 | 4 | Dec 23 |
 | [DailyTicks](#dailyticks) | Charts | 8 | 9 | Dec 14 |
 | [TickBar](#tickbar) | Charts | 5 | 6 | Dec 14 |
 | [Ring](#ring) | Charts | 7 | 9 | Dec 14 |
@@ -17,7 +17,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [Range](#range) | Charts | 1 | 1 | Dec 21 |
 | [Area](#area) | Charts | 3 | 4 | Dec 9 |
 | [Heatmap](#heatmap) | Charts | 10 | 21 | Dec 18 |
-| [Tooltip](#tooltip) | Charts | 29 | 34 | Dec 23 |
+| [Tooltip](#tooltip) | Charts | 30 | 35 | Dec 24 |
 | [MetricTile](#metrictile) | Data | 28 | 31 | Dec 23 |
 | [GoalTiles](#goaltiles) | Data | 6 | 12 | Dec 18 |
 | [Card](#card) | Surfaces | 38 | 64 | Dec 23 |
@@ -28,7 +28,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [MonthSoFar](#monthsofar) | Cards | 8 | 10 | Dec 14 |
 | [TheirSide](#theirside) | Cards | 1 | 1 | Dec 14 |
 | [FileTiles](#filetiles) | Cards | 7 | 9 | Dec 15 |
-| [RoutineCard](#routinecard) | Cards | 16 | 27 | Dec 18 |
+| [RoutineCard](#routinecard) | Cards | 17 | 28 | Dec 24 |
 | [Button](#button) | Actions | 45 | 57 | Dec 23 |
 | [NorthRead](#northread) | Voice | 16 | 16 | Dec 18 |
 | [SectionHeading](#sectionheading) | Voice | 30 | 34 | Dec 18 |
@@ -72,15 +72,13 @@ Charts. Lives in `open-charts.jsx` MonthlyBars, `open-charts.jsx` Bars. [Its REA
 
 ## StackedColumn
 
-Charts. Lives in `open-charts.jsx` Bars, `open-charts.jsx` ByKind. [Its README](../../design-system/project/components/StackedColumn/README.md). 12 changes since the Dec 2 handoff, 13 in all.
+Charts. Lives in `open-charts.jsx` Bars, `open-charts.jsx` ByKind. [Its README](../../design-system/project/components/StackedColumn/README.md). 10 changes since the Dec 2 handoff, 11 in all.
 
-- Dec 16 · [`0310eed`](https://github.com/Hulewat/north-prototype/commit/0310eed7183bf44b4262d5f1f15681cbc10f6178) Monthly charts get their window (Last 3/6 months, Year to date, Last 12 months) from the ARR source's real history, phone and desktop, the product's own menus over the chart; charts draw any count of months; label widths measured once
 - Dec 16 · [`2d8a299`](https://github.com/Hulewat/north-prototype/commit/2d8a29920b5020d3dfded1996adcecbe268e49e8) Every chart stands on the page's edge: y axis gutters fit their labels (FitAxis for the open charts, ARR, Company Health, ARR movement); keys centred past them
 - Dec 16 · [`ad910cc`](https://github.com/Hulewat/north-prototype/commit/ad910ccb04e442909d68c3e99259323ed2a03a3d) Phone pass (Seth, Dec 16): tile feet in one line; an opened page's Back and tools sit where the menu does; opened pages breathe (number, chart, key, list); a list's heading is one row with no line over the first row; every key marker a square; a breakdown's list as the phone's rows; the heatmap reads a square out before it opens (tap, scrub, a second tap opens); a meeting's record as rows (a decision opens the transcript at its minute, a task its page, no numbers, no boxes); a bar chart's end labels stay inside
 - Dec 15 · [`9c1abd3`](https://github.com/Hulewat/north-prototype/commit/9c1abd34f1e014493dc61af43304f9ab3459ce05) North Mobile: the six team pages, and what they found
 - Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
 - Dec 14 · [`8498dd9`](https://github.com/Hulewat/north-prototype/commit/8498dd90b01e42fadd4b6fb47322ecf992792986) Colours: every token colour typed as a hex points at its token (221 in code, 474 in CSS, pixel-identical on 11 pages); tray has one name; tokens.js check; overnight checks alignment, jitter, foundation, remakes, and brings ideas
-- Dec 10 · [`aa9ba44`](https://github.com/Hulewat/north-prototype/commit/aa9ba44a83232cf66190e21698fe5a20a50ed25e) Movers explain the chart: titled with the change, rows add up, hover shows October without the row
 - Dec 9 · [`45cab36`](https://github.com/Hulewat/north-prototype/commit/45cab369450674fcbcc60e110611d34a97dad121) Grey ramp, chart palette (navy, aqua, purple, teal, lilac), navy hover
 - Dec 7 · [`1965d66`](https://github.com/Hulewat/north-prototype/commit/1965d667cf87b8103cd8e2862c0a0e0b319bc235) Stacked bars: parts meet with no line between them; paper lines cross a bar only at gridlines (team charts and the ARR hover breakdown)
 - Dec 4 · [`75e3e4a`](https://github.com/Hulewat/north-prototype/commit/75e3e4a81a3aff00b721c72e633c27dc712eafd6) North answers about what you pointed at, from the page's own numbers; every row, tick row, list line and chart column is askable
@@ -91,10 +89,12 @@ Charts. Lives in `open-charts.jsx` Bars, `open-charts.jsx` ByKind. [Its README](
 
 ## Line
 
-Charts. Lives in `open-charts.jsx` MonthlyLine, `open-charts.jsx` PaceLine, `visuals.jsx` ExpansionLines. [Its README](../../design-system/project/components/Line/README.md). 6 changes since the Dec 2 handoff, 7 in all.
+Charts. Lives in `open-charts.jsx` MonthlyLine, `open-charts.jsx` PaceLine, `visuals.jsx` ExpansionLines. [Its README](../../design-system/project/components/Line/README.md). 8 changes since the Dec 2 handoff, 9 in all.
 
 - Dec 16 · [`0310eed`](https://github.com/Hulewat/north-prototype/commit/0310eed7183bf44b4262d5f1f15681cbc10f6178) Monthly charts get their window (Last 3/6 months, Year to date, Last 12 months) from the ARR source's real history, phone and desktop, the product's own menus over the chart; charts draw any count of months; label widths measured once
+- Dec 16 · [`2d8a299`](https://github.com/Hulewat/north-prototype/commit/2d8a29920b5020d3dfded1996adcecbe268e49e8) Every chart stands on the page's edge: y axis gutters fit their labels (FitAxis for the open charts, ARR, Company Health, ARR movement); keys centred past them
 - Dec 14 · [`8498dd9`](https://github.com/Hulewat/north-prototype/commit/8498dd90b01e42fadd4b6fb47322ecf992792986) Colours: every token colour typed as a hex points at its token (221 in code, 474 in CSS, pixel-identical on 11 pages); tray has one name; tokens.js check; overnight checks alignment, jitter, foundation, remakes, and brings ideas
+- Dec 10 · [`aa9ba44`](https://github.com/Hulewat/north-prototype/commit/aa9ba44a83232cf66190e21698fe5a20a50ed25e) Movers explain the chart: titled with the change, rows add up, hover shows October without the row
 - Dec 9 · [`b942ab1`](https://github.com/Hulewat/north-prototype/commit/b942ab1da450c05a646fab6e6bed10b25ea22f62) Pace and target all salmon (dot, line, label); chart rules in REVIEW.md
 - Dec 9 · [`17f379b`](https://github.com/Hulewat/north-prototype/commit/17f379b0320279e3edd78a55733f885b4a946498) Split pace (light blue) from target (aqua); their labels in ink
 - Dec 9 · [`e095e8b`](https://github.com/Hulewat/north-prototype/commit/e095e8b8253ea2a2b4b47fa2e188f671658162bc) Pace, target, goal and plan in ink (#292929) so salmon is a free category colour
@@ -104,10 +104,9 @@ Charts. Lives in `open-charts.jsx` MonthlyLine, `open-charts.jsx` PaceLine, `vis
 
 ## HorizontalBars
 
-Charts. Lives in `chat.jsx` TickRows, `open-charts.jsx` Segments. [Its README](../../design-system/project/components/HorizontalBars/README.md). 4 changes since the Dec 2 handoff, 5 in all.
+Charts. Lives in `chat.jsx` TickRows, `open-charts.jsx` Segments. [Its README](../../design-system/project/components/HorizontalBars/README.md). 3 changes since the Dec 2 handoff, 4 in all.
 
 - Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject
-- Dec 16 · [`2d8a299`](https://github.com/Hulewat/north-prototype/commit/2d8a29920b5020d3dfded1996adcecbe268e49e8) Every chart stands on the page's edge: y axis gutters fit their labels (FitAxis for the open charts, ARR, Company Health, ARR movement); keys centred past them
 - Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
 - Dec 7 · [`bdec5f2`](https://github.com/Hulewat/north-prototype/commit/bdec5f2738d0272ab9679862d8ff52f5cf464dbf) Design system charts are the product's own components: src/ds.jsx renders open-charts, visuals and chat charts with stand-in data; build-ds.mjs builds the system's bundle.js and bundle.css from source
 - **— Dec 2 handoff —**
@@ -210,8 +209,9 @@ Charts. Lives in `health.jsx` Heatmap, `health.jsx` HeatKey, any line naming `.h
 
 ## Tooltip
 
-Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 29 changes since the Dec 2 handoff, 34 in all.
+Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 30 changes since the Dec 2 handoff, 35 in all.
 
+- Dec 24 · [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741) Overnight: a chart's reading stays on the screen, the sidebar's and the huddle's films recorded as they are now, transcript names in graphite, conversation names that never end loose; refresh with films
 - Dec 23 · [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover
 - Dec 23 · [`0db1668`](https://github.com/Hulewat/north-prototype/commit/0db166814e26a1e38cdd664afc7c013fee12687c) Try it: every chart answers the pointer, a third AE shows with nothing to run, North says when your pick is its own
 - Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) The ranked list's chart: the five ready now, then the rest, each biggest first, so its bars read in order of money; its tip is the charts' own (never the one-line form, which dropped the amount): the name, $33K ARR, and Last touched under it in one style (TipBody's new sub). HANDOFF: the drawer's rise and its timings
@@ -573,8 +573,9 @@ Cards. Lives in `dept.jsx` FileTile, any line naming `.fl-grid`, `.fl-tile`, `.f
 
 ## RoutineCard
 
-Cards. Lives in `routines.jsx` RoutineCard, `routines.jsx` RoutineSheet, `agents-team.jsx` RoutineTiles, `mchat.jsx` RoutineCard, any line naming `.rt-prev`, `.rt-row`, `.rt-form`, `.rt-sheet`, `.rt-acts`, `.agt-tiles`. [Its README](../../design-system/project/components/RoutineCard/README.md). 16 changes since the Dec 2 handoff, 27 in all.
+Cards. Lives in `routines.jsx` RoutineCard, `routines.jsx` RoutineSheet, `agents-team.jsx` RoutineTiles, `mchat.jsx` RoutineCard, any line naming `.rt-prev`, `.rt-row`, `.rt-form`, `.rt-sheet`, `.rt-acts`, `.agt-tiles`. [Its README](../../design-system/project/components/RoutineCard/README.md). 17 changes since the Dec 2 handoff, 28 in all.
 
+- Dec 24 · [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741) Overnight: a chart's reading stays on the screen, the sidebar's and the huddle's films recorded as they are now, transcript names in graphite, conversation names that never end loose; refresh with films
 - Dec 18 · [`801f26b`](https://github.com/Hulewat/north-prototype/commit/801f26babd84c8d92394603e1ead25595fbfc0f5) A routine's second move is Edit, North's outline with no fill, on desktop and the phone (Cancel too while editing); lint 40 (Seth: just blue outline button no fill and dont say it)
 - Dec 17 · [`086e035`](https://github.com/Hulewat/north-prototype/commit/086e0354e2ae44499132543e1c8a83a2f44a340a) Routine sheet and file pages wear the hierarchy on their own (.hz on their root): words graphite, Open the move; lint checks a sheet that wears it (Seth, Dec 17)
 - Dec 17 · [`5e94444`](https://github.com/Hulewat/north-prototype/commit/5e944440ec08c52f6daedbb0344dd30152af293d) Long content is cut and the rest is a click away (LongText, the description tooltip); inside a tile or row it's only cut; lint 12 and heavy.js check it (Seth, Dec 17)
@@ -1166,7 +1167,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 310 | 488 | Dec 24 |
+| `shell.html` | 311 | 489 | Dec 24 |
 | `chat.jsx` | 104 | 133 | Dec 24 |
 | `App.jsx` | 71 | 121 | Dec 24 |
 | `files.jsx` | 64 | 71 | Dec 24 |
@@ -1179,10 +1180,10 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `ds.jsx` **new** | 33 | 33 | Dec 23 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `meetings.jsx` | 30 | 74 | Dec 24 |
+| `agents-concept.jsx` | 27 | 32 | Dec 24 |
 | `motion-spec.js` **new** | 27 | 27 | Dec 23 |
-| `agents-concept.jsx` | 26 | 31 | Dec 24 |
+| `open-charts.jsx` | 26 | 28 | Dec 24 |
 | `health.jsx` | 25 | 41 | Dec 24 |
-| `open-charts.jsx` | 25 | 27 | Dec 24 |
 | `mhome.jsx` | 23 | 43 | Dec 24 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `routines.jsx` | 21 | 25 | Dec 24 |
@@ -1192,8 +1193,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `tryit.jsx` **new** | 17 | 17 | Dec 23 |
 | `visuals.jsx` | 15 | 17 | Dec 22 |
 | `field.jsx` | 14 | 19 | Dec 20 |
+| `agents-team.jsx` | 12 | 34 | Dec 24 |
 | `work.jsx` | 12 | 32 | Dec 20 |
-| `agents-team.jsx` | 11 | 33 | Dec 24 |
 | `mteam.jsx` **new** | 11 | 11 | Dec 24 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
 | `covers.jsx` | 10 | 13 | Dec 15 |
@@ -1207,6 +1208,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |
 | `hz.js` **new** | 5 | 5 | Dec 17 |
+| `team-talk.js` | 4 | 6 | Dec 24 |
 | `agents-log.css` | 4 | 5 | Dec 15 |
 | `agents-log.jsx` | 4 | 5 | Dec 15 |
 | `campaign.jsx` | 4 | 5 | Dec 24 |
@@ -1214,16 +1216,15 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `gauge.jsx` **new** | 4 | 4 | Dec 14 |
 | `needs-voice.js` **new** | 4 | 4 | Dec 20 |
 | `marr.jsx` | 3 | 8 | Dec 15 |
-| `team-talk.js` | 3 | 5 | Dec 15 |
 | `agents-horizon.css` | 3 | 4 | Dec 15 |
 | `house.jsx` | 3 | 4 | Dec 15 |
 | `marks.jsx` | 3 | 4 | Dec 15 |
+| `magents.jsx` **new** | 3 | 3 | Dec 24 |
 | `longtext.jsx` **new** | 3 | 3 | Dec 24 |
 | `puppet.jsx` | 2 | 3 | Dec 15 |
 | `booked.js` **new** | 2 | 2 | Dec 3 |
 | `team-roster.js` **new** | 2 | 2 | Dec 17 |
 | `main.jsx` **new** | 2 | 2 | Dec 16 |
-| `magents.jsx` **new** | 2 | 2 | Dec 17 |
 | `tryit-motion.js` **new** | 2 | 2 | Dec 23 |
 | `mmotion.js` | 1 | 5 | Dec 14 |
 | `actions.jsx` | 1 | 4 | Dec 24 |
