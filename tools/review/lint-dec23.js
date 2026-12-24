@@ -8,12 +8,14 @@ const LOOK = () => { const out = [];
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
   const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number), lum = (s) => { const [r, g, b] = rgb(s); return 0.21 * r + 0.72 * g + 0.07 * b; };
   const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+  // the words' own lines, never the box of the button that holds them
+  const words = (e) => { const out = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { if (!t.textContent.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); out.push(...g.getClientRects()); } return out; };
   const phone = document.documentElement.classList.contains('is-mobile') || innerWidth < 500, PIC = 'svg, .wk-pic, [class*="-pic"], [class*="thumb"], [class*="cover"], .sd, .sd-scale, .sd-fit, .mdv-f, .fm-b .rt-fit, .bcv, .dialkit, [class*="dialkit"], [aria-hidden="true"]';
   const covered = (e) => { const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)), t = document.elementFromPoint(x, y); return !!t && !e.contains(t) && !t.contains(e); };
 
   // 63. a hint is a hint: a field's placeholder is the faint grey, never the grey of small words or darker (Seth, Dec 23: "the chat bar on
   // mobile the hint text is so dark")
-  { let h = 0; for (const e of document.querySelectorAll('input, textarea, .nmc-ph, [class*="placeholder"], [data-ph]')) { if (h > 3 || !vis(e) || e.closest('.sd, .sd-scale, .sd-fit, .mdv-f, .dialkit, [class*="dialkit"]') || /^(checkbox|radio|range|file)$/.test(e.type || '')) continue;
+  { let h = 0; for (const e of document.querySelectorAll('input, textarea, .nmc-ph, [class*="placeholder"], [data-ph]')) { if (h > 3 || !vis(e) || e.closest('.sd, .sd-scale, .sd-fit, .mdv-f, .dialkit, [class*="dialkit"], .is-own') /* a plan's Add a move is the row's name until you're in it */ || /^(checkbox|radio|range|file)$/.test(e.type || '')) continue;
       const field = /^(INPUT|TEXTAREA)$/.test(e.tagName); if (field ? !e.placeholder || e.value : !e.textContent.trim()) continue; const c = field ? getComputedStyle(e, '::placeholder') : getComputedStyle(e), l = lum(c.color), a = rgb(c.color)[3] ?? 1, o = field ? +c.opacity : 1;
       const seen = 255 - (255 - l) * a * o; if (seen < 150) { out.push(`63 a field's hint as dark as words (${c.color}${a * o < 1 ? `, ${Math.round(a * o * 100)}%` : ''}; a hint is --faint): "${(field ? e.placeholder : e.textContent).trim().slice(0, 40)}"`); h++; } } }
 
@@ -38,7 +40,7 @@ const LOOK = () => { const out = [];
   // 74. a one-line button's word sits in the middle of its lit box (Dec 23, the phone walk: a transcript part's word at the top of its box)
   { let h = 0; for (const e of document.querySelectorAll('button, [role=button], [role=tab]')) { if (h > 3 || !vis(e) || e.closest(PIC) || !own(e) && !(e.children.length === 1 && own(e.children[0]))) continue; const c = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.height < 22 || r.height > 60) continue;
       const lit = ((rgb(c.backgroundColor)[3] ?? 1) > 0.02 && c.backgroundColor !== 'rgba(0, 0, 0, 0)') || c.backgroundImage !== 'none' || /inset/.test(c.boxShadow); if (!lit) continue;
-      const g = document.createRange(); g.selectNodeContents(e); const q = [...g.getClientRects()].filter((x) => x.width > 1 && x.height > 6); if (!q.length || Math.max(...q.map((x) => x.top)) - Math.min(...q.map((x) => x.top)) > 6) continue;
+      const q = words(e).filter((x) => x.width > 1 && x.height > 6); if (!q.length || Math.max(...q.map((x) => x.top)) - Math.min(...q.map((x) => x.top)) > 6) continue;
       const off = (Math.min(...q.map((x) => x.top)) + Math.max(...q.map((x) => x.bottom))) / 2 - (r.top + r.bottom) / 2; if (Math.abs(off) > 2.5) { out.push(`74 a button's word ${Math.round(Math.abs(off))}px ${off < 0 ? 'high' : 'low'} in its box: ${name(e)}`); h++; } } }
 
   // 75. two blocks never touch: a card or a picture and the words or grid beside it keep 8px (Dec 23, the phone walk: a quote on the card
@@ -47,7 +49,7 @@ const LOOK = () => { const out = [];
     for (const col of document.querySelectorAll('div, section, article, main')) { if (h > 3) break; const c = getComputedStyle(col); if (/flex|grid/.test(c.display) && !/column/.test(c.flexDirection) || col.closest(PIC + ', [role=menu], nav, aside, [role=listbox]') || !vis(col)) continue;
       const k = [...col.children].filter((x) => vis(x) && !/absolute|fixed|sticky/.test(getComputedStyle(x).position) && x.getBoundingClientRect().height > 12 && (x.textContent.trim() || x.querySelector('svg, img, canvas')));
       for (let i = 1; i < k.length && h <= 3; i++) { const a = k[i - 1], b = k[i]; if (box(a) === box(b)) continue; /* a card beside words, not two rows or two lines */ const card = box(a) ? a : b, other = card === a ? b : a; if (card.getBoundingClientRect().height < 40 || /^(BUTTON|LI)$/.test(card.tagName)) continue;
-        const g = document.createRange(); g.selectNodeContents(other); const tq = [...g.getClientRects()].filter((x) => x.width > 1 && x.height > 4); if (!tq.length) continue; const cr = card.getBoundingClientRect(), gap = card === a ? Math.min(...tq.map((x) => x.top)) - cr.bottom : cr.top - Math.max(...tq.map((x) => x.bottom));
+        const tq = words(other).filter((x) => x.width > 1 && x.height > 4); if (!tq.length) continue; const cr = card.getBoundingClientRect(), gap = card === a ? Math.min(...tq.map((x) => x.top)) - cr.bottom : cr.top - Math.max(...tq.map((x) => x.bottom));
         if (gap < (/^H\d$/.test(other.tagName) && card === b ? 5.5 : 8) && gap > -4) { /* a group's name sits 6 on its rows (DESIGN-RULES "Space has three steps") */ out.push(`75 ${Math.round(gap)}px between a card and what's beside it (8 at least): ${name(other)} by ${name(card)}`); h++; } } } }
 
   // 76. a menu opened over words is solid (Dec 23, the phone walk: a see-through menu over a paragraph)
