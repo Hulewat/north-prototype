@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`a1e6def`](https://github.com/Hulewat/north-prototype/commit/a1e6def62ba20c350204a09d0a8eae50a5fbe741). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8d66d9f`](https://github.com/Hulewat/north-prototype/commit/8d66d9f870cf5acf0b62273a341b54d326a9d6b8). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1173,7 +1173,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `files.jsx` | 64 | 71 | Dec 24 |
 | `teams.jsx` **new** | 53 | 53 | Dec 24 |
 | `mchat.jsx` | 43 | 85 | Dec 24 |
-| `asks.jsx` **new** | 39 | 39 | Dec 24 |
+| `asks.jsx` **new** | 40 | 40 | Dec 24 |
 | `goals.jsx` | 36 | 62 | Dec 24 |
 | `mobile.jsx` | 35 | 66 | Dec 24 |
 | `mday.jsx` | 33 | 37 | Dec 24 |
