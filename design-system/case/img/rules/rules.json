@@ -235,7 +235,7 @@
   "no": true,
   "device": "phone",
   "w": 357,
-  "h": 175
+  "h": 159
  },
  "what-a-screen-shows:8": {
   "marks": [],
@@ -299,8 +299,8 @@
  "say-the-verb-north-brings-the-rest:3": {
   "marks": [
    {
-    "x": -3,
-    "y": 86,
+    "x": 445,
+    "y": 174,
     "w": 770,
     "h": 30,
     "kind": "box"
@@ -308,8 +308,8 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 764,
-  "h": 115
+  "w": 1440,
+  "h": 900
  },
  "say-the-verb-north-brings-the-rest:4": {
   "marks": [
@@ -386,21 +386,21 @@
    {
     "x": 0,
     "y": 2,
-    "w": 423,
+    "w": 407.2,
     "h": 16,
     "kind": "box"
    }
   ],
   "no": true,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 108
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": {
   "marks": [
    {
     "x": 320.4,
-    "y": -21,
+    "y": -1,
     "w": 59.8,
     "h": 22,
     "kind": "box"
@@ -409,14 +409,14 @@
   "no": true,
   "device": "desktop",
   "w": 407,
-  "h": 116
+  "h": 136
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": {
   "marks": [],
   "no": true,
   "device": "desktop",
   "w": 407,
-  "h": 88
+  "h": 108
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": {
   "marks": [],

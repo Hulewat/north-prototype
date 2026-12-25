@@ -448,7 +448,7 @@ which question is in design-system/project/choose.json ("questions"); the system
 
 ## A list beside a chart says how it relates, and adds up
 Seth couldn't tell how "Moved NRR most this month" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts can't explain a company of 2,717.
-- The heading is a row: what the list explains on the left ("Sep → Oct", or "October" for a split of October), its total on the right, the same type.
+- The heading is a row: what the list explains on the left ("What moved Sep to Oct", or "October" for a split of October), its total on the right, the same type.
 - The rows are kinds of movement, the way a revenue team reads a bridge: new logos, expansion, downgrades, churn. They add up to the heading. Anything the rows miss becomes an "Everything else" row, worked out, never typed.
 - A row is its name and its change, nothing between. Hovering a row changes one thing only: the chart shows October without it (in the chart's own tooltip). No second tip, no help cursor (Seth: "confusing they both change").
 - A row of accounts has a chevron and opens every account in it over the side panel, biggest first, headed in words ("9 accounts removed teams from Felix" and the total). Back top left, Esc goes back before it closes the chart. An account never appears without the sentence that says what it is in.

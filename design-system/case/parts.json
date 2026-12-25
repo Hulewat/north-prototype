@@ -56,12 +56,12 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1266,
+          "line": 1267,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1266,
+          "line": 1267,
           "name": "the tiles"
         }
       ],
@@ -197,7 +197,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 908,
+          "line": 909,
           "name": "MetricTile"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2437,
+          "line": 2478,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 677,
+          "line": 718,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 681,
+          "line": 722,
           "name": "PushShape"
         }
       ],
@@ -772,7 +772,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 934,
+          "line": 935,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 908,
+          "line": 909,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 816,
+          "line": 817,
           "name": "Drill"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 965,
+          "line": 966,
           "name": "mo-lens"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3717,
+          "line": 3730,
           "name": "chat-shell is-bub"
         }
       ],
@@ -1762,7 +1762,7 @@
         },
         {
           "key": "hover.grace",
-          "label": "Charts: keep a bar's tooltip after leaving it (s)",
+          "label": "Charts: keep a bar’s tooltip after leaving it (s)",
           "type": "number",
           "duration": null,
           "value": 0.18,
@@ -2126,9 +2126,14 @@
         "**Say what to do, when there's something to do.** The move, what it's worth, and one button. A plain fact doesn't need one.",
         "**North is \"I\".** It never talks about North, its agents, access, tools or systems as someone else, and nothing from behind the scenes shows (a status, a field name, a CRM stage, a raw deal name).",
         "**When it can't answer, it says so in a sentence,** gives what it does know for sure, and offers to get the rest. Never a table of partial counts with a warning not to trust it.",
+        "**What it says it'll bring back, it brings back (Seth, Dec 24), to the conversation you asked in.** A deck you asked for returns as the deck, a plan you went with returns two weeks on with each move beside what you picked it for. Never \"it's in Work\" and silence. lint 86, 87.",
+        "**It finishes everything it can, then asks the one thing only you know,** and draws the gap in the thing itself (the slide's headline asks \"Who calls Meridian's owner?\"), so your answer visibly fills it. One question, never a list.",
         "**It never acts unasked.** Nothing goes on someone's list, to a person or into a system until they say so, and North doesn't hand its own work back to them.",
         "**The same number everywhere.** One source per number across answers, the Dashboard and the sidebar. When sources disagree North picks one and doesn't show the working. Test records never count.",
         "**Plain writing.** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold at most once.",
+        "**A number asked by its name gets that number** (overnight, Dec 25). \"What's our NRR?\" is answered with NRR, how it stands and what's driving it; \"What does NRR mean?\" with what it is and where it stands, in two sentences. Never the first story that shares a word with it. lint 90.",
+        "**A note to someone is written to them** (overnight, Dec 25), from where the account or the team stands today, with one ask. With nothing to go on, North asks what to say; it never sends \"About Brightline.\" lint 92.",
+        "**What you type is understood however your keyboard writes it** (overnight, Dec 25). An iPhone turns ' into ’. Every pattern that reads what people write takes both, and North's own words use the curly one everywhere (`lib.js` `curl`, `smartType`). `tools/review/source.js` reads the source for both.",
         "**Under every answer, the same row:** the main button on the left, the icons on the right. No suggested questions, no words between the icons."
       ]
     },
@@ -2152,8 +2157,10 @@
         "**Every choice changes the picture.** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the chart opened to make room for the 20 that weren't there). It opens, slides or counts to the new picture; it never repaints in place.",
         "**Nothing made up passes as real.** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull.",
         "**Bars start at zero** (Dec 24). A bar's length is the number, so an axis from $20M draws $36M as twice $28M. When only the change matters and zero flattens it, draw a line (Paying accounts), or bars of the change itself (net new). lint 82.",
-        "**In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83.",
+        "**In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83. A bar is as long as its share of the biggest (a square root drew 47 of 312 as a third).",
+        "**A level you hold has no pace dot** (overnight, Dec 25). NRR at 100% is due every day, not 30% of the way by day 28. The dot is for goals that add up over the quarter.",
         "**Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour.",
+        "**On the phone, what you opened stays open until you close it** (Seth, Dec 24: \"it shouldn't close unless you close it\"). Picking a scenario changes the chart and leaves the choices there for the next one. lint 88.",
         "**The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark."
       ]
     },
@@ -2163,7 +2170,7 @@
       "title": "A list beside a chart says how it relates, and adds up",
       "lead": "Seth couldn't tell how \"Moved NRR most this month\" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts can't explain a company of 2,717.",
       "items": [
-        "The heading is a row: what the list explains on the left (\"Sep → Oct\", or \"October\" for a split of October), its total on the right, the same type.",
+        "The heading is a row: what the list explains on the left (\"What moved Sep to Oct\", or \"October\" for a split of October), its total on the right, the same type.",
         "The rows are kinds of movement, the way a revenue team reads a bridge: new logos, expansion, downgrades, churn. They add up to the heading. Anything the rows miss becomes an \"Everything else\" row, worked out, never typed.",
         "A row is its name and its change, nothing between. Hovering a row changes one thing only: the chart shows October without it (in the chart's own tooltip). No second tip, no help cursor (Seth: \"confusing they both change\").",
         "A row of accounts has a chevron and opens every account in it over the side panel, biggest first, headed in words (\"9 accounts removed teams from Felix\" and the total). Back top left, Esc goes back before it closes the chart. An account never appears without the sentence that says what it is in.",

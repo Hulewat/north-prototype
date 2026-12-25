@@ -93,7 +93,7 @@ CODE = {
   "WorkInProgress": [("work.jsx", "className={`wk-pi")], "WorkRows": [("work.jsx", 'className="wk-list"')], "Working": [("chat.jsx", 'className="nr-status"')],
   "YourWork": [("field.jsx", 'className="fd-nc"')], "Field": [("forms.jsx", "export function Field("), ("routines.jsx", "<Field")], "EmailField": [("forms.jsx", "export function emailFix(")], "PhoneField": [("forms.jsx", "export function fmtPhone(")], "AmountField": [("forms.jsx", "export function fmtAmount(")], "SelectField": [("forms.jsx", "function FieldMenu(")],
   # the phone's own parts (and the phone versions on a desktop component's page)
-  "TopBar": [("mday.jsx", 'className="nmc-top')], "Menu": [("mobile.jsx", "function Menu(")], "Sheet": [("mday.jsx", 'className="msheet"')],
+  "TopBar": [("mday.jsx", 'className="nmc-top')], "Menu": [("mobile.jsx", "function Menu(")], "Sheet": [("mday.jsx", 'className="msheet mnew"')],
 }
 CODE["NeedsYou"] += [("mchat.jsx", "className={`nmc-dcard")]; CODE["Calendar"] += [("mday.jsx", "function MCal(")]; CODE["MetricTile"] += [("mhome.jsx", 'className="mhm-keys"')]
 CODE["AskBar"] += [("mhome.jsx", "export function NorthAsk(")]; CODE["Composer"] += [("mchat.jsx", "function ReplyBar(")]

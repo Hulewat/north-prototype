@@ -36,9 +36,10 @@ const KIT = () => {
 const ask = (q) => async (p) => { const bb = await p.locator(".ask-slot .ask-field").first().boundingBox(); await p.mouse.click(bb.x + 60, bb.y + bb.height / 2); await p.waitForTimeout(300); await p.keyboard.type(q); await p.keyboard.press("Enter"); await p.waitForTimeout(2600); };
 const felix = async (p) => { const bb = await p.locator('.mtile[data-id="felix"]').boundingBox(); await p.mouse.click(bb.x + 30, bb.y + 20); await p.waitForTimeout(1600); await p.mouse.move(5, 895); await p.waitForTimeout(300); };
 const salesSend = async (p) => { await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Tell the team what changed"); b.scrollIntoView({ block: "center" }); b.click(); }); await p.waitForTimeout(1400); };
-const SIDE = `["Sep → Oct", "Added Felix", "Added teams", "Removed teams"].map((t) => K.row(t, 380))`; // the four rows beside Felix's chart
+const SIDE = `["What moved Sep to Oct", "Added Felix", "Added teams", "Removed teams"].map((t) => K.row(t, 380))`; // the four rows beside Felix's chart
 const SEND = `((c) => { c.querySelectorAll("textarea").forEach((t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }); return c; })(K.up(K.leaf("Not now"), (e) => e.getBoundingClientRect().height > 150))`; // the preview card that goes to Sam and Caleb, its message shown whole (the field scrolls in the product; a picture can't)
-const CARD = `K.$(".nmc-calls")`; // the phone's top card
+const CARD = `K.$(".nmc-calls")`; // a call waiting on you, on the phone: its card comes when you ask what's waiting (it left Your Day on Dec 18)
+const calls = async (p) => { await p.locator(".nmc-bar .ed").first().click(); await p.keyboard.type("Any decisions waiting?"); await p.keyboard.press("Enter"); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(4200); };
 const TILES = `K.$$(".top.is-lead:not(.is-goals) .mtile")`;
 const WORK1 = `K.row("Finishing Brightwater’s customer story", 900)`;
 const MTC = `K.$(".mtc")`; // the meeting card North drafts
@@ -47,7 +48,7 @@ const mk = (e, a = 4, b = a) => `{ ...K.pad(K.R(${e}), ${a}, ${b}), kind: "box" 
 // Fundamentals (the frame, padding, one left edge, the page title) are not pictured: they are plain design, kept for agents in DESIGN-RULES.md
 const RULES = [
   { k: "type:0", at: "dashboard", go: felix, show: SIDE,
-    no: `K.style(K.leaf("Sep → Oct"), "font-size:18px;font-weight:700"); K.style(K.leaf("Added Felix"), "font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8f96"); K.style(K.leaf("+$380K"), "font-size:16px;font-weight:700;font-style:italic"); K.style(K.leaf("Removed teams"), "font-size:12px;color:#8a8f96")` },
+    no: `K.style(K.leaf("What moved Sep to Oct"), "font-size:18px;font-weight:700"); K.style(K.leaf("Added Felix"), "font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8f96"); K.style(K.leaf("+$380K"), "font-size:16px;font-weight:700;font-style:italic"); K.style(K.leaf("Removed teams"), "font-size:12px;color:#8a8f96")` },
   { k: "type:2", at: "your-day", show: `K.$(".nd-stg")`, marks: `K.$$(".nd-stg .nd-f").map((e) => ({ ...K.pad(K.R(e), 3), kind: "box" }))` },
   { k: "color-roles:0", at: "dept-sales", go: salesSend, show: SEND, marks: `[${mk(`K.leaf("Send").closest("button")`, 3)}]` },
   { k: "color-roles:1", at: "dashboard", go: felix, show: `K.solid(K.$(".mtile.is-open svg"))`, clip: `(() => { const r = K.pad(K.R(K.$(".mtile.is-open svg")), 16, 12); return { ...r, h: r.h + 30 }; })()`, /* with its key; a chart keeps its own paper: its labels are cut out of it */ marks: `[{ ...K.pad(K.U([...document.querySelectorAll(".mtile.is-open svg line, .mtile.is-open svg circle, .mtile.is-open svg text")].filter((e) => (e.getAttribute("stroke") || e.getAttribute("fill")) === "#ff725c").map(K.R).concat([K.R(K.pre("Target $13"))])), 6), kind: "box" }]` },
@@ -55,11 +56,11 @@ const RULES = [
   { k: "color-roles:3", at: "dashboard", go: felix, show: SIDE, marks: `["+$1.12M", "+$380K"].map((t) => (${mk(`K.leaf(t)`, 5, 3)}))` },
   { k: "additions-to-the-house-style:0", at: "dashboard", show: TILES,
     no: `const s = document.createElement("style"); s.textContent = ".top.is-lead .mtile .mt-clip{background:#fff!important;box-shadow:0 10px 26px rgba(9,53,85,.16),0 0 0 1px #fff!important}"; document.head.append(s);` },
-  { k: "additions-to-the-house-style:1", at: "your-day", phone: true, show: CARD, marks: `[${mk(`K.row("Make the call", 300)`, 0)}]`,
-    no: `K.style(K.pre("Make the call"), "display:inline-block;background:#e9e1d6;border-radius:999px;padding:6px 16px;color:#5b5047")` },
+  { k: "additions-to-the-house-style:1", at: "home", phone: true, go: calls, show: CARD, marks: `[${mk(`K.row("Make the call", 300)`, 0)}]`,
+    no: `K.style(K.pre("Make the call").firstElementChild, "display:inline-block;flex:none;background:#e9e1d6;border-radius:999px;padding:4px 14px;margin-left:-6px;color:#5b5047")` },
   { k: "what-a-screen-shows:0", pair: ["desk-day", "phone-day"], noPair: "phone-in-modal" },
-  { k: "what-a-screen-shows:1", at: "your-day", phone: true, show: CARD, marks: `[${mk(`K.leaf("Outbound is at 23% of pace since Sam moved to inbound")`)}]`,
-    no: `const s = K.leaf("About +$680K by Dec 31 if he moves back"); s.innerHTML = "Sam · Sales · Outbound<br>23% of pace · 151 of 446 demos<br>Since Oct 2 · Inbound · Caleb"; K.style(K.leaf("Make the call"), "display:none")` },
+  { k: "what-a-screen-shows:1", at: "home", phone: true, go: calls, show: CARD, marks: `[${mk(`K.leaf("Outbound is at 23% of pace since Sam moved to inbound")`)}]`,
+    no: `const s = K.leaf("About +$440K by Dec 31 if he moves back"); s.innerHTML = "Sam · Sales · Outbound<br>23% of pace · 151 of 446 demos<br>Since Oct 2 · Inbound · Caleb"; K.style(K.leaf("Make the call"), "display:none")` },
   { k: "what-a-screen-shows:2", pair: ["desk-meet", "phone-meet"] },
   // a status every row shares goes in the heading with the count (Customer Value's renewals at risk); not this: each row says it again
   { k: "what-a-screen-shows:3", at: "dept-customer-value", go: async (p) => { await p.evaluate(() => { const h = [...document.querySelectorAll("h2")].find((x) => x.textContent.startsWith("Renewals at risk")); h.scrollIntoView({ block: "center" }); }); await p.waitForTimeout(1200); await p.mouse.move(5, 895); },
@@ -69,10 +70,10 @@ const RULES = [
     no: `const r = K.$$(".nd-stg .nd-row"); K.style(r[0] && r[0].querySelector("b"), "font-size:17px;font-weight:700"); K.style(r[1] && r[1].querySelector("b"), "font-size:12px;color:#8a8f96;font-weight:400"); K.style(r[2] && r[2].querySelector("b"), "font-size:15px;color:#ff725c")` },
   { k: "what-a-screen-shows:5", at: "work", show: WORK1, marks: `[${mk(`K.leaf("Finishing Brightwater’s customer story").closest(".wk-rn") || K.leaf("Finishing Brightwater’s customer story")`, 5, 3)}]`,
     no: `K.style(K.leaf("Finishing Brightwater’s customer story"), "font-size:17px;font-weight:700"); K.style(K.leaf("Lisa needs your OK on the 0:40 quote"), "font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#ff725c;font-style:italic")` },
-  { k: "what-a-screen-shows:6", at: "your-day", phone: true, show: CARD, marks: `[${mk(`K.leaf("About +$680K by Dec 31 if he moves back")`)}]`,
-    no: `K.leaf("About +$680K by Dec 31 if he moves back").textContent = "Sam · Sales · 1 item"` },
-  { k: "what-a-screen-shows:7", at: "your-day", phone: true, show: CARD, marks: `[${mk(`K.row("Make the call", 300)`, 0)}]`,
-    no: `K.pre("Make the call").insertAdjacentHTML("afterend", ["Share", "Pin", "Snooze"].map((t) => '<span style="margin-left:8px;padding:5px 10px;border:1px solid #093555;border-radius:6px;font-size:13px;color:#093555">' + t + "</span>").join(""));` },
+  { k: "what-a-screen-shows:6", at: "home", phone: true, go: calls, show: CARD, marks: `[${mk(`K.leaf("About +$440K by Dec 31 if he moves back")`)}]`,
+    no: `K.leaf("About +$440K by Dec 31 if he moves back").textContent = "Sam · Sales · 1 item"` },
+  { k: "what-a-screen-shows:7", at: "home", phone: true, go: calls, show: CARD, marks: `[${mk(`K.row("Make the call", 300)`, 0)}]`,
+    no: `K.pre("Make the call").firstElementChild.insertAdjacentHTML("afterend", '<span style="display:flex;gap:6px;margin:0 8px 0 auto">' + ["Share", "Pin", "Snooze"].map((t) => '<span style="padding:3px 8px;border:1px solid #093555;border-radius:6px;font-size:12px;line-height:18px;color:#093555">' + t + "</span>").join("") + "</span>")` },
   { k: "what-a-screen-shows:8", at: "dashboard", show: TILES,
     no: `const t = K.$$(".top.is-lead:not(.is-goals) .mtile")[3], row = t.parentElement, r = t.getBoundingClientRect(), g = row.getBoundingClientRect(), d = document.createElement("div"); d.setAttribute("data-capx", ""); d.style.cssText = "position:absolute;left:" + (r.x - g.x + r.width - 150) + "px;top:" + (r.y - g.y + r.height + 10) + "px;width:150px;padding:8px 12px;border-radius:8px;background:#efe9e2;font:500 13px/18px inherit;color:#093555;z-index:9"; d.innerHTML = "Behind pace<br><span style='color:#9b1b5a'>$180K</span>"; row.append(d);` },
   { k: "say-the-verb-north-brings-the-rest:0", at: "your-day", go: ask("Book 30 minutes with Sam about this"), show: MTC, marks: `[K.R(K.pre("Today · 12")), K.R(K.row("Sam", 600))].map((x) => ({ ...K.pad(x, 5, 3), kind: "box" }))` },
@@ -88,8 +89,8 @@ const RULES = [
     no: `K.leaf("Lisa needs your OK on the 0:40 quote").insertAdjacentHTML("afterend", '<span style="display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid #093555;border-radius:6px;font-size:12px;color:#093555">▶ Play</span>');` },
   { k: "every-chart-is-live-decks-included", at: "dashboard", go: async (p) => { await felix(p); const bb = await p.locator(".mtile.is-open svg.mo-svg").first().boundingBox(); await p.mouse.move(bb.x + bb.width * 0.79, bb.y + bb.height * 0.55); await p.waitForTimeout(700); },
     show: `[K.solid(K.$(".mtile.is-open svg.mo-svg")), K.solid(K.$(".tip-ask"))]`, clip: `K.pad(K.U([K.R(K.$(".mtile.is-open svg.mo-svg")), K.R(K.solid(K.$(".tip-ask")))]), 16, 12)` },
-  { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0", at: "dashboard", go: felix, show: SIDE, marks: `[${mk(`K.row("Sep → Oct", 380)`, 2, 0)}]`,
-    no: `K.leaf("Sep → Oct").textContent = "Moved Felix ARR most"; K.style(K.leaf("+$1.44M"), "visibility:hidden!important")` },
+  { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0", at: "dashboard", go: felix, show: `[K.leaf("Moved Felix ARR most") ? "Moved Felix ARR most" /* the broken one renames it */ : "What moved Sep to Oct", "Added Felix", "Added teams", "Removed teams"].map((t) => K.row(t, 380))`, marks: `[${mk(`K.row("What moved Sep to Oct", 380)`, 2, 0)}]`,
+    no: `K.leaf("What moved Sep to Oct").textContent = "Moved Felix ARR most"; K.style(K.leaf("+$1.44M"), "visibility:hidden!important")` },
   { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1", at: "dashboard", go: felix, show: SIDE, marks: `[${mk(`K.leaf("+$1.44M")`, 5, 3)}]`,
     no: `const r = K.row("Removed teams", 380), c = r.cloneNode(true); c.setAttribute("data-capx", ""); c.querySelectorAll("*").forEach((e) => { if (e.children.length) return; if (e.textContent.trim() === "Removed teams") e.textContent = "Keller Williams Austin"; if (e.textContent.trim() === "−$60K") { e.textContent = "+$84K"; e.style.color = "#0b7d6b"; } }); r.after(c);` },
   { k: "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2", at: "dashboard", go: felix, show: SIDE,
@@ -157,7 +158,7 @@ const failed = []; // said last, where refresh.sh reads it: one picture sat out 
       const c = await grab(p, clip, path.join(OUT, file(r.k)), true);
       Object.assign(m, { w: Math.round(c.width), h: Math.round(c.height), marks: marks.filter(Boolean).map((x) => ({ x: +(x.x - c.x).toFixed(1), y: +(x.y - c.y).toFixed(1), w: +x.w.toFixed(1), h: +x.h.toFixed(1), kind: x.kind || "box" })) });
       meta[r.k] = m; console.log("rule", r.k, m.w + "×" + m.h, m.marks.length + " marks", m.no ? "+ not this" : "");
-    } catch (e) { console.log("rule", r.k, "FAILED:", e.message.split("\n")[0]); failed.push(r.k); }
+    } catch (e) { if (!r.again) { r.again = 1; RULES.push(r); continue; } /* a busy machine: once more at the end */ console.log("rule", r.k, "FAILED:", e.message.split("\n")[0]); failed.push(r.k); }
   }
   for (const f of fs.readdirSync(OUT)) if (f.startsWith("_")) fs.unlinkSync(path.join(OUT, f));
   fs.writeFileSync(path.join(OUT, "rules.json"), JSON.stringify(meta, null, 1));

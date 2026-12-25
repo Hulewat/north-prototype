@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 968 changes over 23 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 984 changes over 24 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Thu Dec 24, 2026](#thu-dec-24-2026) | 8 | 5 | 3 |
+| [Fri Dec 25, 2026](#fri-dec-25-2026) | 11 | 9 | 3 |
+| [Thu Dec 24, 2026](#thu-dec-24-2026) | 13 | 7 | 5 |
 | [Wed Dec 23, 2026](#wed-dec-23-2026) | 54 | 32 | 13 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
@@ -30,9 +31,25 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Fri Dec 25, 2026
+
+11 changes.
+
+- [`3208c16`](https://github.com/Hulewat/north-prototype/commit/3208c16fb3c51c7cbe447e70077faea811c5b07c) **build** · Built from the merged source
+- [`1aa8af5`](https://github.com/Hulewat/north-prototype/commit/1aa8af57023a942b072cb4cf0991ca8c28d1254e) **product** · The phone says where a decision stands, from the decision itself, as the desktop does
+- [`3279285`](https://github.com/Hulewat/north-prototype/commit/3279285497533d9c7235fb4503b6debf2f5e2064) **product**, **checks**, **docs**, **build** · One kind of apostrophe, and typed either way North understands it; a question about what a number means says what it means; nine files nothing used are gone, and engineers' list of behaviours now has the calls you can try
+- [`5bd097d`](https://github.com/Hulewat/north-prototype/commit/5bd097d471c71212dc0f4a935b4576fe2578a03e) **product**, **checks** · A number asked by its name is answered with that number, on both; lint 90 and source.js
+- [`a7e336f`](https://github.com/Hulewat/north-prototype/commit/a7e336f10c4d8b94e177657760aa5b2429b56f4d) **product**, **checks** · A level you hold has no pace dot; Data to fix's bars are the numbers beside them; the routine's mark on the page's edge (Agents, phone); lints 83 widened, 91
+- [`b7d1db1`](https://github.com/Hulewat/north-prototype/commit/b7d1db1b7d53e5a05bdb9590d1c413692d1ee294) **product** · Small tiles' feet whole on the smallest phones (360, 375)
+- [`6531cde`](https://github.com/Hulewat/north-prototype/commit/6531cde8fe6db321b978de7da29b1bc5d52a578f) **product**, **checks** · A note to someone is written to them, from where the account or the lane stands; with nothing to go on North asks what to say; the message card's words in graphite; lint 92
+- [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) **product**, **rules**, **spec**, **checks**, **docs**, **other** · 687 style rules nothing could wear are gone, every other rule the same and in order; rules, spec, lessons and backlog for tonight
+- [`121ff66`](https://github.com/Hulewat/north-prototype/commit/121ff666bf56a16da5b088c3a99738210ef6fb6c) **product**, **spec**, **checks**, **docs**, **build** · North answers for the calendar, a person, a file and an owner by name, on both; a call you can try answers only when it's asked for; lint 93
+- [`69b69d9`](https://github.com/Hulewat/north-prototype/commit/69b69d980d11d029264c68fa9f968c7d438d33a8) **checks** · Backlog: the phone's number answers want their chart
+- [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008) **product**, **spec**, **checks**, **build** · On the phone too, a number asked by its name brings its own chart
+
 ## Thu Dec 24, 2026
 
-8 changes.
+13 changes.
 
 - [`0eda588`](https://github.com/Hulewat/north-prototype/commit/0eda5881cd813f2c726c94cd32eb83a3a8e7e181) **product**, **rules**, **spec**, **checks**, **docs** · Overnight: every field you write in grows down, hints are the hint's grey, a chart answers a finger on the phone's team pages, named questions are answered about what they name, a deck asked for is started; lint 63-80 (Dec 23's corrections)
 - [`749b310`](https://github.com/Hulewat/north-prototype/commit/749b3106dbf7979c82e6219c8aa2a66072ac04b6) **product**, **checks**, **build** · Overnight: dots sit as they did; checks tightened
@@ -42,6 +59,11 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`8d66d9f`](https://github.com/Hulewat/north-prototype/commit/8d66d9f870cf5acf0b62273a341b54d326a9d6b8) **checks** · Backlog: tonight's one-frame snaps
 - [`858509c`](https://github.com/Hulewat/north-prototype/commit/858509ceba0a23c7b6bcad0c07d50e2e6acfd597) **docs** · Change lists
 - [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · Small charts' tip stacked, Ask North everywhere, ARR from $0, one measure in a list, ahead is teal on team pages; Company Health's two hidden tiles back at 1024
+- [`3ed9442`](https://github.com/Hulewat/north-prototype/commit/3ed94421143bedfb49575612895aa250a56a8b76) **docs** · Change lists
+- [`2988de3`](https://github.com/Hulewat/north-prototype/commit/2988de30ac255a85cbf8b427885417526eb19c53) **product**, **rules**, **spec**, **checks**, **docs** · Work that comes back: the deck returns with one question, the plan returns two weeks on
+- [`9c0883f`](https://github.com/Hulewat/north-prototype/commit/9c0883f070c6eb4b85a240c93c2059c5134eda45) **design system**, **checks**, **docs** · The live chart's rule picture taken again (it had failed quietly since Dec 16), and the capture says so when one fails
+- [`155a870`](https://github.com/Hulewat/north-prototype/commit/155a870484a9f6b34d8adf45fad9c3b0274b0ed1) **design system** · Published: v56 / North, taken apart 164
+- [`9a8c922`](https://github.com/Hulewat/north-prototype/commit/9a8c922c2d3834674795a406fe2696687ae8c33f) **product**, **rules**, **spec**, **checks**, **docs** · On the phone a move's list stays open while you try scenarios: a pick trades places with its row, the x closes it
 
 ## Wed Dec 23, 2026
 

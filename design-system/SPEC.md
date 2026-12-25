@@ -337,13 +337,22 @@ table does nothing. A new chat starts empty: no subject carries over.
 
 ### 4.4 A call you can try
 
+**It comes back.** Once you go with a plan, North brings the same card back two weeks later, in the conversation you decided it in
+([`tryit.jsx` · `startLater`](../source/src/tryit.jsx)). The headline is where the year lands now. Each move says what it's on track for beside what
+you picked it for ("$240K of $680K"), and what's missing is drawn faint after what's there. Only the move that's furthest behind can be
+swapped, and it's the navy button ("Swap Outbound"): what it already has open stays, and the new move goes on the end, so every move
+keeps its colour. The prototype stands in for two weeks going by with See Nov 11, after Go with these; build it as a scheduled message,
+and take each move's figure from its own pipeline (the prototype's are sample data).
+
 Some calls open as something you try before you decide, not an answer to accept (Seth, Dec 23). Three examples, all sample data:
 Getting to $40M (swap, remove or add moves), Move Sam back to Outbound (a slider), How many AEs to hire (one, two or three).
 It's the full chat's card with controls under the chart ([`tryit.jsx` · `TryIt`](../source/src/tryit.jsx)).
 Swapping a move shows only that move: the rest of the plan folds away, and under it are what you could run instead (an icon, its name,
 what it adds, one full-width row each; never one that adds nothing) and Remove on its own row. On the phone a finger does what the
 pointer does: slide along the bars to read each part, on the caption's line under them, and the slider follows from wherever you
-touch it. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
+touch it. On the phone the list stays open until its × closes it, so you can go through one scenario after another: what you pick trades places
+with the row above it, nothing else in the list moves, and the same spot takes you back. With a mouse, pointing at a choice already shows
+it, so a pick closes the list. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
 What you type for a move of your own grows its row down, never sideways. How many AEs says "20 of 40 demos", with each label where its number
 is (what the hires need under the coral bar, "40 a month" where the 40 end) and a centred 1 hire / 2 hires / 3 hires. North's pick is always there, always outlined, also
 when your choice matches it; pressed again it goes back to yours. On the phone a chat moves up the list when something is said in it, never when it's opened.
@@ -355,6 +364,18 @@ when your choice matches it; pressed again it goes back to yours. On the phone a
 - **Typing your own move works** when North can size it from what was typed. When it can't, it asks for the one thing it needs and never makes a number up.
 - **Pressing the button hands it over** and says when North will come back with how it turned out.
 - Timings: `tryIt` in [`motion-spec.js`](../source/src/motion-spec.js).
+
+### 4.5 Work that comes back with one question
+
+Ask for a deck and whoever makes it finishes everything they can, then returns to the same conversation with the thing itself and the one
+question only you can answer ([`latedeck.js` · `readOwner`](../source/src/latedeck.js), [`files.jsx` · `DeckCard`](../source/src/files.jsx)).
+- **The gap is drawn, not described.** The card is the slide it couldn't finish, with the hole in its headline ("Who calls Meridian's owner by
+  Friday?"). Your answer takes the question's place there and in the open deck, on `deck.name`, and the line never re-breaks.
+- **The chat bar says what it takes** ("Say a name, or "you pick"…"). A name, "me", or "you pick" answers it; an agent's name is turned down when a
+  person has to do it; anything else is a new question and the deck waits. "Actually, Caleb" changes it.
+- **Then one move:** Tell Heather, which writes the message for you to send.
+- A deal's slide is its ask, one a slide: who does what by when, then what it's worth, where it stands and what's in the way.
+- Asked from somewhere else, the note by Ask North brings you back to it, as a hand-off's report does.
 
 ## 5. Window sizes and devices
 

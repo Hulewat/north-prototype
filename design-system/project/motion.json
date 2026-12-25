@@ -187,7 +187,7 @@
     },
     {
       "key": "turn.leave",
-      "label": "What's on screen fades out",
+      "label": "What’s on screen fades out",
       "type": "easing",
       "duration": 0.18,
       "ease": [
@@ -200,7 +200,7 @@
     },
     {
       "key": "turn.arrive",
-      "label": "What's next fades in",
+      "label": "What’s next fades in",
       "type": "easing",
       "duration": 0.24,
       "ease": [
@@ -446,7 +446,7 @@
     },
     {
       "key": "hover.grace",
-      "label": "Charts: keep a bar's tooltip after leaving it (s)",
+      "label": "Charts: keep a bar’s tooltip after leaving it (s)",
       "type": "number",
       "value": 0.18,
       "min": 0,
@@ -1025,7 +1025,7 @@
     },
     {
       "key": "agents.dimOthers",
-      "label": "Team strip: other teams' opacity",
+      "label": "Team strip: other teams’ opacity",
       "type": "number",
       "value": 0.55,
       "min": 0.2,
@@ -1204,7 +1204,7 @@
     },
     {
       "key": "say.report",
-      "label": "The report back, after the last hand-off (s; the prototype's stand-in for the work landing)",
+      "label": "The report back, after the last hand-off (s; the prototype’s stand-in for the work landing)",
       "type": "number",
       "value": 8,
       "min": 3,
@@ -1666,7 +1666,7 @@
     },
     {
       "key": "chat.typeAnywhere",
-      "label": "Keys go into the open chat even when its field isn't focused",
+      "label": "Keys go into the open chat even when its field isn’t focused",
       "type": "boolean",
       "value": true,
       "targets": ".chat-shell"
@@ -1680,7 +1680,7 @@
     },
     {
       "key": "chat.obKeep",
-      "label": "First run: remember what's learned across reloads",
+      "label": "First run: remember what’s learned across reloads",
       "type": "boolean",
       "value": false,
       "targets": ".chat-shell"
@@ -1744,6 +1744,29 @@
       "max": 8000,
       "step": 100,
       "targets": ".chat-shell"
+    },
+    {
+      "key": "deck.name",
+      "label": "The name you say fills its slide",
+      "type": "easing",
+      "duration": 0.5,
+      "ease": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "targets": ".sd-own"
+    },
+    {
+      "key": "deck.back",
+      "label": "The deck comes back after (s, the prototype’s stand-in for making it)",
+      "type": "number",
+      "value": 7,
+      "min": 2,
+      "max": 30,
+      "step": 0.5,
+      "targets": ".sd-own"
     },
     {
       "key": "tryIt.count",
