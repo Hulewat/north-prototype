@@ -9,8 +9,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Dec 24 overnight) A deck you ask for is started and stays in the making: the prototype has no made deck to hand back. If Seth takes the idea in the
-  morning report (it comes back in the chat with the one thing it needs from you), build the late-stage deals deck from deals.js (six slides, a cover, an ask).
 - (Dec 24 overnight) The phone doesn't answer where a decision stands ("Is Sam moving back?" gets Outbound's chart; the desktop says it's waiting on you, in Your
   Day): the voice-intents answers (goals.jsx onIntent) only run on the desktop.
 - (Dec 24 overnight) Two kinds of apostrophe: about 940 curly and 260 straight in the words people read (agents.jsx, chat.jsx, agents-concept.jsx answers).

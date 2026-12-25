@@ -20,7 +20,8 @@ import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { Toggle } from "./settings.jsx";
-import { showFile } from "./files.jsx";
+import { showFile, DeckCard } from "./files.jsx";
+import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedeck.js";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
 import { TryIt, TryMove, TrySay } from "./tryit.jsx";
@@ -1236,8 +1237,13 @@ export function AgentSays({ m }) {
         </AnimatePresence></div>
     </motion.div>);
 }
+// an agent's line with something under it: the deck it made (files.jsx DeckCard), or the one thing to do next
+function AgentLine({ m, onAsk }) { const live = useRef(!m.seen).current, [on, setOn] = useState(!live), t = m.take ? m.take.t : "";
+  useEffect(() => { if (m.typing || on) return; const k = setTimeout(() => setOn(true), Math.min(1600, t.split(/\s+/).length * 30) + 240); return () => clearTimeout(k); }, [m.typing]);
+  return <div className="nmc-aline"><AgentSays m={m} />{!m.typing && on && <motion.div className="nmc-aline-x" initial={live ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease: EASE }}>
+    {m.deck ? <DeckCard phone /> : m.nextDone ? <span className="nmc-done">{m.next.ok}</span> : <button type="button" className="nmc-btn" onClick={() => { m.nextDone = true; onAsk && onAsk(m.next.q); }}>{m.next.button}</button>}</motion.div>}</div>; }
 function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, onRoutineEdit, onPlanDone }) {
-  if (m.agent) return <AgentSays m={m} />;
+  if (m.agent) return m.deck || m.next ? <AgentLine m={m} onAsk={onAsk} /> : <AgentSays m={m} />;
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
   // North's line, then its card: the words talk in as every North answer does (NorthAns: two at a time behind the caret), and the
@@ -1371,6 +1377,9 @@ const planBackM = (c, r) => { if (!r || !r.came || !r.came.length) return; const
   setTimeout(() => { landReport(r.came); postLater(c, { id: ++SEQ, report: r.came, fresh: true, t: reportLine(n) });
     if (CHATS.cur !== c.id || !LIVE.has(c.id)) toast(n === 1 ? "Here’s where the one you handed off stands" : `Here’s where the ${n} you handed off stand`,
       { l: "See", fn: () => dispatchEvent(new CustomEvent("north-m:open-chat", { detail: c.id })) }); }, SPEC.say[1].report[1][0] * 1000); };
+// the deck you asked for, back in this conversation with the one thing it needs from you (latedeck.js; desktop's deckBack)
+const deckBackM = (c, job) => setTimeout(() => { arrive(c.id); window.__northAgents && window.__northAgents.drop && window.__northAgents.drop(job); postLater(c, { id: ++SEQ, agent: "orin", deck: true, take: { t: READY } });
+  if (CHATS.cur !== c.id || !LIVE.has(c.id)) toast(`${LATE_FILE.t} is ready. Orin has one question`, { l: "See", fn: () => dispatchEvent(new CustomEvent("north-m:open-chat", { detail: c.id })) }); }, MADE_IN * 1000);
 // a message North sends for you: into the conversation you already have with them, or a new one; returns its id to open
 const PN_ = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
 export function sendToPeople(to, text, key) { const c = key && CONVS[key] ? CONVS[key]() : CHATS.list.find((x) => x.kind === "people" && x.people && x.people.length === to.length && to.every((k) => x.people.includes(PN_[k])))
@@ -1440,8 +1449,10 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   // the plan in this conversation, handed off: its card keeps where they are, and North comes back here with where they stand
   const onPlanDone = (m, r) => { setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, planDone: r, seen: true } : x))); planBackM(chat, r); };
   // a plan listening (asks.jsx PlanCard): the field says what to say to it, as desktop's does
-  const [planOn, setPlanOn] = useState(false);
+  const [planOn, setPlanOn] = useState(false), lateDeck = useLate();
   useEffect(() => { const f = (e) => setPlanOn(!!e.detail); addEventListener("north:plan", f); return () => removeEventListener("north:plan", f); }, []);
+  // a plan you went with, two weeks on (tryit.jsx): it comes back here as an answer does
+  useEffect(() => { const f = () => { const a = ANSWERS.tryLater; postLater(chat, { id: ++SEQ, turn: true, fresh: true, t: a.text, k: "tryLater", card: a.card, topic: a.topic }); }; /* and the chat goes to it */ addEventListener("north:try-later", f); return () => removeEventListener("north:try-later", f); }, []);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus(); }, 380); }, []);
   // on a phone the keyboard says when it's coming (the moment you tap, before the field has focus), so the home steps aside
@@ -1456,6 +1467,9 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // changed land under it (needs-voice.js planEdit; typed, only the plan takes a yes)
     if (!about && chat.kind !== "people") { window.__northFromChat = true; let r = null; try { r = sayToList(q0); } finally { window.__northFromChat = false; }
       if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, fresh: true, t: r }]); return; } }
+    // the deck's one question: what you type is read as its answer first (latedeck.js)
+    { const r = !about && chat.kind !== "people" ? readOwner(q0, chat.id) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }]); if (r.fill) setTimeout(r.fill, 500);
+        setTimeout(() => postLater(chat, { id: id + 0.5, agent: "orin", take: { t: r.text }, next: r.tell || null }), r.fill ? 1100 : 700); return; } }
     // "take care of these": what was on screen when you said it (stashed by the page you said it on), as a plan to check
     // "what do I need to do today?" is the same plan, said as the day (Your Day's counts), never the old stack of calls
     if (!about && chat.kind !== "people") { const day = !TAKE.test(q0) && TODAY.test(q0), pl = takePlan(q0) || (TAKE.test(q0) || day ? planNow() : null);
@@ -1476,7 +1490,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (!about && MAKE.test(q0)) { startQuestions(q0); return; }
     // asked to make a deck, a doc or a visual with nobody named: whoever makes those starts it, as on desktop (agents-concept.jsx makeAsk)
     const mk = !about && !agentsIn(q0).length && window.__northAgents && window.__northAgents.make ? window.__northAgents.make(q0) : null;
-    if (mk) { mk.start(); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: mk.task }, { id: id + 0.5, agent: mk.ag, take: { t: mk.text.replace(/, and I’ll tell you here when it’s done\.$/, ". You can watch it in Work.") }, typing: true }]);
+    if (mk) { const job = mk.start(), id = ++SEQ; if (mk.brings) deckBackM(chat, job); setMsgs((M) => [...M, { id, me: true, t: q0, topic: mk.task }, { id: id + 0.5, agent: mk.ag, take: { t: mk.brings ? mk.text : mk.text.replace(/, and I’ll tell you here when it’s done\.$/, ". You can watch it in Work.") }, typing: true }]);
       setTimeout(() => { setMsgs((M) => M.map((x) => (x.id === id + 0.5 ? { ...x, typing: false } : x))); setBusy(false); }, 900); return; }
     const named = AGENT_IDS.filter((id) => new RegExp(`(^|[^a-z])@?${id}\\b`, "i").test(q0)), talky = TALKY.test(q0), group = GROUP.test(q0);
     // two or more agents tagged (or named, asked to talk) always talk it over with each other, whatever the words
@@ -1632,7 +1646,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const firstDone = msgs.some((m) => m.turn && !m.working);
   const building = msgs.some((m) => m.build && !m.done);
   const conv = chat.kind === "people" ? [`Message ${chat.people.join(" and ")}…`] : chat.kind === "sync" ? (msgs.some((m) => m.handback) ? ["Tell Orin what to change…"] : ["Jump in, or @ an agent…"]) : null;
-  const phs = conv ? conv : planOn ? ["Say who does what…"] : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
+  const phs = conv ? conv : planOn ? ["Say who does what…"] : lateDeck.made && lateDeck.chat === chat.id && !lateDeck.who ? ["Say a name, or “you pick”…"] : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
     : firstDone && !AT.used ? ["Type @ to bring in an agent…", "Ask North anything…", "@Riley what should we plan for?", "Convene the team on the plan"]
     : ["Ask North anything…", "Why is Outbound behind?", "@Calvin which accounts are at risk?", "Convene the team on the plan"];
   // closing a chart: measure the card where it sits now and fold into that, so the box lands exactly on it (no hop at the end)
