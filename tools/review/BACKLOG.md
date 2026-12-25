@@ -114,8 +114,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so. Make it purple like the rows above?
-- (Dec 25 overnight) Tonight's branch carries yesterday's three (the deck that comes back with one question, the plan two weeks on, the phone's list that stays open): "ship overnight" ships them together.
+- (Dec 25, found making RevOps purple) Customer Value's Q4 renewals draw "At risk" in salmon (teams.jsx KINDS_REN, and its tooltip). The rule says salmon is a target and at risk is berry. Make it berry, on desktop and phone?
+Answered Dec 25 (closed, live in v57): RevOps' Data to fix is all purple; the deck with one question, the plan two weeks on and the phone's open list ship.
 Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
 Answered Dec 23 (closed): More's Teams lose their bare scores; the system Overview's Ask North tile is Chat, without K.
 Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine

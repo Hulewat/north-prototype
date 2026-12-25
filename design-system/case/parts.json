@@ -1963,7 +1963,7 @@
       "lead": "",
       "items": [
         "**Navy:** the primary action.",
-        "**Salmon:** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, \"keep it on\" the charts).",
+        "**Salmon:** a target, or something live. Never to mark one row out from its neighbours: a list of one kind of thing is one colour (Seth, Dec 25: RevOps' \"Channels with no spend entered\" goes purple). A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, \"keep it on\" the charts).",
         "**Berry (`--alert` #9b1b5a):** behind, late, at risk; the only red, and month-over-month down.",
         "**Sea (`--teal` #098486):** ahead or hit; good news only, and month-over-month up."
       ]

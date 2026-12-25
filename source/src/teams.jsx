@@ -780,12 +780,12 @@ function DataHealth() {
   return (
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">Data to fix · {total} records</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14)); // as many ticks as it's a share of the most, as the phone draws it: a square root made 47 look like a third of 312 (overnight, Dec 25)
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14)); // as many ticks as it's a share of the most, as the phone draws it: a square root made 47 look like a third of 312 (overnight, Dec 25). All one purple: coral is a target's colour (Seth, Dec 25)
        
         return <div key={x.l} {...mvp(x.m)} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
           <span>{x.l}</span>
-          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.kind === "channel" ? CORAL : C.purple, borderColor: "transparent" } : null} />)}</span>
-          <b style={{ color: figFor(x.kind === "channel" ? CORAL : C.purple) }}>{x.n}</b></div>; })}</div>
+          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: C.purple, borderColor: "transparent" } : null} />)}</span>
+          <b style={{ color: figFor(C.purple) }}>{x.n}</b></div>; })}</div>
       <p className="tm-under">Channel spend is real (empty in the marketing dashboard). Deal and contact counts are sample until HubSpot is connected.</p>
     </section>
   );

@@ -161,7 +161,7 @@ function Own({ dept, onDraft }) {
       <Rows title={`Renewals at risk · ${risk.length}`} sub="Still to come this quarter, biggest first" rows={risk} all={v} onDraft={onDraft} i={0} />
       <Chart title={`Q4 renewals · ${total} customers`} sub="Each week’s renewals, by how healthy the account is. Sample spread" cols={renCols()} hi={top} ticks={[0, top / 2, top]} now={NOW} keys={KINDS_REN.map((k) => [k.l, k.col])} onPick={(w, e) => showView(renewalView(w), e && e.currentTarget)} i={1} /></>; }
   if (dept === "RevOps") return <>
-    <Ticks title={`Data to fix · ${ISSUES.reduce((a, x) => a + x.n, 0)} records`} sub="Channel spend is real; deal and contact counts are sample" rows={ISSUES} col={(x) => (x.kind === "channel" ? C.coral : C.purple)} viewOf={healthView} i={0} />
+    <Ticks title={`Data to fix · ${ISSUES.reduce((a, x) => a + x.n, 0)} records`} sub="Channel spend is real; deal and contact counts are sample" rows={ISSUES} col={C.purple} viewOf={healthView} i={0} />
     <Rows title="Where the numbers come from" rows={SYSTEMS} onDraft={onDraft} i={1} />
     <Rows title={`Asked of RevOps · ${REQUESTS.length}`} rows={REQUESTS} onDraft={onDraft} i={2} /></>;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} onDraft={onDraft} i={0} />;

@@ -6,9 +6,9 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **970 changes** (merges aside): 218 up to the Dec 2 handoff and 752 since. 622 of them are in the
+Since Nov 18, main has taken **990 changes** (merges aside): 218 up to the Dec 2 handoff and 772 since. 633 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
-**Dec 24, 2026**.
+**Dec 25, 2026**.
 
 **How to use this page.** It tells you what's new and where to look. It is not the spec. That is
 [`HANDOFF.md`](../HANDOFF.md), rewritten from the code on Dec 18 and kept honest by `tools/review/doccheck.js`. The why behind
@@ -129,7 +129,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 22 | 34 | the quieter shell (#18): Chat, More's pop-out, search in the middle, groups that fold; Your Day down to what needs you; the drawer from below; the ranked list in order of money; v52: the sidebar folds in 0.3s and restyles far less (no bare `:has()`: the build refuses one), Your Day's list sits in the ask bar's box, 16px under it, and the hand-off card comes alive with soft clouds of its own blues when you point at it or North listens (`shell.html` `.ho-lt`, `motion-spec` `turn.side`, `say.sweep`); v53: a message's bubble is as wide as its words, desktop and phone (`snug.jsx`) |
 | Dec 23 | 43 | how North answers (#19); a call you can try (#20); bars that take a target per month (`tgt` as a list); the month calendar on its lines (`.mg-calc-v .mg-mo`: two things shared the name `.mg-mo`); Set aside says so in the toast, with Undo; one style per line on Company Health; the phone's chat bar on the keyboard; swapping a move shows only that move; charts you can drag on the phone without opening the menu; a clicked row lets go of its hover (`hover.js`) |
 | Dec 24 | 12 | work that comes back (#21); on the phone a move's list stays open while you try one scenario after another; small charts' tooltip stacked (`.tip-compact`); "Ask North" is the only wording; ARR's bars start at $0 everywhere, Paying accounts is a line; By channel and Pipeline by stage draw the money beside them; ahead is teal on the team pages too (`health.jsx` `inkFor`); the team pages' tiles stand on the page's edge; Company Health shows all seven numbers at 1024 (two were a pixel wide); every field you write in grows (`grow.jsx`); "make a deck of…" starts one, wherever you say it (`agents-concept.jsx` `makeAsk`); a name in the question wins (`chat.jsx` `namedAnswer`); a phone chart's tip stays on the screen |
-| Dec 25 | 9 | overnight: what you type on an iPhone is understood (both apostrophes, `lib.js` `curl`, `smartType`); a number asked by name and what a number means are answered (`chat.jsx` `numberSaid`, `meaning`); a note to someone is written to them (`asks.jsx` `noteOn`); your calendar, a person and a file answer by name on both (`meetings.jsx` `meetingSaid`, `goals.jsx` `waitingFrom`); the phone says where a decision stands; a level you hold has no pace dot; tick lists are true to their numbers; small tiles whole at 360 and 375; `behaviors/` now covers the calls you can try, and eleven unused files are gone |
+| Dec 25 | 18 | overnight: what you type on an iPhone is understood (both apostrophes, `lib.js` `curl`, `smartType`); a number asked by name and what a number means are answered (`chat.jsx` `numberSaid`, `meaning`); a note to someone is written to them (`asks.jsx` `noteOn`); your calendar, a person and a file answer by name on both (`meetings.jsx` `meetingSaid`, `goals.jsx` `waitingFrom`); the phone says where a decision stands; a level you hold has no pace dot; tick lists are true to their numbers; small tiles whole at 360 and 375; `behaviors/` now covers the calls you can try, and eleven unused files are gone; RevOps' Data to fix is one purple (salmon is only a target) |
 
 ## The checks
 
