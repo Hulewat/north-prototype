@@ -100,7 +100,7 @@ const LOOK = () => { const out = [];
 
 // what has to be used to be seen. phone and desk are run apart (lint.js: `chat` runs the phone's, `desk` the desktop's)
 const IPHONE = () => require('playwright').devices['iPhone 15'];
-const ASKS = ['Why is Outbound behind?', 'Where does ARR land this year?', 'Where is Sales behind?', 'Show me my newest accounts', 'Simulate a path to $40M', 'Should we move Sam back to Outbound?', 'How many AEs should we hire?', 'Which renewals are at risk?', 'What do I need to do today?'];
+const ASKS = ['What’s our NRR?', 'Why is Outbound behind?', 'Where does ARR land this year?', 'Where is Sales behind?', 'Show me my newest accounts', 'Simulate a path to $40M', 'Should we move Sam back to Outbound?', 'How many AEs should we hire?', 'Which renewals are at risk?', 'What do I need to do today?'];
 const TRIES = [['Simulate a path to $40M', 'the plan'], ['Should we move Sam back to Outbound?', 'moving Sam'], ['How many AEs should we hire?', 'how many AEs']];
 
 // each place says what it found as soon as it's looked at, so a run cut short still told you something
@@ -158,7 +158,7 @@ async function fields(b, URL, phone) { const res = list(); const LONG = 'Follow 
       await c.close(); res.push([`${phone ? 'phone' : 'desk 1440'} / writing, ${nm}`, [...bad]]); } return res; }
 
 // 72. on the phone a chart answers a finger drawn along it, both ways, and the menu stays shut (Seth, Dec 23: "I can't interact with the chart on mobile")
-async function fingers(b, URL) { const res = list(); const HS = ['#dashboard', '#dashboard > a tile', '#dashboard > a goal', '#company-health', '#company-health > a tile', '#arr-movement', '#dept-sales', '#dept-marketing', '#dept-onboarding', '#dept-customer-value', '#dept-revops', '#dept-product-eng', ...TRIES.map((x) => x[0]), ...ASKS.slice(0, 3)];
+async function fingers(b, URL) { const res = list(); const HS = ['#dashboard', '#dashboard > a tile', '#dashboard > a goal', '#company-health', '#company-health > a tile', '#arr-movement', '#dept-sales', '#dept-marketing', '#dept-onboarding', '#dept-customer-value', '#dept-revops', '#dept-product-eng', ...TRIES.map((x) => x[0]), ...ASKS.slice(0, 4), 'How’s Felix ARR doing?'];
     for (const h0 of HS.filter((x) => !process.env.LINT_AT || x.includes(process.env.LINT_AT))) { const [h, into] = h0.split(' > '); const [c, q] = await open(b, URL, true, 393, h[0] === '#' ? h : ''), bad = new Set(), cdp = await c.newCDPSession(q); if (h[0] !== '#') await askIt(q, true, h, 7500); if (into) { await q.locator(into === 'a goal' ? '.mhm-goal' : '.mhm-key').nth(into === 'a goal' ? 0 : 1).click({ force: true }).catch(() => {}); await q.waitForTimeout(1900); }
       const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y })) });
       const n = await q.evaluate(() => { let i = 0; for (const e of document.querySelectorAll('.mo-plot, .try-read, .try-pull, .nmc-plot, .nmc-card svg, .arrc svg, .mhd-chart svg')) { const r = e.getBoundingClientRect(); if (r.width < 220 || r.height < 20 || !e.getClientRects().length || e.closest('[aria-hidden=true]') || e.closest('[data-l72]') || e.querySelector('[data-l72]')) continue; e.setAttribute('data-l72', i++); } return i; });

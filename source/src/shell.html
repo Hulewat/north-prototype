@@ -7211,6 +7211,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-seg-on { position: absolute; inset: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
 .mhd-chart { position: relative; z-index: 2; } /* its tooltip sits over the lens switch, never under it */
 .mhd-chart .tip { z-index: 5; }
+.mhd-chart.nmc-page { margin-top: 8px; padding-bottom: 16px; } /* a tile's chart in an answer: its key keeps off the card's edge */
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mhd-range { display: flex; margin: -6px 0 -4px; } /* the Monthly chart's window, on the page's edge, with the chart it sets: its 44px tap height eats into the gaps, so its words sit ~20px under the number and ~14 over the chart */
 .mhd-chart .mo-key { justify-content: center; flex-wrap: wrap; gap: 8px 16px; padding-left: var(--ax, 44px); margin-top: 10px; } /* centred under the plot, as every chart's key is (Seth, Dec 16) */

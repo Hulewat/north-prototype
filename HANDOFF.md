@@ -492,6 +492,7 @@ One product, laid out for the room it has. Resizing never moves you: a window na
 - **A note to someone** ("Draft a note to Jordan about Brightline", "Write Paul a note about the deck") is a message card to them, written from where that account or lane
   stands ([`asks.jsx` · `noteOn`](source/src/asks.jsx)); in the product, from your data. With nothing to go on the card is empty and North asks what to say.
 - **Asked for a number by name,** North answers with it (`chat.jsx` `numberSaid`), and asked what one means, with its definition and where it stands (`meaning`).
+  The number brings its own tile's chart, on the phone too (`mhome.jsx` fills `lib.js` `PAGE_CHART`); opened full, its months sit under it.
   "Is Sam moving back?" is answered from the decision itself on both surfaces (`goals.jsx` `standing`).
   "What's my next meeting?", "When's board prep?" and "What did I miss?" come from the calendar (`meetings.jsx` `meetingSaid`); how a person is doing says what they're waiting on you for first.
 - **Both apostrophes.** iPhones type the curly one. Every pattern that reads what people write takes ' and ’; typed text becomes the curly one as you type (`lib.js` `smartType`), a voice or a

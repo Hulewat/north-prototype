@@ -12,13 +12,13 @@ import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
-import { METRICS, DOC_BOARD, LensChart, LensKey, moverList, rangesFor } from "./App.jsx";
+import { METRICS, CH_METRICS, DOC_BOARD, LensChart, LensKey, moverList, rangesFor } from "./App.jsx";
 import { Pick } from "./mhealth.jsx";
 import { CH, channelView } from "./teams.jsx";
 import { showView } from "./files.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx, DescTip } from "./visuals.jsx";
-import { C, bezier } from "./lib.js";
+import { C, bezier, PAGE_CHART } from "./lib.js";
 import { PHOTOS } from "./photos.js";
 import { useLayerOn, roleOf, useHierarchy } from "./hz.js";
 
@@ -126,6 +126,11 @@ export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
 function TileChart({ m, lens, range }) { const p = usePlay(T.build * 1.45, T.buildDelay + 120); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} range={range} /></GeoCtx.Provider></MotionCtx.Provider>; }
+// the same chart in the chat, when a number is asked for by name (mchat.jsx PAGE_CHART): its card, its months behind it when opened full
+const chOf = (id) => CH_METRICS.find((x) => x.id === id);
+PAGE_CHART.render = (id) => { const m = chOf(id); return m ? <><TileChart m={m} lens="monthly" range="6" /><LensKey m={m} lens="monthly" /></> : null; };
+PAGE_CHART.card = (id) => { const m = chOf(id), S = m && m.series; if (!S || !S.vals) return null; const MO = ["May", "June", "July", "August", "September", "October so far"], f = S.valFmt || S.fmt;
+  return { kind: "page", id, title: m.label, sub: `Last 6 months · ${m.foot}`, big: m.value, more: { cols: ["Month", m.label], rows: S.vals.map((v, i) => [MO[i], f(v)]).reverse(), note: m.desc } }; };
 // (num: the number, under the tabs and over the chart it's drawn from: Seth, Dec 16)
 function Lenses({ m, onAsk, num }) {
   const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);

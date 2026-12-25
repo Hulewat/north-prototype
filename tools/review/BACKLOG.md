@@ -9,8 +9,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Dec 25 overnight) On the phone a number asked by name ("What's our NRR?") is words only; the desktop draws its chart under it. mhome.jsx's TileChart is the chart to use: hand it to the
-  chat's card (mchat.jsx DeskViz) for a card of kind "page", and give its expand the tile's own page.
 - (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so.
 - (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
 - (Dec 24 overnight) north-turns --all, 204 opens and closes: 8 findings, all of the known kinds (one long first frame): a picked conversation snaps 7-8px

@@ -10,7 +10,7 @@ import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN, meetingPrep, meetingSaid } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { C, SERIES, figFor, keepDates, curl } from "./lib.js";
+import { C, SERIES, figFor, keepDates, curl, PAGE_CHART } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -256,7 +256,8 @@ export function ViewActs({ title, c }) { const [w, setW] = useState(false), card
     <button type="button" aria-label={w ? "Watching" : "Watch"} aria-pressed={w} className={w ? "is-on" : ""} onClick={() => { setW(!w); toast(w ? "Stopped watching" : "Watching. North posts in your chat when it moves"); }}><Ico k="watch" /></button></span>; }
 
 function DeskViz({ c }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><div className="nmc-desk">{c.kind === "table" ? <TableCard c={c} rich /> : <VizPlot c={c} p={p} />}</div></MotionCtx.Provider>; }
-const Plot = ({ c, onAsk, full }) => c.kind === "try" ? <TryIt k={c.try} phone /> : c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
+// kind "page": a company number asked for by name brings its own tile's chart (mhome.jsx draws it), as the desktop's answer does
+const Plot = ({ c, onAsk, full }) => c.kind === "page" ? <div className="mhd-chart nmc-page">{PAGE_CHART.render && PAGE_CHART.render(c.id)}</div> : c.kind === "try" ? <TryIt k={c.try} phone /> : c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
 
 // the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
 const Big = ({ c, full }) => (
@@ -467,7 +468,7 @@ const tC = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 // and what's inside holds the middle, rather than everything sliding toward the top-left corner as the box widens
 const mid = (F, W) => (F && Math.abs(F.l + F.w / 2 - W / 2) < 3 ? " is-mid" : "");
 export function Full({ k, c, onAsk, onClose, from }) {
-  const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
+  const m = c.more || {}, f = FULL[k] || (c.kind === "page" ? { rowsTitle: "By month", val: 1 } : null) || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
   const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = false; // one language: nothing travels on its own; the page cascades in, headline first
   const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
@@ -1518,7 +1519,8 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
-    const p0 = (!about && (meaning(q0) || numberSaid(q0) || meetingSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const num = !about && !meaning(q0) ? numberSaid(q0) : null, numCard = num && num.id && PAGE_CHART.card ? PAGE_CHART.card(num.id) : null;
+    const p0 = (!about && (meaning(q0) || num || meetingSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;
@@ -1552,7 +1554,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (decHit) {
       const rec = decHit.opts.find((o) => o.rec) || decHit.opts[0];
       land({ t: `${decHit.t}. ${(decHit.sit || "").split(/(?<=\.)\s/)[0]} ${nameOf(decHit.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. It’s waiting on your call.`, openDec: decHit.k, decWho: nameOf(decHit.who) }, 1400); return; }
-    land(scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here’s where things stand.") }, scripted || lk ? 2200 : 1200);
+    land(numCard ? { t: num.text, card: numCard } : scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here’s where things stand.") }, scripted || lk || numCard ? 2200 : 1200);
   };
   // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
   const take = (m, ag) => { const id = ++SEQ;

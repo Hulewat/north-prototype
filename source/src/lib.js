@@ -134,6 +134,8 @@ export const curl = (t) => (typeof t === "string" ? t.replace(/(\w)'/g, "$1’")
 export const smartType = () => addEventListener("beforeinput", (e) => { const el = e.target; if (e.data !== "'" || e.inputType !== "insertText" || e.isComposing) return;
   const at = el.selectionStart, before = typeof el.value === "string" && at != null ? el.value.slice(at - 1, at) : (() => { const s = getSelection(), n = s && s.anchorNode; return n && n.nodeType === 3 ? n.data.slice(s.anchorOffset - 1, s.anchorOffset) : ""; })();
   if (/\w/.test(before)) { e.preventDefault(); document.execCommand("insertText", false, "’"); } }, true);
+// a tile's chart, for the phone's chat to draw in an answer: mhome.jsx fills it in (the two files import each other, so it lives here)
+export const PAGE_CHART = { render: null, card: null };
 export const lerp = (a, b, t) => a + (b - a) * t;
 
 // cubic-bezier solver, so DialKit easing curves drive per-element motion

@@ -481,7 +481,7 @@ export function numberSaid(q) { const t = String(q || "").trim(), m = t && NUMS.
     if (r.length > 1) { const one = ([ln, x]) => { const g = (x[4] || "").match(/^(pace|target|ceiling) (.+)$/); return `${x[1]} in ${ln}${g ? ` against a ${g[2]} ${g[1]}` : ""}`; }, L = r.map(one), N = r[0][1][0];
       return { steps: [`Pulling ${N}`], text: `${N} is ${L.slice(0, -1).join(", ")}, and ${L[L.length - 1]}.`, card: null, topic: N, follow: [] }; }
     const ex = explainFor({ title: r[0][1][0], lane: r[0][0], k: "chart", t: r[0][1][0] }); return { ...ex, explain: false, text: ex.text.split(/\n\n+/).slice(0, 2).join("\n\n"), card: null, topic: r[0][1][0] }; }
-  return { steps: [`Pulling ${m[1]}`, "Checking it against target", "Finding what moved it"], text: LEADS[m[0]].slice(0, 2).join("\n\n"), card: chatCardFor({ title: m[1] }, m[0]), topic: m[1], follow: [] }; }
+  return { steps: [`Pulling ${m[1]}`, "Checking it against target", "Finding what moved it"], text: LEADS[m[0]].slice(0, 2).join("\n\n"), card: chatCardFor({ title: m[1] }, m[0]), topic: m[1], follow: [], id: m[0] }; }
 function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
   { const mn = !quote && (meaning(q) || numberSaid(q)); if (mn) return mn; }
