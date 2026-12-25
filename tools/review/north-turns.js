@@ -9,6 +9,7 @@
 //   - settles: comes to rest, then moves again (more than 1.5px), or starts moving long after the click (a late reflow).
 // What you see of a region is its opacity, how much of it is uncovered (a page that grows by its clip, a file sliding out
 // from under the conversation's edge) and whether something opaque sits over it (the chat over the page, a page-sized file).
+// (a width this machine draws too slowly to judge an 8px glide at says so in a note)
 // Day: 1024 and 2560. --all (overnight): every width from 1024 to 2560 and every conversation and file in the chat.
 //   node tools/review/north-turns.js [url] [--w 1024,2560] [--all] [--only <name part>]
 const { chromium } = require("playwright");
@@ -152,6 +153,12 @@ const watch = ({ act, ms }) => new Promise((res) => {
     const rowsOf = (g) => q.evaluate(`(${ROWS})(${JSON.stringify(g)}).map((e) => e.textContent.trim().replace(/\\d+$/, "").slice(0, 24))`);
     const has = (sel) => q.evaluate((s) => !!document.querySelector(s), sel);
     await q.goto(URL); await q.waitForTimeout(5000);
+    // what one drawn frame costs this machine at this width, from an 8px glide of the page with nothing else going on. There's no graphics chip here, so at
+    // 2560 a frame takes 100 to 140ms and a 240ms glide gets two of them: it reads as a snap, or as starting late, whatever the page does (overnight, Dec
+    // 25: weeks of "conversation snaps 7px at 2560" were this; the page's own scripts were 60ms in all). Those two are notes there; every other finding counts
+    const drawn = await q.evaluate(async () => { const e = document.querySelector(".chat-shell.is-full .chat-list") || document.querySelector(".main > .scroll"), f = []; if (!e) return 0;
+      for (let i = 0; i < 4; i++) { const m = e.animate([{ transform: "translateY(8px)", opacity: 0.99 }, { transform: "none", opacity: 1 }], 240); await m.ready; let l = performance.now(); while (m.playState === "running") { await new Promise(requestAnimationFrame); if (i) f.push(performance.now() - l); l = performance.now(); } await new Promise((r) => setTimeout(r, 250)); }
+      f.sort((x, y) => x - y); return Math.round(f[f.length >> 1] || 0); });
     // pages from the sidebar: the chat (where North opens) to a page, page to page, and back to the chat over a page
     await run("Ask North › Dashboard", nav("Dashboard"));
     await run("Dashboard › Work", nav("Work"));
@@ -211,6 +218,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
       await run(`${what} › Esc`, esc, 1400); await q.waitForTimeout(400); }
     errs.forEach((e) => bad.push(`${W}px page error: ${e}`));
     await q.close();
+    if (drawn > 60) { const soft = bad.filter((x) => x.startsWith(`${W}px `) && /snaps \d+px in one frame|starts moving late/.test(x)); if (soft.length) { soft.forEach((x) => bad.splice(bad.indexOf(x), 1)); console.log(`  note: this machine takes ${drawn}ms to draw a frame at ${W}, so ${soft.length} short glide${soft.length > 1 ? "s" : ""} can't be judged here: ${soft.map((x) => x.replace(/^\d+px /, "").replace(/: .*/, "")).filter((x, i, l) => l.indexOf(x) === i).join("; ")}`); } }
     { const mine = bad.filter((x) => x.startsWith(`${W}px `)); console.log(`${W}px done in ${Math.round((Date.now() - t0) / 1000)}s · ${mine.length ? mine.length + " findings" : "clean"}`); mine.forEach((x) => console.log("  " + x)); t0 = Date.now(); } // each width as it finishes, with its time (overnight Dec 19: a cut-off --all printed nothing)
   }
   await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " findings" : "every region moves with the rest, and nothing moves once it's seen"}`); process.exit(bad.length ? 1 : 0);

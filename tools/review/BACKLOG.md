@@ -11,9 +11,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## To fix
 - (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so.
 - (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
-- (Dec 24 overnight) north-turns --all, 204 opens and closes: 8 findings, all of the known kinds (one long first frame): a picked conversation snaps 7-8px
-  (1024 once, 2560 twice) or starts late (2560 twice), its title stalls 153ms at 1024, Company Health 9px at 1440, and "a conversation › Ask North: composer
-  snaps 386px" at 2560 for the second time (Dec 22 was the first): look at that one next. case-turns, case-motion, case-align at 1024 and 2560: clean.
+- (Dec 25 overnight) north-turns' short glides at 1920 and 2560 (a picked conversation, Company Health, Ask North's bar): it was the checker's machine, not North. It has no graphics chip, so one
+  drawn frame at 2560 takes 100 to 180ms and a 240ms glide gets two of them; the page's own scripts are 60ms in all (traced). Painting the conversation ahead of its arrival made it 200ms later and
+  changed nothing (tried, reverted). The check measures that cost at each width now and says what it can't judge. The older items below about 2560 (6 to 8px snaps, late starts, long first frames) are
+  the same thing unless Seth sees one on his own monitor: close them then.
+- (Dec 25 overnight) lint desk at 1920, once, with the films recording beside it: a click on Sales' people menu as it opened fell through. Twelve tries alone, at three moments, on both builds: never. Watch.
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
