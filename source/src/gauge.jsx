@@ -25,7 +25,7 @@ export function gaugeOf([l, v, note = ""]) {
 export const gaugesIn = (doc) => { const kv = (doc.body || []).find(([k]) => k === "kv"); return kv ? kv[1].map(gaugeOf).filter(Boolean) : []; };
 
 function Ring({ g, i, p, on, dim, setOn }) {
-  const [org, setOrg] = useState(0), f = clamp(g.f, 0, 1), lit = Math.round(f * N), col = g.f < 0.5 ? C.coral : C.purple;
+  const [org, setOrg] = useState(0), f = clamp(g.f, 0, 1), lit = Math.round(f * N), col = g.f < 0.5 ? C.alert : C.purple; // under half of pace is behind: berry, never the target's salmon (Seth, Dec 25)
   const pct = `${Math.round(g.f * 100)}%`;
   const move = (e) => { const b = e.currentTarget.getBoundingClientRect(), s = b.width / (2 * VB);
     const dx = (e.clientX - b.left) / s - VB, dy = (e.clientY - b.top) / s - VB;

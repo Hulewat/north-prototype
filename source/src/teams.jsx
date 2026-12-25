@@ -268,9 +268,9 @@ const MILES = [
 const Q0 = new Date(2026, 9, 1), QDAYS = 92, Q_TODAY = 27, qd = (i) => { const x = new Date(Q0); x.setDate(x.getDate() + i); return x; };
 const qlab = (i) => qd(i).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // ================================================================== Customer Value: renewals this quarter, by week
-// Q4's renewals by working day, filled by health (healthy teal, watch purple, at risk coral). About 1,400 customers on annual
+// Q4's renewals by working day, filled by health (healthy purple, watch lilac, at risk berry: coral is a target's; Seth, Dec 25). About 1,400 customers on annual
 // terms is five or six renewals a working day; sample spread. Brightline's 30 seats renew Nov 14, at risk
-const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.purple }, { k: "watch", l: "Watch", col: "#c3b5ee" }, { k: "risk", l: "At risk", col: CORAL }];
+const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.purple }, { k: "watch", l: "Watch", col: "#c3b5ee" }, { k: "risk", l: "At risk", col: C.alert }];
 const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay(), parts = {}; if (w === 0 || w === 6) return { i, parts, named: null };
   const n = 3 + Math.round(rnd(i + 40) * 5), risk = rnd(i + 50) > 0.72 ? 1 : 0, watch = rnd(i + 60) > 0.5 ? 1 + Math.round(rnd(i + 61)) : 0;
   const named = i === 44 ? { k: "retplan", t: "Brightline, 30 seats" } : null; // Nov 14
@@ -282,7 +282,7 @@ const RWEEKS = Array.from({ length: 13 }, (_, w) => { const days = RDAYS.slice(w
 const renCols = () => { const NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
   return RWEEKS.map((w, i) => ({ parts: [[w.ok, KINDS_REN[0].col], [w.watch, KINDS_REN[1].col], [w.risk, KINDS_REN[2].col]], lab: qlab(w.from), tip: {
     eyebrow: `${qlab(w.from)}–${qlab(w.to)}${i === NOW ? " · this week" : ""}`, title: `${w.ok + w.watch + w.risk} renewals`,
-    rows: [{ c: KINDS_REN[0].col, k: "Healthy", v: String(w.ok) }, { c: KINDS_REN[1].col, k: "Watch", v: String(w.watch) }, { c: KINDS_REN[2].col, k: "At risk", v: String(w.risk), vc: w.risk ? CORAL : undefined }] } })); };
+    rows: [{ c: KINDS_REN[0].col, k: "Healthy", v: String(w.ok) }, { c: KINDS_REN[1].col, k: "Watch", v: String(w.watch) }, { c: KINDS_REN[2].col, k: "At risk", v: String(w.risk), vc: w.risk ? C.alert : undefined }] } })); };
 function Renewals() {
   const total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
   const top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;

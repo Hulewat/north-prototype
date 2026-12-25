@@ -96,6 +96,11 @@ const LOOK = () => { const out = [];
   // Paying accounts were 1px wide, so the page showed five numbers of seven)
   { const thin = [...document.querySelectorAll('.mtile, .card, .kslot, .scard')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 90 && r.height > 90 && getComputedStyle(e).display !== 'none' && r.top < innerHeight * 6; }).slice(0, 2);
     for (const e of thin) out.push(`85 a card ${Math.round(e.getBoundingClientRect().width)}px wide: "${(e.textContent || String(e.className)).slice(0, 30)}"`); }
+  // 94. salmon is a target, so nothing that's behind or at risk wears it: not a key's square, not a figure (Seth, Dec 25: "go purple" on RevOps' last row, then
+  // berry for Q4 renewals' At risk; the same mistake was in the Q4 pipeline's 23%)
+  { const co = (c) => /^rgba?\(255, 114, 92/.test(c || ''); for (const e of document.querySelectorAll('body *')) { const t = own(e); if (!t || t.length > 12 || !vis(e)) continue; const s = getComputedStyle(e), ink = e instanceof SVGElement ? s.fill : s.color;
+      if (/^\d+(\.\d+)?%$/.test(t) && co(ink)) out.push(`94 a figure in the target's salmon (behind is berry): ${name(e)}`);
+      if (/^(at risk|behind|late|over)$/i.test(t)) { const sw = [e.previousElementSibling, e.firstElementChild, e.parentElement && e.parentElement.firstElementChild].find((x) => x && x !== e && x.getBoundingClientRect().width < 24); if (co(ink) || (sw && co(getComputedStyle(sw).backgroundColor))) out.push(`94 "${t}" is keyed in the target's salmon (it's berry): ${name(e)}`); } } }
   return [...new Set(out)]; };
 
 // what has to be used to be seen. phone and desk are run apart (lint.js: `chat` runs the phone's, `desk` the desktop's)

@@ -115,7 +115,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- (Dec 25, found making RevOps purple) Customer Value's Q4 renewals draw "At risk" in salmon (teams.jsx KINDS_REN, and its tooltip). The rule says salmon is a target and at risk is berry. Make it berry, on desktop and phone?
+Answered Dec 25 (closed, live in v58): at risk and behind are berry in Q4 renewals and the Q4 pipeline report.
 Answered Dec 25 (closed, live in v57): RevOps' Data to fix is all purple; the deck with one question, the plan two weeks on and the phone's open list ship.
 Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
 Answered Dec 23 (closed): More's Teams lose their bare scores; the system Overview's Ask North tile is Chat, without K.
