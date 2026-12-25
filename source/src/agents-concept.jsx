@@ -763,7 +763,7 @@ function naMatch(q, msgs = [], all = msgs) {
       facts: [`standing order: when ${rl.cond}, ${AG[rl.ag].n} will ${low}`, rl.known && `${L} is at ${rl.now}% of pace now`, rl.met ? "the condition is already true, so the job started now" : "the condition is not met yet, so nothing started"].filter(Boolean), jobs: [] }; }
   // 0b. how Fello defines a number ("how do we count Booked ARR?", "what counts as a held demo?"): Fia, from the definitions
   //     Company Health already carries. Only definition questions: "what's our Booked ARR?" still gets the number.
-  if (/how (do|does|did) (we|you|fello) (count|define|measure|calculate)|\bdefin(e|ed|ition|itions)\b|what counts as|what does .+ mean|meaning of|how is .+ (counted|calculated|measured|defined)|what('s| is) the definition/i.test(q)) {
+  if (/how (do|does|did) (we|you|fello) (count|define|measure|calculate)|\bdefin(e|ed|ition|itions)\b|what counts as|what does .+ mean|meaning of|how is .+ (counted|calculated|measured|defined)|what(['’]s| is) the definition/i.test(q)) {
     const norm = (t) => t.toLowerCase().replace(/[–-]/g, " ").replace(/\s+/g, " "), qn = norm(q).replace(/\bheld demos?\b/, "demo held").replace(/\bdemos? held\b/, "demo held");
     // the closest name: the whole name in the question wins; otherwise its base ("Booked ARR") plus the most of its qualifier ("Outbound")
     const score = (k) => { const [b0, ...r0] = k.split(" – "), n = norm(k), base = norm(b0), q2 = norm(r0.join(" ")).split(" ").filter((w) => w.length > 2);
@@ -817,7 +817,7 @@ function naMatch(q, msgs = [], all = msgs) {
   // 4. asking about the agents' work or your own: answered from the jobs
   const workQ = isAsk(q) && (agN && /\b(working on|work|doing|your plate|plate|breakdown|busy|up to|status|got going|have going|done today)\b/i.test(q) /* whole words: "month" isn't "on", "pacing" isn't "going" */
     || /\b(i|me|my)\b/i.test(q) && /(need to do|on me|waiting on me|should i|my plate|to ?do)/i.test(q)
-    || PEOPLE.some(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q)) && /(got going|working on|on (his|her|their) plate|up to|doing|done today|numbers|tracking|status|how('?s| is| are))/i.test(q));
+    || PEOPLE.some(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q)) && /(got going|working on|on (his|her|their) plate|up to|doing|done today|numbers|tracking|status|how(['’]?s| is| are))/i.test(q));
   if (workQ) { const b = briefOf(q, jobs, "all"), person = PEOPLE.find(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q));
     const chat = agN ? `${AG[agN].n}’s work` : person ? `${person[0]}’s work` : "What needs you";
     return { ...b, ag: agN || b.ag, chat }; }
@@ -844,8 +844,8 @@ async function naSteer(id, note) {
     th.splice(ins, 0, `Working in your note: ${note.length > 60 ? note.slice(0, 60) + "…" : note}`);
     return { ...x, think: th, notes: [...(x.notes || []), note], steered: true, prog: Math.min(0.97, (k + 1.04) / (n0 + 1)) }; }));
   const sm = NA.sm || window.__northAgents?.sm;
-  if (sm) try { const r = await sm.json([`You are ${AG[j.ag].n}, an AI teammate at Fello, partway through this job: "${j.t}". You're on: "${thoughtNow(j) || "the first step"}".`,
-    `Your manager just sent this note while you work: "${note}"`, `Reply in one short plain sentence, first person, saying what you'll change. Never add numbers, names or facts that aren't in the note or the job.`,
+  if (sm) try { const r = await sm.json([`You are ${AG[j.ag].n}, an AI teammate at Fello, partway through this job: "${j.t}". You’re on: "${thoughtNow(j) || "the first step"}".`,
+    `Your manager just sent this note while you work: "${note}"`, `Reply in one short plain sentence, first person, saying what you’ll change. Never add numbers, names or facts that aren’t in the note or the job.`,
     `Reply with JSON only: {"text": "<your sentence>"}`].join("\n"), { modelTier: "quick", cache: false });
     if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
   return steerLocal(j, note); }
@@ -879,8 +879,8 @@ if (typeof window !== "undefined") window.__northAgents = {
   // a question about a job, answered by whoever's doing it, from what the job holds (never adds facts)
   async ask(id, q) { const j = naJobs().find((x) => x.id === id); if (!j) return null; const now = thoughtNow(j) || stepTxt(j) || "";
     const sm = NA.sm || window.__northAgents?.sm;
-    if (sm) try { const r = await sm.json([`You are ${AG[j.ag].n}, an AI teammate at Fello, working on this job: "${j.t}". You're on: "${now}". What you've found so far: ${(j.think || []).join(" ")}`,
-      `Your manager asks: "${q}"`, `Answer in one or two short plain sentences, first person. Use only what's above; never add numbers, names or facts that aren't there.`, `Reply with JSON only: {"text": "<your answer>"}`].join("\n"), { modelTier: "quick", cache: false });
+    if (sm) try { const r = await sm.json([`You are ${AG[j.ag].n}, an AI teammate at Fello, working on this job: "${j.t}". You’re on: "${now}". What you’ve found so far: ${(j.think || []).join(" ")}`,
+      `Your manager asks: "${q}"`, `Answer in one or two short plain sentences, first person. Use only what’s above; never add numbers, names or facts that aren’t there.`, `Reply with JSON only: {"text": "<your answer>"}`].join("\n"), { modelTier: "quick", cache: false });
       if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
     return j.st === "done" ? "It’s done. Tell me what to change and I’ll bring back a new version." : now ? now : "I haven’t started yet. It’s next in line."; },
   // a job as the chat's thread needs it: who owns it, its lane (what questions on it are about), where it is, what came out
@@ -1451,7 +1451,7 @@ function Peek({ j, D, ps, x, y, side = "r", thread, say, onOpen, onEnter, onLeav
 // "Orin, give me a breakdown", "what has Caleb got today", "catch me up". Answered from the jobs themselves (so every number is
 // real), as a short sentence and the few jobs that matter, right above the bar. Esc or click away and it's gone.
 const isAsk = (t) => { const x = t.trim().replace(/^(hey|ok|okay|so)\b[,\s]*/i, "").replace(/^@?(orin|riley|calvin)\b[,:\s]*/i, "").replace(/^(can you|could you|please)\s+/i, "");
-  return /\?\s*$/.test(x) || /^(what|what's|whats|how|why|who|where|when|is|are|did|does|has|have|give me|show|tell me|summar|break ?down|catch me up|anything|status|update|walk me through|can i|could i|may i|let me|let's see|i want to see|i'd like to see|i would like to see|pull up|list)\b/i.test(x); };
+  return /\?\s*$/.test(x) || /^(what|what['’]s|whats|how|why|who|where|when|is|are|did|does|has|have|give me|show|tell me|summar|break ?down|catch me up|anything|status|update|walk me through|can i|could i|may i|let me|let['’]s see|i want to see|i['’]d like to see|i would like to see|pull up|list)\b/i.test(x); };
 let PERSONS_ = null;
 const PERSONS = () => PERSONS_ || (PERSONS_ = (() => { const m = new Map();
   Object.entries(OWNERS).forEach(([lane, o]) => o.split(/\s*\/\s*/).forEach((full) => { const k = full.trim().split(" ")[0], li = LANE_N.indexOf(lane); const e = m.get(k) || { n: k, full: k, ls: [] }; if (full.length > e.full.length) e.full = full.trim(); if (li >= 0 && !e.ls.includes(li)) e.ls.push(li); m.set(k, e); }));
@@ -1466,7 +1466,7 @@ const ing = (t) => { const w = t.split(" ")[0]; return ING[w] ? ING[w] + t.slice
 const qt = (t) => `“${t.replace(/\?$/, "")}”`;
 function briefOf(q, jobs, scope) {
   const L = jobs.filter((j) => !j.arch && inS(j, scope)), ql = q.toLowerCase();
-  const ag = IDS.find((id) => new RegExp(`\\b${id}\\b`).test(ql) && !/^(orin|riley|calvin)\b[,:\s]/i.test(q.trim()) || new RegExp(`\\b(${id})('s|s)?\\b.*\\b(work|doing|on|plate|breakdown|done)`).test(ql));
+  const ag = IDS.find((id) => new RegExp(`\\b${id}\\b`).test(ql) && !/^(orin|riley|calvin)\b[,:\s]/i.test(q.trim()) || new RegExp(`\\b(${id})(['’]s|s)?\\b.*\\b(work|doing|on|plate|breakdown|done)`).test(ql));
   const asked = IDS.find((id) => new RegExp(`^@?${id}\\b`, "i").test(q.trim()));
   const who = ag || asked;
   const person = PEOPLE.find(([n]) => new RegExp(`\\b${n.toLowerCase()}\\b`).test(ql));
@@ -1515,7 +1515,7 @@ async function voiceOf(sm, b, q, hist = [], jobs = []) {
   if (!sm) return b.text; const a = AG[b.ag];
   const conv = hist.slice(-8).map((m) => (m.who === "you" ? `User: ${m.text}` : `${AG[m.who]?.n || "Agent"}: ${m.text}`)).join("\n");
   const mine = jobs.filter((j) => !j.arch && (j.ag === b.ag || (j.with || []).includes(b.ag))).slice(0, 14).map((j) => `${j.t} (${j.st === "need" ? "needs the user" : j.st === "run" ? stepTxt(j) : j.st})`);
-  const prompt = [b.ag === "north" ? `You are North, Fello's company copilot. You see every team's numbers and everything the agents (Orin, Riley, Calvin, Marco, Fia) are doing, and you answer for the whole company.` : `You are ${a.n}, the ${a.role} agent in North at Fello, talking with a colleague in a quick chat.`,
+  const prompt = [b.ag === "north" ? `You are North, Fello’s company copilot. You see every team’s numbers and everything the agents (Orin, Riley, Calvin, Marco, Fia) are doing, and you answer for the whole company.` : `You are ${a.n}, the ${a.role} agent in North at Fello, talking with a colleague in a quick chat.`,
     conv ? `The conversation so far:\n${conv}` : "", `They just said: "${q}"`,
     `Reply as ${a.n}, first person, like a sharp colleague in a chat: warm, direct, plain words, 1 to 2 short sentences, under 40 words. Sound like a person, not a status report: leave out step counts and team names unless they asked for them. No lists, no markdown, no greetings. If they ask you to do something, say plainly what you’ll do.`,
     `Use only these facts and keep every number and job name exactly as written; never invent numbers, names or dates:`, `- ${[...b.facts.filter(Boolean), ...mine.map((x) => `job: ${x}`)].join("\n- ")}`,
@@ -1867,8 +1867,8 @@ async function askAgent(sm, ag, jobs, thread, q, job) {
   const conv = thread.filter((m) => m.text && !m.pending).slice(-6).map((m) => `${m.who === "you" ? "User" : a.n}: ${m.text}`).join("\n");
   const prompt = [
     `You are ${a.n}, the ${a.role} agent in North, the company workspace at Fello. Answer as ${a.n}, first person: plain, specific, warm but brief. 1–3 sentences, under 55 words. No lists, no markdown.`,
-    `Only use facts from the jobs below; never invent numbers, names or dates. If asked what you're doing, name the jobs and where they stand.`,
-    job ? `The user is looking at one job and is steering it: ${JSON.stringify(brief(job))}. Say plainly what you'll change and when.` : "",
+    `Only use facts from the jobs below; never invent numbers, names or dates. If asked what you’re doing, name the jobs and where they stand.`,
+    job ? `The user is looking at one job and is steering it: ${JSON.stringify(brief(job))}. Say plainly what you’ll change and when.` : "",
     `Your jobs right now: ${JSON.stringify(mine)}`,
     conv ? `Conversation so far:\n${conv}` : "",
     `User: ${q}`,

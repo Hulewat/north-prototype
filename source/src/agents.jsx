@@ -27,77 +27,77 @@ const T = (t, src) => ({ t, src });
 export const TAKES = {
   outbound: {
     orin: T("Move Sam back to Outbound on Monday. His pre-Oct 14 rate was $7.5K a day, and the demo list he left still has 14 open prospects.", "HubSpot · Outbound lane"),
-    riley: T("Do it. Sam's comp is about $9K a month wherever he sits; the only question is where his time earns more, and Outbound is $443.6K behind while Inbound is ahead.", "Plan · GTM comp"),
-    calvin: T("One flag: Inbound is carrying the month at 128% of pace. If Sam leaves it, watch Inbound's demo held rate; it's already 50.7% against a 60% target.", "HubSpot · Inbound lane"),
-    synth: "All three say move Sam back, and nobody thinks the cost is the issue. Calvin's caveat is the one to watch: Inbound's demo held rate could slip.\n\nYours to decide: move Sam now, or give Inbound a week to show it can hold without him.",
+    riley: T("Do it. Sam’s comp is about $9K a month wherever he sits; the only question is where his time earns more, and Outbound is $443.6K behind while Inbound is ahead.", "Plan · GTM comp"),
+    calvin: T("One flag: Inbound is carrying the month at 128% of pace. If Sam leaves it, watch Inbound’s demo held rate; it’s already 50.7% against a 60% target.", "HubSpot · Inbound lane"),
+    synth: "All three say move Sam back, and nobody thinks the cost is the issue. Calvin’s caveat is the one to watch: Inbound’s demo held rate could slip.\n\nYours to decide: move Sam now, or give Inbound a week to show it can hold without him.",
     suggest: ["riley", "what moving an SDR costs"],
   },
   year: {
-    orin: T("Outbound is the lever we control. Back to pace, it's worth about $680K by Dec 31.", "HubSpot · pace"),
-    riley: T("Even with all three levers we land at $40.08M, $50K over plan. That's no margin: one slipped deal and we miss.", "Plan · year-end forecast"),
-    calvin: T("The forecast doesn't count the downside: $1.98M of ARR is flagged at risk. Losing a tenth of it erases the expansion lever.", "Account health"),
-    synth: "They agree Outbound comes first. They differ on how safe the plan is: Riley sees no margin, and Calvin sees churn risk that isn't in Orin's numbers.\n\nYours to decide: commit to the three levers, or find a fourth as a cushion.",
+    orin: T("Outbound is the lever we control. Back to pace, it’s worth about $680K by Dec 31.", "HubSpot · pace"),
+    riley: T("Even with all three levers we land at $40.08M, $50K over plan. That’s no margin: one slipped deal and we miss.", "Plan · year-end forecast"),
+    calvin: T("The forecast doesn’t count the downside: $1.98M of ARR is flagged at risk. Losing a tenth of it erases the expansion lever.", "Account health"),
+    synth: "They agree Outbound comes first. They differ on how safe the plan is: Riley sees no margin, and Calvin sees churn risk that isn’t in Orin’s numbers.\n\nYours to decide: commit to the three levers, or find a fourth as a cushion.",
     suggest: ["calvin", "the churn risk in it"],
   },
   lanes: {
-    orin: T("Start with New Business: it's $140K behind, and one good week closes it. Outbound is the hard one.", "HubSpot · lanes"),
+    orin: T("Start with New Business: it’s $140K behind, and one good week closes it. Outbound is the hard one.", "HubSpot · lanes"),
     riley: T("By dollars, Outbound is half the gap ($444K of $864K). Fixing New Business first feels good but moves less.", "Plan · lane targets"),
-    calvin: T("Expansion's $280K is a win-rate problem, not a pipeline one. It's a sales-process fix, and it takes the longest.", "HubSpot · Expansion lane"),
+    calvin: T("Expansion’s $280K is a win-rate problem, not a pipeline one. It’s a sales-process fix, and it takes the longest.", "HubSpot · Expansion lane"),
     synth: "They disagree on order: Orin would take the quick win, Riley the biggest dollars. Calvin adds that Expansion is slow either way.\n\nYours to decide: the quick win this week, or everyone on Outbound.",
     suggest: ["riley", "what the gap costs"],
   },
   nrr: {
     orin: T("Two of the four quiet accounts have open expansion conversations. A QBR could turn the risk into upside.", "HubSpot · SMB"),
-    riley: T("The four renew for $168K combined. That's half a point of NRR on its own.", "Billing · renewals"),
-    calvin: T("Brightline cut seats in the app this week. It's the most likely to churn, so start there.", "Product usage"),
-    synth: "All three say book the QBRs now. Calvin's usage data sets the order: Brightline first.\n\nYours to decide: who runs the Brightline call.",
+    riley: T("The four renew for $168K combined. That’s half a point of NRR on its own.", "Billing · renewals"),
+    calvin: T("Brightline cut seats in the app this week. It’s the most likely to churn, so start there.", "Product usage"),
+    synth: "All three say book the QBRs now. Calvin’s usage data sets the order: Brightline first.\n\nYours to decide: who runs the Brightline call.",
     suggest: ["calvin", "how these accounts use it"],
   },
   arr: {
-    orin: T("October's $1.60M came mostly from Northwind's expansion and two new logos. That mix won't repeat every month.", "HubSpot · closed won"),
-    riley: T("We need about $2.14M a month for two months. Nothing this year says that's normal: plan for $38.94M, push for $40M.", "Plan · forecast"),
-    calvin: T("Felix ARR is the fastest-growing part of the number and it's on pace. It's the part I'd lean on.", "Product · Felix ARR"),
-    synth: "Riley wants to plan for $38.94M, and Orin thinks October's mix was lucky. All three agree $40M needs more than the current rate.\n\nYours to decide: which number you commit to the board.",
+    orin: T("October’s $1.60M came mostly from Northwind’s expansion and two new logos. That mix won’t repeat every month.", "HubSpot · closed won"),
+    riley: T("We need about $2.14M a month for two months. Nothing this year says that’s normal: plan for $38.94M, push for $40M.", "Plan · forecast"),
+    calvin: T("Felix ARR is the fastest-growing part of the number and it’s on pace. It’s the part I’d lean on.", "Product · Felix ARR"),
+    synth: "Riley wants to plan for $38.94M, and Orin thinks October’s mix was lucky. All three agree $40M needs more than the current rate.\n\nYours to decide: which number you commit to the board.",
     suggest: ["riley", "what to plan for"],
   },
   winrate: {
-    orin: T("Put an exec sponsor on every deal over $50K. That's where we lose.", "HubSpot · lost deals"),
+    orin: T("Put an exec sponsor on every deal over $50K. That’s where we lose.", "HubSpot · lost deals"),
     riley: T("The top 10 open deals are worth $1.4M. Lifting their win rate from 31.9% to 45% is worth about $180K.", "Plan · expansion"),
     calvin: T("Accounts with low product usage lose at twice the rate. Check their health before you sponsor them.", "Account health"),
     synth: "They agree on sponsors for the big deals. Calvin adds a filter: sponsor the healthy accounts first.\n\nYours to decide: which execs take which deals.",
     suggest: ["calvin", "which accounts can be won"],
   },
   logos: {
-    orin: T("It's win rate, not volume: 310 demos held, 19.9% converting.", "HubSpot · New Business"),
+    orin: T("It’s win rate, not volume: 310 demos held, 19.9% converting.", "HubSpot · New Business"),
     riley: T("New logos average $25.0K, 122% of target. Fewer but bigger logos softens the miss.", "Billing · new logos"),
-    calvin: T("This month's new logos are activating Felix faster than last quarter's, so the ones we win are sticking.", "Product · activation"),
+    calvin: T("This month’s new logos are activating Felix faster than last quarter’s, so the ones we win are sticking.", "Product · activation"),
     synth: "They agree the count will miss. Riley and Calvin both say the quality is up.\n\nYours to decide: chase the count, or protect deal size.",
     suggest: ["riley", "what the miss is worth"],
   },
   demo: {
     orin: T("The drop is in demos Outbound booked after Oct 14. Inbound demos convert as usual.", "HubSpot · demos"),
-    riley: T("Each point of win rate is worth about $77K of new ARR a month at today's demo volume.", "Plan · New Business"),
+    riley: T("Each point of win rate is worth about $77K of new ARR a month at today’s demo volume.", "Plan · New Business"),
     calvin: T("Lost demos skew to companies that never tried the product. A trial before the demo could help.", "Product · trials"),
-    synth: "Orin and Calvin see different causes: who booked the demo, and whether the prospect tried the product. Riley puts a price on each point.\n\nYours to decide: fix Outbound's booking quality, or add trials first.",
+    synth: "Orin and Calvin see different causes: who booked the demo, and whether the prospect tried the product. Riley puts a price on each point.\n\nYours to decide: fix Outbound’s booking quality, or add trials first.",
     suggest: ["calvin", "what lost prospects tried"],
   },
   exp: {
     orin: T("Nine deals are past their close date, $212K together. Chase those first.", "HubSpot · Expansion"),
     riley: T("Even all nine leave us $68K short of pace. The win rate has to come up too.", "Plan · expansion"),
-    calvin: T("Northwind's second team is the largest, and they're already heavy users. It's the safest close.", "Product usage"),
-    synth: "They agree: chase the nine, starting with Northwind. Riley warns that alone won't close the gap.\n\nYours to decide: who owns each of the nine.",
+    calvin: T("Northwind’s second team is the largest, and they’re already heavy users. It’s the safest close.", "Product usage"),
+    synth: "They agree: chase the nine, starting with Northwind. Riley warns that alone won’t close the gap.\n\nYours to decide: who owns each of the nine.",
     suggest: ["calvin", "which of the nine will close"],
   },
   ttv: {
-    orin: T("Slow onboarding delays expansion: customers don't buy more before they reach ten handoffs.", "HubSpot · Expansion"),
+    orin: T("Slow onboarding delays expansion: customers don’t buy more before they reach ten handoffs.", "HubSpot · Expansion"),
     riley: T("A week faster to value pulls roughly $40K of expansion into this quarter.", "Plan · expansion"),
-    calvin: T("23 of 82 activations haven't imported contacts. They take 31 days to ten handoffs; the rest take 14.", "Product · activation"),
+    calvin: T("23 of 82 activations haven’t imported contacts. They take 31 days to ten handoffs; the rest take 14.", "Product · activation"),
     synth: "Everyone points at the first integration and contact import.\n\nYours to decide: a product fix, or a customer-success push this month.",
     suggest: ["calvin", "where new customers get stuck"],
   },
   scenario: {
     orin: T("Outbound back to pace is the one I can promise. The other two depend on deals already in flight.", "HubSpot · pace"),
-    riley: T("$50K over plan is a thin margin. I'd want a fourth lever before calling it.", "Plan · forecast"),
+    riley: T("$50K over plan is a thin margin. I’d want a fourth lever before calling it.", "Plan · forecast"),
     calvin: T("Watch the $1.98M at risk. One churned account undoes the margin.", "Account health"),
     synth: "They agree the plan works on paper and that Outbound matters most. Riley and Calvin both say the margin is too thin.\n\nYours to decide: commit now, or find a fourth lever first.",
     suggest: ["riley", "how much margin the plan has"],
@@ -107,14 +107,14 @@ TAKES.draft = TAKES.outbound;
 // anything else (a chart you pointed at, an older thread): each agent from its own lane
 // Marco and Fia, when you bring them in on something with no take written for them: their own lane's angle, no numbers
 const ALSO = (topic) => ({
-  marco: T(`On the marketing side, I'd look at what feeds ${topic}: which campaigns and webinars bring in the leads behind it.`, "HubSpot · Inbound lane"),
+  marco: T(`On the marketing side, I’d look at what feeds ${topic}: which campaigns and webinars bring in the leads behind it.`, "HubSpot · Inbound lane"),
   fia: T(`From the knowledge base: I can lay out how we define the numbers behind ${topic}, so everyone reads them the same way.`, "Fello knowledge base"),
 });
 export const takesFor = (key, topic) => ({ ...ALSO(topic), ...takes0(key, topic) });
 const takes0 = (key, topic) => (SEAT_TAKES[getWho()] || {})[key] || TAKES[key] || {
-  orin: T(`From the growth side, ${topic} moves with pipeline. I'd check what Outbound and Inbound booked this week before anything else.`, "HubSpot"),
+  orin: T(`From the growth side, ${topic} moves with pipeline. I’d check what Outbound and Inbound booked this week before anything else.`, "HubSpot"),
   riley: T(`In dollars, ${topic} matters for the year-end forecast. I can run what it changes against the $40.03M plan.`, "Plan"),
-  calvin: T(`On the customer side, I'd check whether ${topic} lines up with account health and product usage.`, "Account health"),
+  calvin: T(`On the customer side, I’d check whether ${topic} lines up with account health and product usage.`, "Account health"),
   synth: `Each of them looks at ${topic} from their own lane, and none of them sees a problem the others would argue with.\n\nYours to decide: which lane to dig into first.`,
   // every answer can bring someone in: whoever's lane the subject sits in
   suggest: /renew|account|churn|nrr|grr|customer|usage|onboard/i.test(topic || "") ? ["calvin", "the accounts behind it"]
@@ -131,22 +131,22 @@ const SEAT_TAKES = {
     outbound: {
       orin: T("The quickest fix runs through you. Before Oct 14 you were booking $7.5K a day on Outbound, and the demo list you left still has 14 open prospects.", "HubSpot · Outbound lane"),
       riley: T("Outbound is $443.6K behind while Inbound is ahead, so your time earns more on Outbound right now.", "Plan · lane targets"),
-      calvin: T("One flag: Inbound is carrying the month at 128% of pace. If you move, watch Inbound's demo held rate; it's already 50.7% against a 60% target.", "HubSpot · Inbound lane"),
-      synth: "All three think your time earns more on Outbound. Calvin's caveat is the one to watch: Inbound's demo held rate could slip.\n\nWhether you move back is waiting on leadership's approval.",
+      calvin: T("One flag: Inbound is carrying the month at 128% of pace. If you move, watch Inbound’s demo held rate; it’s already 50.7% against a 60% target.", "HubSpot · Inbound lane"),
+      synth: "All three think your time earns more on Outbound. Calvin’s caveat is the one to watch: Inbound’s demo held rate could slip.\n\nWhether you move back is waiting on leadership’s approval.",
       suggest: ["calvin", "what moving costs Inbound"],
     },
   },
 };
 const SEAT_HUDDLE = {
-  sam: { outbound: { lead: "riley", t: "We think your time earns more on Outbound right now. Before Oct 14 you were booking $7.5K a day there, your demo list still has 14 open prospects, and Outbound is $443.6K behind while Inbound is ahead.\n\nCalvin pushed back on one thing: Inbound is carrying the month at 128% of pace, and its demo held rate is already 50.7% against 60%.\n\nWhether you move back is waiting on leadership's approval." } },
+  sam: { outbound: { lead: "riley", t: "We think your time earns more on Outbound right now. Before Oct 14 you were booking $7.5K a day there, your demo list still has 14 open prospects, and Outbound is $443.6K behind while Inbound is ahead.\n\nCalvin pushed back on one thing: Inbound is carrying the month at 128% of pace, and its demo held rate is already 50.7% against 60%.\n\nWhether you move back is waiting on leadership’s approval." } },
 };
 const HUDDLE_OUT = {
-  outbound: { lead: "riley", t: "We landed on moving Sam back to Outbound on Monday. His pre-Oct 14 rate was $7.5K a day, and his demo list still has 14 open prospects. Cost isn't the question: his comp is about $9K a month wherever he sits, and Outbound is $443.6K behind while Inbound is ahead.\n\nCalvin pushed back on one thing: Inbound is carrying the month at 128% of pace, and its demo held rate is already 50.7% against 60%. He'll watch that rate once Sam moves.\n\nYours to decide: move Sam now, or give Inbound a week to show it can hold without him.", decide: /sam|outbound/i },
-  year: { lead: "riley", t: "We agree Outbound comes first: back to pace it's worth about $680K by Dec 31. Where we split is margin. With all three levers we land at $40.08M, $50K over plan, and Calvin sees $1.98M flagged at risk that isn't in that forecast. Losing a tenth of it erases the expansion lever.\n\nYours to decide: commit to the three levers, or find a fourth as a cushion.", decide: /sam|outbound/i },
-  lanes: { lead: "riley", t: "It's slipping most in Outbound: $444K of the $864K gap, about half. Orin would start with New Business, $140K behind and closable in one good week. I'd put the effort where the dollars are. Calvin says Expansion's $280K is a win-rate problem, so it's slow whichever we pick.\n\nYours to decide: the quick win this week, or everyone on Outbound.", decide: /sam|outbound/i },
-  nrr: { lead: "riley", t: "All three of us say book the QBRs now. The four quiet accounts renew for $168K combined, half a point of NRR on its own. Calvin's usage data sets the order: Brightline cut seats this week, so it goes first. Orin sees upside as well: two of the four have open expansion conversations.\n\nYours to decide: who runs the Brightline call." },
-  arr: { lead: "riley", t: "Plan for $38.94M, push for $40M. We need about $2.14M a month for two months, and nothing this year says that's normal. Orin thinks October's $1.60M won't repeat: it came mostly from Northwind's expansion and two new logos. Calvin would lean on Felix ARR, the fastest-growing part of the number and on pace.\n\nYours to decide: which number you commit to the board." },
-  winrate: { lead: "riley", t: "Exec sponsors on every deal over $50K; that's where we lose. The top 10 open deals are worth $1.4M, and lifting their win rate from 31.9% to 45% is worth about $180K. Calvin adds a filter: low-usage accounts lose at twice the rate, so sponsor the healthy ones first.\n\nYours to decide: which execs take which deals." },
+  outbound: { lead: "riley", t: "We landed on moving Sam back to Outbound on Monday. His pre-Oct 14 rate was $7.5K a day, and his demo list still has 14 open prospects. Cost isn’t the question: his comp is about $9K a month wherever he sits, and Outbound is $443.6K behind while Inbound is ahead.\n\nCalvin pushed back on one thing: Inbound is carrying the month at 128% of pace, and its demo held rate is already 50.7% against 60%. He’ll watch that rate once Sam moves.\n\nYours to decide: move Sam now, or give Inbound a week to show it can hold without him.", decide: /sam|outbound/i },
+  year: { lead: "riley", t: "We agree Outbound comes first: back to pace it’s worth about $680K by Dec 31. Where we split is margin. With all three levers we land at $40.08M, $50K over plan, and Calvin sees $1.98M flagged at risk that isn’t in that forecast. Losing a tenth of it erases the expansion lever.\n\nYours to decide: commit to the three levers, or find a fourth as a cushion.", decide: /sam|outbound/i },
+  lanes: { lead: "riley", t: "It’s slipping most in Outbound: $444K of the $864K gap, about half. Orin would start with New Business, $140K behind and closable in one good week. I’d put the effort where the dollars are. Calvin says Expansion’s $280K is a win-rate problem, so it’s slow whichever we pick.\n\nYours to decide: the quick win this week, or everyone on Outbound.", decide: /sam|outbound/i },
+  nrr: { lead: "riley", t: "All three of us say book the QBRs now. The four quiet accounts renew for $168K combined, half a point of NRR on its own. Calvin’s usage data sets the order: Brightline cut seats this week, so it goes first. Orin sees upside as well: two of the four have open expansion conversations.\n\nYours to decide: who runs the Brightline call." },
+  arr: { lead: "riley", t: "Plan for $38.94M, push for $40M. We need about $2.14M a month for two months, and nothing this year says that’s normal. Orin thinks October’s $1.60M won’t repeat: it came mostly from Northwind’s expansion and two new logos. Calvin would lean on Felix ARR, the fastest-growing part of the number and on pace.\n\nYours to decide: which number you commit to the board." },
+  winrate: { lead: "riley", t: "Exec sponsors on every deal over $50K; that’s where we lose. The top 10 open deals are worth $1.4M, and lifting their win rate from 31.9% to 45% is worth about $180K. Calvin adds a filter: low-usage accounts lose at twice the rate, so sponsor the healthy ones first.\n\nYours to decide: which execs take which deals." },
 };
 const beat = (t) => { const s = (t || "").split(/(?<=[.:;])\s/)[0]; return s.length > 74 ? s.slice(0, 72).replace(/\s+\S*$/, "") + "…" : s; };
 // q: what you asked them (names stripped). The huddle opens on your question, and the report starts by answering it: your
@@ -156,12 +156,12 @@ export function huddleFor(key, topic, lead, ids, q = "") {
   // the written-out outcome needs everyone it names in the room; otherwise the lead gives its own read and the others', from their takes
   const HO = (SEAT_HUDDLE[getWho()] || {})[key] || HUDDLE_OUT[key], out = HO && HO.lead === lead && ids.length === 3 ? HO : null;
   const decideLine = ((tk.synth || "").match(/Yours to decide:[^\n]*/) || [""])[0];
-  const qq = (q || "").replace(/[?.!\s]+$/, "").trim(), isQ = /^(what|whats|what's|why|how|hows|how's|who|which|where|wheres|when|is|are|do|does|did|can|could|should|would|will|any)\b/i.test(qq);
+  const qq = (q || "").replace(/[?.!\s]+$/, "").trim(), isQ = /^(what|whats|what['’]s|why|how|hows|how['’]s|who|which|where|wheres|when|is|are|do|does|did|can|could|should|would|will|any)\b/i.test(qq);
   const asked = (!qq ? `You asked for our read on ${/^check /i.test(topic) ? "this" : topic.charAt(0).toLowerCase() + topic.slice(1)}.` : isQ ? `You asked “${qq.charAt(0).toUpperCase() + qq.slice(1)}?”` : /^(run|work|model|figure|check|compare|show|find|look|pull|simulate|test|build|plan|draft|write|list|rank|size|map|get|make|give|tell|explain|see)\b/i.test(qq) ? `You asked us to ${qq.charAt(0).toLowerCase() + qq.slice(1)}.` : `You asked us to work out ${qq}.`) + " Here’s where we landed.";
   const own = tk[lead].t.replace(/^From the knowledge base:\s*/i, "").replace(/^On the marketing side,\s*/i, "");
   const t = out ? out.t : [others.map((a) => `${AGENTS[a].n}: “${tk[a].t}”`).join("\n"), `From me: ${own[0].toLowerCase() + own.slice(1)}`, decideLine].filter(Boolean).join("\n\n");
   return {
-        transcript: [[lead, qq ? (isQ ? `They’re asking: “${qq.charAt(0).toUpperCase() + qq.slice(1)}?” What’s your read?` : `They want us to work out ${qq}. What’s your read?`) : `Quick one on ${/^(where|what|how|why|who)\b/i.test(topic) ? topic[0].toLowerCase() + topic.slice(1) : topic}. What's your read?`], ...order.map((a) => [a, tk[a].t])],
+        transcript: [[lead, qq ? (isQ ? `They’re asking: “${qq.charAt(0).toUpperCase() + qq.slice(1)}?” What’s your read?` : `They want us to work out ${qq}. What’s your read?`) : `Quick one on ${/^(where|what|how|why|who)\b/i.test(topic) ? topic[0].toLowerCase() + topic.slice(1) : topic}. What’s your read?`], ...order.map((a) => [a, tk[a].t])],
     text: t, asked, decide: out ? out.decide : null, src: order.map((a) => AGENTS[a].n).join(" · "),
   };
 }

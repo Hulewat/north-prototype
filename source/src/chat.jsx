@@ -10,7 +10,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
-import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES } from "./lib.js";
+import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, curl } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
 import { BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -50,7 +50,7 @@ const isTyping = (el) => !!el && (el.tagName === "INPUT" || el.tagName === "TEXT
 
 // small talk in a group chat: each of the crew answers in character (Orin deadpan, Calvin flashy, Riley impatient, Marco the
 // artist, Fia zen). The business matcher still wins whenever the ask names the business
-const OFF_RX = /dinner|lunch|breakfast|\beat\b|food|hungry|order (food|in|out|tonight|dinner|lunch|something)|should (i|we) order|takeout|take-out|pizza|sushi|tacos?|coffee|drinks?\b|weather|movie|film|to watch|tv show|\bgame\b|joke|birthday|vacation|holiday|weekend|music|song|playlist|recipe|restaurant|sports?|football|basketball|how are you|how('s| is) (your|it going)/i;
+const OFF_RX = /dinner|lunch|breakfast|\beat\b|food|hungry|order (food|in|out|tonight|dinner|lunch|something)|should (i|we) order|takeout|take-out|pizza|sushi|tacos?|coffee|drinks?\b|weather|movie|film|to watch|tv show|\bgame\b|joke|birthday|vacation|holiday|weekend|music|song|playlist|recipe|restaurant|sports?|football|basketball|how are you|how(['’]s| is) (your|it going)/i;
 const BIZ_RX = /arr|revenue|pipeline|outbound|inbound|deal|logo|nrr|grr|churn|renew|win rate|demo|plan\b|forecast|target|gap|behind|account|customer|expansion|sales|lane|quota|hir(e|ing)|budget|cost|margin|board|metric|number|chart|q4|sdr|lever|pace|goal|campaign|webinar|definition/i;
 const CHIT = {
   food: { orin: "Ramen. Extra egg. Don’t overthink it.", calvin: "Tacos. Al pastor, extra salsa. You’ll thank me.", riley: "Whatever gets there fastest. Thai, if they’re under 30 minutes.", marco: "Whichever place has the best-looking menu. Probably the Thai spot with the hand-drawn one.", fia: "Something warm. A big bowl of pho. I’ve got my juice box covered." },
@@ -59,13 +59,13 @@ const CHIT = {
   hi: { orin: "Fine. Busy. Good busy.", calvin: "Living the dream.", riley: "Busy. What do you need?", marco: "Covered in paint, so good.", fia: "Calm. You?" },
   any: { orin: "Not my lane, but I’d say yes.", calvin: "Say less. Do the fun one.", riley: "Pick one and move on.", marco: "Go with the one that looks better.", fia: "Breathe first, then decide." },
 };
-const CHIT_OPEN = { food: "Boss wants to know what to order tonight. Go.", watch: "Need something to watch tonight. Ideas?", weekend: "Weekend plans, quick.", hi: "Check-in from the boss. How's everyone?" };
+const CHIT_OPEN = { food: "Boss wants to know what to order tonight. Go.", watch: "Need something to watch tonight. Ideas?", weekend: "Weekend plans, quick.", hi: "Check-in from the boss. How’s everyone?" };
 const CHIT_PICK = { food: { orin: "ramen", calvin: "tacos", riley: "Thai", marco: "Thai", fia: "pho" }, watch: { orin: "something with subtitles", calvin: "a heist movie", riley: "anything under 90 minutes", marco: "something shot on film", fia: "a nature doc" },
   weekend: { orin: "doing nothing", calvin: "a rooftop", riley: "sleep then errands", marco: "a gallery hop", fia: "a long walk" } };
 const CHIT_WHY = { food: { orin: "It travels well.", calvin: "Nobody’s ever sad about tacos.", riley: "It’s the fastest.", marco: "Best menu, best food.", fia: "Warm and easy." },
   watch: { orin: "Trust me.", calvin: "Everyone likes a heist.", riley: "You’ll be in bed on time.", marco: "It’ll look great.", fia: "You’ll actually relax." },
   weekend: { orin: "You’ve earned it.", calvin: "Good views fix everything.", riley: "Then you’re free Sunday.", marco: "Then pizza.", fia: "Leave the phone." } };
-const chitKind = (s) => /dinner|lunch|breakfast|\beat\b|food|hungry|order|takeout|take-out|pizza|sushi|tacos?|coffee|drinks?\b|recipe|restaurant/i.test(s) ? "food" : /movie|film|watch|tv show/i.test(s) ? "watch" : /weekend|vacation|holiday/i.test(s) ? "weekend" : /how are you|how('s| is) (your|it going)/i.test(s) ? "hi" : "any";
+const chitKind = (s) => /dinner|lunch|breakfast|\beat\b|food|hungry|order|takeout|take-out|pizza|sushi|tacos?|coffee|drinks?\b|recipe|restaurant/i.test(s) ? "food" : /movie|film|watch|tv show/i.test(s) ? "watch" : /weekend|vacation|holiday/i.test(s) ? "weekend" : /how are you|how(['’]s| is) (your|it going)/i.test(s) ? "hi" : "any";
 
 // ------------------------------------------------------------------ answers (prototype data, same numbers as the pages)
 // Felix ARR added in October, on the designed line chart: added this month against the straight pace to what October needs ($1.51M)
@@ -86,16 +86,16 @@ const ANSWERS = {
       mark: { at: 13, label: "Oct 14 · 2 SDRs moved" },
       series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 8, 9],
       rowsTitle: "What closed", rows: [["New logos", 0.58, "58%"], ["Reactivated", 0.27, "27%"], ["Partner intros", 0.15, "15%"]],
-      tray: { title: "Put Outbound on Monday's agenda", sub: "North drafts the note for Caleb", button: "Draft the note", q: "Draft the Monday note for Caleb" } },
-    follow: ["Who's furthest behind?", "Compare to September", "What would close the gap?"],
+      tray: { title: "Put Outbound on Monday’s agenda", sub: "North drafts the note for Caleb", button: "Draft the note", q: "Draft the Monday note for Caleb" } },
+    follow: ["Who’s furthest behind?", "Compare to September", "What would close the gap?"],
   },
   year: {
     topic: "Path to $40M",
-    steps: ["Projecting Nov and Dec at October's rate", "Measuring the gap to the $40.03M plan", "Testing which lanes can close it"],
-    text: "At October's net new rate we land at $38.94M — 97% of plan, $1.09M short. Getting Outbound back to pace closes most of it; Expansion win rate gets the rest.",
-    card: { beside: ["Dashboard", "home"], pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October's rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
+    steps: ["Projecting Nov and Dec at October’s rate", "Measuring the gap to the $40.03M plan", "Testing which lanes can close it"],
+    text: "At October’s net new rate we land at $38.94M — 97% of plan, $1.09M short. Getting Outbound back to pace closes most of it; Expansion win rate gets the rest.",
+    card: { beside: ["Dashboard", "home"], pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October’s rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
       more: {
-        stats: [["Projected Dec 31", "$38.94M", "at October's rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
+        stats: [["Projected Dec 31", "$38.94M", "at October’s rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
         cols: ["Lever", "Owner", "Adds", "Needs", "Confidence"],
         rows: [["Outbound back to pace", "Caleb", "+$680K", "Sam back, and his lost demos followed up", "High"], ["Expansion win rate to 45%", "Heather", "+$300K", "Exec sponsor on the top 10", "Medium"], ["New logos on pace", "Sam", "+$160K", "Hold demo volume", "High"]],
         note: "Projection holds churn and downgrades at their 90-day average." },
@@ -104,13 +104,13 @@ const ANSWERS = {
     follow: ["What if Outbound stays flat?", "Show it by month", "Who owns each lever?"],
   },
   // calls you try before you make them (tryit.jsx): what each choice does and costs, and North's own pick only once you've tried one
-  tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October's rate", "Sizing the three moves", "Working out what each one takes"],
+  tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October’s rate", "Sizing the three moves", "Working out what each one takes"],
     text: "The plan today clears $40M by $50K, which is one slipped deal. Swap a move or add your own, and see what holds.",
     card: { kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." }, follow: [] },
   // the plan you went with, two weeks on: the same card, each move beside what you picked it for (tryit.jsx startLater)
   tryLater: { topic: "Getting to $40M", steps: ["Reading what each move has closed", "Projecting each one to Dec 31"], get text() { return laterText(); },
     card: { kind: "try", try: "later", title: "Getting to $40M, two weeks on", sub: "What each move you went with is on track to bring by Dec 31. Sample data." }, follow: [] },
-  trySam: { topic: "Move Sam back to Outbound", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
+  trySam: { topic: "Move Sam back to Outbound", steps: ["Reading Outbound since Oct 14", "Reading inbound’s pace", "Working out both ways"],
     text: "Outbound is $444K short of its target and Inbound is $280K over. Moving Sam back evens that out, and how far depends on what he books a day.",
     card: { kind: "try", try: "sam", title: "Move Sam back to Outbound", sub: "Each team against its target, today and by Dec 31. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
@@ -120,38 +120,38 @@ const ANSWERS = {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
     text: "Four of seven lanes are behind and three of them are in Sales. Outbound is the one pulling hardest; New Business is close enough that one good week fixes it.",
-    card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we'd miss by year-end. Outbound is half of it.",
+    card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we’d miss by year-end. Outbound is half of it.",
       parts: [["Outbound", 443.6, SERIES[0], "Caleb"], ["Expansion", 280, SERIES[1], "Heather"], ["New Business", 140, SERIES[2], "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"], restCol: SERIES[3],
       more: {
-        stats: [["Sales' share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
+        stats: [["Sales’ share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
         cols: ["Lane", "Owner", "Booked", "Pace", "Gap", "Since Sept"],
         rows: [["Outbound", "Caleb", "$130.2K", "$573.8K", "−$443.6K", "↘ 61%"], ["Expansion", "Heather", "$734.0K", "$1.01M", "−$280.0K", "↘ 12%"], ["New Business", "Sam", "$1.52M", "$1.66M", "−$140.0K", "↗ 4%"]],
-        note: "Gaps are October to date against the pace line, Sales lanes only. Year-end miss assumes November and December run at October's rate." },
+        note: "Gaps are October to date against the pace line, Sales lanes only. Year-end miss assumes November and December run at October’s rate." },
       tray: { title: "Add the three to Monday sync", sub: "Each with its owner and the gap", button: "Add to sync", q: "Add the three Sales lanes to Monday sync" } },
-    follow: ["Why is Outbound behind?", "What's working in Inbound?", "Path to $40M"],
+    follow: ["Why is Outbound behind?", "What’s working in Inbound?", "Path to $40M"],
   },
   nrr: {
     topic: "NRR dip in SMB",
-    steps: ["Reopening the SMB renewals thread", "Checking Jordan's book through Dec 31", "Matching renewals to last touch"],
-    text: "Picking this back up: Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month, 6 have a QBR booked, and 4 haven't had any contact in 60 days. Those 4 look like the three that churned in September.",
-    card: { pin: "chat:nrr", kind: "ticks", title: "SMB renewals due by Dec 31", sub: "Jordan's book · touched, booked, and gone quiet.", big: "38%", chip: ["down", "4 quiet for 60 days"],
+    steps: ["Reopening the SMB renewals thread", "Checking Jordan’s book through Dec 31", "Matching renewals to last touch"],
+    text: "Picking this back up: Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month, 6 have a QBR booked, and 4 haven’t had any contact in 60 days. Those 4 look like the three that churned in September.",
+    card: { pin: "chat:nrr", kind: "ticks", title: "SMB renewals due by Dec 31", sub: "Jordan’s book · touched, booked, and gone quiet.", big: "38%", chip: ["down", "4 quiet for 60 days"],
       more: {
-        stats: [["Renewals due", "29", "by Dec 31"], ["ARR up for renewal", "$612K", "Jordan's SMB book"], ["Quiet for 60 days", "4", "$160K ARR"], ["QBRs booked", "6", "of 29"]],
+        stats: [["Renewals due", "29", "by Dec 31"], ["ARR up for renewal", "$612K", "Jordan’s SMB book"], ["Quiet for 60 days", "4", "$160K ARR"], ["QBRs booked", "6", "of 29"]],
         cols: ["Account", "Renews", "ARR", "Last touch", "Signal"],
         rows: [["Brightline", "Nov 14", "$46K", "71 days ago", "Seats down 12%"], ["Copperleaf", "Nov 30", "$41K", "64 days ago", "No logins in 3 weeks"], ["Hartwell", "Dec 9", "$38K", "62 days ago", "—"], ["Ostara", "Dec 22", "$35K", "60 days ago", "Champion left"]],
-        note: "Renewals in Jordan's SMB book with no logged call, email or meeting in the last 60 days." },
+        note: "Renewals in Jordan’s SMB book with no logged call, email or meeting in the last 60 days." },
       fill: 0.38, rows: [["Touched this month", 0.52, "11"], ["QBR booked", 0.29, "6"], ["No touch in 60 days", 0.19, "4"]],
       tray: { title: "Book QBRs for the quiet four", sub: "North drafts the invites from Jordan", button: "Draft invites", q: "Draft the QBR invites for the four quiet accounts" } },
     follow: ["Which four?", "Compare to mid-market", "Who else has quiet renewals?"],
   },
   arr: {
     topic: "Total ARR trend",
-    steps: ["Reading ending ARR by month", "Projecting Nov and Dec at October's rate", "Measuring against the $40.03M plan"],
-    text: "Ending ARR is $35.75M, up $1.60M on September, second only to September's +$2.09M. At October's net new rate, November and December land the year at $38.94M, $1.09M short of plan.",
-    card: { kind: "viz", viz: "arr", beside: ["Company Health", "health"], title: "ARR movement", sub: "Ending ARR by month, with Nov and Dec projected at October's rate.",
-      more: { stats: [["Ending ARR · Oct", "$35.75M", "89% of plan"], ["Added · Oct", "$1.60M", "Sep added $2.09M"], ["Projected Dec 31", "$38.94M", "at October's rate"], ["Plan", "$40.03M", "$1.09M short"]],
+    steps: ["Reading ending ARR by month", "Projecting Nov and Dec at October’s rate", "Measuring against the $40.03M plan"],
+    text: "Ending ARR is $35.75M, up $1.60M on September, second only to September’s +$2.09M. At October’s net new rate, November and December land the year at $38.94M, $1.09M short of plan.",
+    card: { kind: "viz", viz: "arr", beside: ["Company Health", "health"], title: "ARR movement", sub: "Ending ARR by month, with Nov and Dec projected at October’s rate.",
+      more: { stats: [["Ending ARR · Oct", "$35.75M", "89% of plan"], ["Added · Oct", "$1.60M", "Sep added $2.09M"], ["Projected Dec 31", "$38.94M", "at October’s rate"], ["Plan", "$40.03M", "$1.09M short"]],
         cols: ["Month", "Ending ARR", "Change", "vs plan path"], rows: [["Jul", "$31.30M", "+$0.70M", "−$0.6M"], ["Aug", "$32.06M", "+$0.76M", "−$0.7M"], ["Sep", "$34.15M", "+$2.09M", "−$0.4M"], ["Oct", "$35.75M", "+$1.60M", "−$0.5M"]],
-        note: "Nov and Dec hold October's net new rate. Plan path is the straight line to $40.03M." },
+        note: "Nov and Dec hold October’s net new rate. Plan path is the straight line to $40.03M." },
       tray: { title: "Run it as a scenario", sub: "See what closes the $1.09M", button: "Run scenario", q: "Run the scenario with all three changes" } },
     follow: ["Path to $40M", "What moved it in September?"],
   },
@@ -159,35 +159,35 @@ const ANSWERS = {
   // stands and its next step are sample data, said so under the table. Click a row: that account opens in the card, with a way back.
   accounts: {
     topic: "Newest accounts",
-    steps: ["Reading October's new accounts", "Checking where each one stands"],
+    steps: ["Reading October’s new accounts", "Checking where each one stands"],
     text: "Your five newest accounts all closed in October, $83.1K in ARR between them. Northgate Homes is the one to watch: no logins in 12 days. Click any row to open it.",
     card: { kind: "table", title: "Newest accounts", sub: "Closed in October · newest first",
       table: { cols: ["Account", "Closed", "ARR", "Rep", "Where it stands"], status: 4,
         rows: [["Brightwater Realty", "Oct 22", "$24.0K", "Sam", "Onboarding"], ["Copper & Pine", "Oct 18", "$18.4K", "Leo", "Live"], ["Northgate Homes", "Oct 11", "$16.2K", "Sam", "At risk"], ["Harbor Lane", "Oct 9", "$12.9K", "Ava", "Live"], ["Summit Key", "Oct 3", "$11.6K", "Leo", "Onboarding"]],
-        note: "Accounts, close dates, ARR and reps are October's Outbound closes. Where each stands and its next step are sample data for this prototype." },
+        note: "Accounts, close dates, ARR and reps are October’s Outbound closes. Where each stands and its next step are sample data for this prototype." },
       detail: {
-        "Brightwater Realty": { draft: "Here's a note for Sam:\n\n“Brightwater kicks off Thursday. Six of their 14 agents are in so far, all from the team lead's office, so it's worth getting the other offices invited before the call.”",  sub: "New logo · closed Oct 22 by Sam", stats: [["ARR", "$24.0K", "new logo"], ["Where it stands", "Onboarding", "kickoff booked"], ["Agents live", "6 of 14", "logged in so far"], ["Next step", "Kickoff", "Thursday"]],
-          note: "Kickoff is Thursday. Six of their 14 agents have logged in, all from the team lead's office.",
-          tray: { title: "Prep Sam for Thursday's kickoff", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft a kickoff prep note for Sam on Brightwater Realty" } },
-        "Copper & Pine": { draft: "Here's an invite for Leo to send:\n\n“Quick check-in on Nov 18? Eleven of your 12 agents are using it every week, and we'd love to hear what's working and what you want next.”",  sub: "Reactivated · closed Oct 18 by Leo", stats: [["ARR", "$18.4K", "reactivated"], ["Where it stands", "Live", "using it weekly"], ["Agents live", "11 of 12", "this week"], ["Next step", "Check-in", "Nov 18"]],
+        "Brightwater Realty": { draft: "Here’s a note for Sam:\n\n“Brightwater kicks off Thursday. Six of their 14 agents are in so far, all from the team lead’s office, so it’s worth getting the other offices invited before the call.”",  sub: "New logo · closed Oct 22 by Sam", stats: [["ARR", "$24.0K", "new logo"], ["Where it stands", "Onboarding", "kickoff booked"], ["Agents live", "6 of 14", "logged in so far"], ["Next step", "Kickoff", "Thursday"]],
+          note: "Kickoff is Thursday. Six of their 14 agents have logged in, all from the team lead’s office.",
+          tray: { title: "Prep Sam for Thursday’s kickoff", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft a kickoff prep note for Sam on Brightwater Realty" } },
+        "Copper & Pine": { draft: "Here’s an invite for Leo to send:\n\n“Quick check-in on Nov 18? Eleven of your 12 agents are using it every week, and we’d love to hear what’s working and what you want next.”",  sub: "Reactivated · closed Oct 18 by Leo", stats: [["ARR", "$18.4K", "reactivated"], ["Where it stands", "Live", "using it weekly"], ["Agents live", "11 of 12", "this week"], ["Next step", "Check-in", "Nov 18"]],
           note: "Back and active. Eleven of their 12 agents used it this week, more than before they left.",
           tray: { title: "Book the Nov 18 check-in", sub: "North drafts the invite for Leo", button: "Draft the invite", q: "Draft a check-in invite for Copper & Pine" } },
-        "Northgate Homes": { draft: "Here's a note for Sam:\n\n“Northgate Homes has had no logins in 12 days, down to 2 of 9 agents. Their ops lead left and onboarding stalled. Can you book a check-in with their leadership this week?”",  sub: "New logo · closed Oct 11 by Sam", stats: [["ARR", "$16.2K", "new logo"], ["Where it stands", "At risk", "no logins in 12 days"], ["Agents live", "2 of 9", "down from 7"], ["Next step", "Check-in", "with leadership, this week"]],
+        "Northgate Homes": { draft: "Here’s a note for Sam:\n\n“Northgate Homes has had no logins in 12 days, down to 2 of 9 agents. Their ops lead left and onboarding stalled. Can you book a check-in with their leadership this week?”",  sub: "New logo · closed Oct 11 by Sam", stats: [["ARR", "$16.2K", "new logo"], ["Where it stands", "At risk", "no logins in 12 days"], ["Agents live", "2 of 9", "down from 7"], ["Next step", "Check-in", "with leadership, this week"]],
           note: "A fast start, then nothing for 12 days. Usage fell when their ops lead left; nobody has picked up onboarding since.",
           tray: { title: "Book an exec check-in", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft an exec check-in note for Northgate Homes" } },
-        "Harbor Lane": { draft: "Here's a brief for Ava:\n\n“Harbor Lane is fully live, 8 of 8 agents this week. Their partner wants a review on Nov 12 to talk about two more teams, so go in with this month's usage and a quote for the two teams.”",  sub: "Partner intro · closed Oct 9 by Ava", stats: [["ARR", "$12.9K", "partner intro"], ["Where it stands", "Live", "on track"], ["Agents live", "8 of 8", "this week"], ["Next step", "Review", "with the partner, Nov 12"]],
-          note: "Everyone's in. The partner who introduced them wants a review on Nov 12 to talk about two more teams.",
+        "Harbor Lane": { draft: "Here’s a brief for Ava:\n\n“Harbor Lane is fully live, 8 of 8 agents this week. Their partner wants a review on Nov 12 to talk about two more teams, so go in with this month’s usage and a quote for the two teams.”",  sub: "Partner intro · closed Oct 9 by Ava", stats: [["ARR", "$12.9K", "partner intro"], ["Where it stands", "Live", "on track"], ["Agents live", "8 of 8", "this week"], ["Next step", "Review", "with the partner, Nov 12"]],
+          note: "Everyone’s in. The partner who introduced them wants a review on Nov 12 to talk about two more teams.",
           tray: { title: "Prep the partner review", sub: "North drafts the brief for Ava", button: "Draft the brief", q: "Draft a partner review brief for Harbor Lane" } },
-        "Summit Key": { draft: "Watching it. When Summit Key's CRM import lands tomorrow, I'll tell Leo here.",  sub: "New logo · closed Oct 3 by Leo", stats: [["ARR", "$11.6K", "new logo"], ["Where it stands", "Onboarding", "CRM import pending"], ["Agents live", "3 of 10", "waiting on import"], ["Next step", "Import", "their CRM, tomorrow"]],
-          note: "Still onboarding a month in. Their CRM import is the blocker and it's queued for tomorrow.",
+        "Summit Key": { draft: "Watching it. When Summit Key’s CRM import lands tomorrow, I’ll tell Leo here.",  sub: "New logo · closed Oct 3 by Leo", stats: [["ARR", "$11.6K", "new logo"], ["Where it stands", "Onboarding", "CRM import pending"], ["Agents live", "3 of 10", "waiting on import"], ["Next step", "Import", "their CRM, tomorrow"]],
+          note: "Still onboarding a month in. Their CRM import is the blocker and it’s queued for tomorrow.",
           tray: { title: "Tell Leo when the import lands", sub: "North watches it and pings Leo", button: "Watch it", q: "Watch the Summit Key CRM import" } } },
-      tray: { title: "Put Northgate Homes on Monday's agenda", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft an exec check-in note for Northgate Homes" } },
+      tray: { title: "Put Northgate Homes on Monday’s agenda", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft an exec check-in note for Northgate Homes" } },
     follow: ["Draft a check-in for Northgate Homes", "Show ARR by month"],
   },
   winrate: {
     topic: "Expansion win rate",
     steps: ["Reading closed expansion deals since Jul 1", "Comparing to the 60% goal"],
-    text: "Expansion deals close at 31.9% — about half the 60% goal. Most of the losses are on deals over $50K, where there's no exec sponsor on our side.",
+    text: "Expansion deals close at 31.9% — about half the 60% goal. Most of the losses are on deals over $50K, where there’s no exec sponsor on our side.",
     card: { kind: "viz", viz: "winrate", title: "Expansion win rate", sub: "Share of expansion deals that close as won.",
       more: { stats: [["Win rate", "31.9%", "goal 60%"], ["Deals closed", "47", "15 won · 32 lost"], ["Over $50K", "18%", "won without a sponsor"], ["Under $50K", "44%", "won"]],
         cols: ["Segment", "Deals", "Won", "Win rate"], rows: [["Over $50K", "17", "3", "18%"], ["$20–50K", "14", "6", "43%"], ["Under $20K", "16", "6", "38%"]],
@@ -200,7 +200,7 @@ const ANSWERS = {
     steps: ["Counting closed-won new logos", "Projecting the rest of October"],
     text: "55 new logos so far this month. Pace says 73 by now; at this rate October closes at 63 against a target of 85.",
     card: { kind: "viz", viz: "logos", beside: ["Company Health", "health"], title: "New logos", sub: "Closed-won new logos this month, against the pace to 85.",
-      tray: { title: "Hold demo volume through Oct 31", sub: "Sam's team, 4 days left", button: "Tell Sam", q: "Draft a note to Sam about holding demo volume" } },
+      tray: { title: "Hold demo volume through Oct 31", sub: "Sam’s team, 4 days left", button: "Tell Sam", q: "Draft a note to Sam about holding demo volume" } },
     follow: ["Where are they coming from?", "Compare to September"],
   },
   demo: {
@@ -214,10 +214,10 @@ const ANSWERS = {
   exp: {
     topic: "Expansion ARR",
     steps: ["Reading booked expansion ARR", "Comparing to the pace line"],
-    text: "Expansion has booked $734.0K this month, $280K behind the pace to the $1.17M October target. It's been flat since the 18th.",
+    text: "Expansion has booked $734.0K this month, $280K behind the pace to the $1.17M October target. It’s been flat since the 18th.",
     card: { kind: "viz", viz: "exp", beside: ["Company Health", "health"], title: "Expansion ARR", sub: "Booked against the pace to the October target, since Oct 1.",
       tray: { title: "Run the expansion pipeline review", sub: "With Heather, 30 minutes", button: "Add to sync", q: "Add expansion pipeline review to Monday sync" } },
-    follow: ["What's our expansion win rate?", "Which accounts are next?"],
+    follow: ["What’s our expansion win rate?", "Which accounts are next?"],
   },
   ttv: {
     topic: "Time to value",
@@ -231,12 +231,12 @@ const ANSWERS = {
   bline: {
     topic: "Brightline renewal",
     steps: ["Opening Brightline", "Checking seats against Felix use"],
-    text: "Jordan owns it. Brightline cut 12 seats this week, down to 30, before its Nov 14 renewal. All 30 that are left use Felix every week, so the cut came from seats that were never set up, not unhappy agents (Jordan's read). Jordan wants to lock the 30 in with an annual term at 20% off, past the 15% limit (sample), and that's waiting on your call in Your Day.",
+    text: "Jordan owns it. Brightline cut 12 seats this week, down to 30, before its Nov 14 renewal. All 30 that are left use Felix every week, so the cut came from seats that were never set up, not unhappy agents (Jordan’s read). Jordan wants to lock the 30 in with an annual term at 20% off, past the 15% limit (sample), and that’s waiting on your call in Your Day.",
     follow: ["What happens at 15% instead?", "Who else is quiet before renewal?", "Draft a note to Jordan"],
   },
   draft: {
-    steps: ["Pulling Outbound's numbers", "Writing it the way Caleb's notes read"],
-    text: "Here's a draft for Monday:\n\n“Outbound is at $130.2K of a $573.8K pace (23%). The drop started Oct 14 when Sam and Leo moved to inbound coverage. Proposal: move one of them back for the last two weeks and re-run the stalled demo list. Caleb to confirm by Tuesday.”",
+    steps: ["Pulling Outbound’s numbers", "Writing it the way Caleb’s notes read"],
+    text: "Here’s a draft for Monday:\n\n“Outbound is at $130.2K of a $573.8K pace (23%). The drop started Oct 14 when Sam and Leo moved to inbound coverage. Proposal: move one of them back for the last two weeks and re-run the stalled demo list. Caleb to confirm by Tuesday.”",
     follow: ["Make it shorter", "Add the chart", "Send to #monday-sync"],
   },
   scenario: {
@@ -285,13 +285,13 @@ const SEAT_HISTORY = { sam: [
 // what Beyonce (the default seat) watches: desktop's chat header and the phone's Watching sheet read the same seed
 export const WATCH_DEFAULT = {
     "Felix ARR": { on: true, since: "Friday", last: "This morning · Initech added $94K",
-      d: { label: "Felix ARR", now: "$12.99M", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], when: "This morning", chg: { dir: "up", delta: "+$94K", note: "since Friday" }, text: "Initech added Felix this morning; $70K left to October's target." } },
+      d: { label: "Felix ARR", now: "$12.99M", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], when: "This morning", chg: { dir: "up", delta: "+$94K", note: "since Friday" }, text: "Initech added Felix this morning; $70K left to October’s target." } },
     "Total ARR trend": { on: true, since: "Friday", last: "This morning · October passed $35.7M",
       d: { label: "Total ARR", now: "$35.75M", when: "This morning", chg: { dir: "up", delta: "+$1.60M", note: "October so far" }, text: "October added $1.60M; at this rate the year still lands $1.09M short." } },
     "Expansion win rate": { on: true, since: "Friday", last: "Yesterday · two sponsored deals closed",
       d: { label: "Expansion win rate", now: "31.9%", vals: [27.4, 28.6, 30.1, 29.2, 29.8, 31.9], when: "Yesterday", chg: { dir: "up", delta: "+2.1 pts", note: "since Friday" }, text: "Two deals with an exec sponsor closed. Still about half the 60% goal." } },
     "NRR dip in SMB": { on: true, since: "Tuesday", last: "Yesterday · Hooli renewed early",
-      d: { label: "SMB renewals touched this month", now: "38%", vals: [61, 58, 55, 49, 44, 38], when: "Yesterday", chg: { dir: "up", delta: "Hooli renewed", note: "1 of 4 quiet accounts" }, text: "Hooli renewed early, but three of the four quiet accounts still haven't been contacted." } } };
+      d: { label: "SMB renewals touched this month", now: "38%", vals: [61, 58, 55, 49, 44, 38], when: "Yesterday", chg: { dir: "up", delta: "Hooli renewed", note: "1 of 4 quiet accounts" }, text: "Hooli renewed early, but three of the four quiet accounts still haven’t been contacted." } } };
 // what a seat watches: its own numbers. No change since they started watching, so nothing is news yet
 const SEAT_WATCH = { sam: {
   "New logos": { on: true, since: "Yesterday", last: "Yesterday · 55 so far, pace 73",
@@ -306,17 +306,17 @@ const HISTORY = [
   { id: "h1u", role: "user", text: "Why did NRR dip for small accounts?", topic: "NRR dip in SMB", day: "Last Thursday" },
   { id: "h1", role: "north", topic: "NRR dip in SMB", answer: { steps: [], text: "SMB NRR fell to 96.8% in September. Three accounts over $40K churned, all on annual plans that renewed without a QBR. Mid-market held at 104%." } },
   { id: "h2u", role: "user", text: "Who owned those renewals?", topic: "NRR dip in SMB", day: "Last Thursday" },
-  { id: "h2", role: "north", topic: "NRR dip in SMB", answer: { steps: [], text: "All three sat in Jordan's book. Two had no logged touch in the 60 days before renewal." } },
+  { id: "h2", role: "north", topic: "NRR dip in SMB", answer: { steps: [], text: "All three sat in Jordan’s book. Two had no logged touch in the 60 days before renewal." } },
   { id: "h3u", role: "user", text: "Do we have the headcount to hit Q4?", topic: "Q4 hiring plan", day: "Tuesday" },
-  { id: "h3", role: "north", topic: "Q4 hiring plan", answer: { steps: [], text: "Sales is two AEs short of what the Q4 number assumes. Ramp is 90 days, so anyone hired after Nov 1 won't help this year. The gap has to come from Outbound productivity, not headcount." } },
+  { id: "h3", role: "north", topic: "Q4 hiring plan", answer: { steps: [], text: "Sales is two AEs short of what the Q4 number assumes. Ramp is 90 days, so anyone hired after Nov 1 won’t help this year. The gap has to come from Outbound productivity, not headcount." } },
   // one chat that moved through three subjects, so the topics rail is there from the start (the latest chat: it opens by default).
   // Every number is the prototype's own: Outbound's card, the Sales lanes and the year-end projection.
   { id: "w1u", chat: "h:week", role: "user", text: "Why is Outbound behind?", topic: "Outbound behind pace", day: "Yesterday" },
   { id: "w1", chat: "h:week", role: "north", topic: "Outbound behind pace", answer: { steps: [], text: "Outbound has booked $130.2K against a $573.8K pace, $443.6K behind. Demos held dropped after Oct 14, when two SDRs moved to inbound coverage, and the deals that did close came in 40% smaller than September." } },
   { id: "w2u", chat: "h:week", role: "user", text: "Is the rest of Sales behind too?", topic: "Where Sales is behind", day: "Yesterday" },
-  { id: "w2", chat: "h:week", role: "north", topic: "Where Sales is behind", answer: { steps: [], text: "Sales' lanes are $864K behind October pace. Outbound is about half of it at $444K, then Expansion at $280K and New Business at $140K." } },
+  { id: "w2", chat: "h:week", role: "north", topic: "Where Sales is behind", answer: { steps: [], text: "Sales’ lanes are $864K behind October pace. Outbound is about half of it at $444K, then Expansion at $280K and New Business at $140K." } },
   { id: "w3u", chat: "h:week", role: "user", text: "Can we still get to $40M?", topic: "Path to $40M", day: "Yesterday" },
-  { id: "w3", chat: "h:week", role: "north", topic: "Path to $40M", answer: { steps: [], text: "At October's net new rate, ending ARR lands at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (+$680K), expansion win rate to 45% (+$300K) and new logos on pace (+$160K)." } },
+  { id: "w3", chat: "h:week", role: "north", topic: "Path to $40M", answer: { steps: [], text: "At October’s net new rate, ending ARR lands at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (+$680K), expansion win rate to 45% (+$300K) and new logos on pace (+$160K)." } },
   // three calls to try, one of each kind (preview)
   { id: "t3u", chat: "h:try3", role: "user", text: "How many AEs should we hire?", topic: "How many AEs to hire", day: "Today" }, { id: "t3", chat: "h:try3", role: "north", topic: "How many AEs to hire", answer: { ...ANSWERS.tryHire, steps: [] } },
   { id: "t2u", chat: "h:try2", role: "user", text: "Should I move Sam back?", topic: "Move Sam back to Outbound", day: "Today" }, { id: "t2", chat: "h:try2", role: "north", topic: "Move Sam back to Outbound", answer: { ...ANSWERS.trySam, steps: [] } },
@@ -345,15 +345,15 @@ export const CHAT_TILES = {
     bridge: { kind: "parts", by: "by source", fmt: (v) => `$${(v * 1000).toFixed(1)}K`, min: 0.0005, rows: [["New logos", "58% of booked", 0.0755], ["Reactivated", "27% of booked", 0.0352], ["Partner intros", "15% of booked", 0.0195]] },
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.1302], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
   "chat:year": { id: "chat:year", label: "Path to $40M", value: "$1.09M", text: C.navy, fill: C.navyFill, f: 0.97, foot: "to close · $38.94M projected", pct: "97%", hover: "Three levers close it",
-    desc: "Where Dec 31 ending ARR lands at October's rate.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
+    desc: "Where Dec 31 ending ARR lands at October’s rate.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
     moversTitle: "$1.14M of levers for the $1.09M gap", movers: [["Outbound back to pace", "Caleb", "+$680K"], ["Expansion win rate to 45%", "Heather", "+$300K"], ["New logos on pace", "Sam", "+$160K"]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
   "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: C.alert, hover: "Outbound is half of it",
-    desc: "How far Sales' lanes are behind October's pace.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
+    desc: "How far Sales’ lanes are behind October’s pace.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
     bridge: { kind: "parts", by: "by lane", fmt: kM, min: 0.0005, rows: [["Outbound", "Caleb", 0.444], ["Expansion", "Heather", 0.28], ["New Business", "Sam", 0.14]] },
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.864], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
   "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: C.alert, hover: "4 quiet for 60 days",
-    desc: "Jordan's SMB renewals due by Dec 31 that were touched this month.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
+    desc: "Jordan’s SMB renewals due by Dec 31 that were touched this month.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
     moversTitle: "Quiet for 60 days", movers: [["Brightline", "Renews Nov 14", "$46K", C.navy, C.alert], ["Copperleaf", "Renews Nov 30", "$41K", C.navy, C.alert], ["Hartwell", "Renews Dec 9", "$38K", C.navy, C.alert], ["Ostara", "Renews Dec 22", "$35K", C.navy, C.alert]],
     series: { line: true, vals: [61, 58, 55, 49, 44, 38], lo: 30, hi: 70, ticks: [40, 50, 60], fmt: (v) => `${v}%`, valFmt: (v) => `${v}%`, unit: "pts", tgt: 60, tLabel: "Target 60%" } },
 };
@@ -363,46 +363,46 @@ Object.values(CHAT_TILES).forEach((t) => { const S = t.series; t.preview = { kin
 
 // what North posts into a watched topic when its number moves
 export const UPDATES = {
-  "Outbound behind pace": { steps: [], update: "Outbound moved", text: "Outbound booked $41.2K today: two of the stalled demos closed after Sam went back to outbound this morning. It's at $171.4K, 30% of pace, up from 23%.",
+  "Outbound behind pace": { steps: [], update: "Outbound moved", text: "Outbound booked $41.2K today: two of the stalled demos closed after Sam went back to outbound this morning. It’s at $171.4K, 30% of pace, up from 23%.",
     card: { beside: ["Company Health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Up since Sam went back to outbound this morning.", big: "$171.4K", chip: ["up", "$41.2K today"],
       mark: { at: 26, label: "Today · 2 demos closed" }, series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 14, 31],
-      tray: { title: "Tell Caleb it's working", sub: "North drafts a two-line note", button: "Draft the note", q: "Draft a note to Caleb that Outbound is moving" } },
+      tray: { title: "Tell Caleb it’s working", sub: "North drafts a two-line note", button: "Draft the note", q: "Draft a note to Caleb that Outbound is moving" } },
     follow: ["Is this enough to hit pace?", "Who closed them?"] },
-  "Path to $40M": { steps: [], update: "Projection moved", text: "The year-end projection ticked up to $39.06M after today's Outbound deals. Still $970K short of plan; Outbound back to pace is still the lever that closes most of it.", follow: ["Run the scenario again"] },
-  "NRR dip in SMB": { steps: [], update: "Renewal risk", text: "Brightline (renews Nov 14, $46K) just cut its seat count in the app. It's the first of the four quiet accounts to show churn risk.", follow: ["Draft the QBR invites for the four quiet accounts"] },
+  "Path to $40M": { steps: [], update: "Projection moved", text: "The year-end projection ticked up to $39.06M after today’s Outbound deals. Still $970K short of plan; Outbound back to pace is still the lever that closes most of it.", follow: ["Run the scenario again"] },
+  "NRR dip in SMB": { steps: [], update: "Renewal risk", text: "Brightline (renews Nov 14, $46K) just cut its seat count in the app. It’s the first of the four quiet accounts to show churn risk.", follow: ["Draft the QBR invites for the four quiet accounts"] },
 };
 
 // Continue in Google Chat, per answer: who it goes to, where it belongs, the ask, and how the thread goes (prototype)
 const GC_BY = {
   outbound: { people: ["caleb", "heather"], space: "#sales-leadership", ask: "Can we move one SDR back to Outbound for the last two weeks of the month?",
-    r1who: "caleb", reply1: "Yes. I'll move Sam back Monday. @North what does that get us by Dec 31?",
+    r1who: "caleb", reply1: "Yes. I’ll move Sam back Monday. @North what does that get us by Dec 31?",
     reply2: "Back at his old $7.5K a day from Nov 2, Sam adds about $440K by Dec 31. Following up the 11 lost demos as well gets Outbound back to pace, about $680K." },
   year: { people: ["heather", "rick", "caleb"], space: "#monday-sync", ask: "Which lever do we commit to this week?",
-    r1who: "rick", reply1: "Outbound first, it's the one we control. @North what if only Outbound recovers?",
+    r1who: "rick", reply1: "Outbound first, it’s the one we control. @North what if only Outbound recovers?",
     reply2: "Outbound back to pace alone lands the year at about $39.62M, $410K short. Expansion win rate to 45% closes most of the rest ($300K)." },
-  lanes: { people: ["heather", "caleb"], space: "#sales-leadership", ask: "Can we add Outbound, Expansion and New Business to Monday's sync, each with its owner?",
+  lanes: { people: ["heather", "caleb"], space: "#sales-leadership", ask: "Can we add Outbound, Expansion and New Business to Monday’s sync, each with its owner?",
     r1who: "heather", reply1: "Add all three. @North which one is closest to recovering?",
-    reply2: "New Business. It's $140K behind, and one good week at September's rate closes it. Outbound ($444K) is the furthest." },
+    reply2: "New Business. It’s $140K behind, and one good week at September’s rate closes it. Outbound ($444K) is the furthest." },
   nrr: { people: ["jordan", "pd"], space: "#revenue", ask: "Can we get QBRs on the calendar for the four quiet accounts before they renew?",
-    r1who: "jordan", reply1: "I'll book all four this week. @North which one renews first?",
+    r1who: "jordan", reply1: "I’ll book all four this week. @North which one renews first?",
     reply2: "Brightline, on Nov 14 ($46K). It also just cut seats in the app, so start there." },
   arr: { people: ["rick", "heather"], space: "#monday-sync", ask: "Do we plan for $38.94M, or push for the full $40.03M?",
     r1who: "rick", reply1: "We push. @North what do November and December each need?",
     reply2: "About $2.14M of growth each month. October added $1.60M, so each month needs about a third more." },
   winrate: { people: ["heather", "pd"], space: "#sales-leadership", ask: "Can we put an exec sponsor on the top 10 open expansion deals?",
-    r1who: "heather", reply1: "Yes. I'll take the top three myself. @North which ten?",
-    reply2: "The ten largest open deals over $50K, $1.4M together. I've sent you the list, largest first." },
+    r1who: "heather", reply1: "Yes. I’ll take the top three myself. @North which ten?",
+    reply2: "The ten largest open deals over $50K, $1.4M together. I’ve sent you the list, largest first." },
   logos: { people: ["heather", "caleb"], space: "#sales-leadership", ask: "Can we hold demo volume through Oct 31 to get closer to 85?",
     r1who: "caleb", reply1: "We can. @North how many more demos to land at 70?",
-    reply2: "About 75 more held demos at today's 19.9% win rate. The win rate is the bigger lever than volume." },
+    reply2: "About 75 more held demos at today’s 19.9% win rate. The win rate is the bigger lever than volume." },
   demo: { people: ["heather", "caleb"], space: "#sales-leadership", ask: "Can we review the last 20 lost demos before Monday?",
-    r1who: "caleb", reply1: "I'll pull them together. @North what do they have in common?",
+    r1who: "caleb", reply1: "I’ll pull them together. @North what do they have in common?",
     reply2: "14 of the 20 were booked by outbound after Oct 14, and 11 had no follow-up within two days." },
   exp: { people: ["heather", "pd"], space: "#sales-leadership", ask: "Which expansion deals can we push over the line this month?",
     r1who: "heather", reply1: "@North which open deals are past their close date?",
-    reply2: "Nine, worth $212K together. Northwind's second team ($48K) is the largest and has had no activity in 12 days." },
+    reply2: "Nine, worth $212K together. Northwind’s second team ($48K) is the largest and has had no activity in 12 days." },
   ttv: { people: ["dustin", "pd"], space: "#revenue", ask: "Can we look at the first-integration step together this week?",
-    r1who: "pd", reply1: "Most of the wait is on the customer's IT. @North how many are stuck there right now?",
+    r1who: "pd", reply1: "Most of the wait is on the customer’s IT. @North how many are stuck there right now?",
     reply2: "17 accounts are waiting on their first integration, 9 of them for more than a week." },
   scenario: { people: ["heather", "rick", "caleb"], space: "#monday-sync", ask: "Do we commit to all three levers on Monday?",
     r1who: "heather", reply1: "All three, Outbound first. @North what if Outbound only gets halfway?",
@@ -411,11 +411,11 @@ const GC_BY = {
 GC_BY.draft = GC_BY.outbound;
 // how each answer reads in a recap: written out, for someone who wasn't in the conversation
 const SUM_BY = {
-  outbound: "Outbound has booked $130.2K this month against a $573.8K pace, 23% of where it should be. It dropped after Oct 14, when two SDRs moved to inbound coverage: demos held fell from 26 to 11, and the deals that did close came in 40% smaller than September's.",
-  year: "At October's rate we finish the year at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (about $680K), expansion win rate to 45% ($300K) and new logos on pace ($160K).",
+  outbound: "Outbound has booked $130.2K this month against a $573.8K pace, 23% of where it should be. It dropped after Oct 14, when two SDRs moved to inbound coverage: demos held fell from 26 to 11, and the deals that did close came in 40% smaller than September’s.",
+  year: "At October’s rate we finish the year at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (about $680K), expansion win rate to 45% ($300K) and new logos on pace ($160K).",
   lanes: "Four of seven lanes are behind, and three of them are in Sales. Outbound is the biggest share of the $864K gap ($444K), then Expansion ($280K) and New Business ($140K), which one good week would close.",
-  nrr: "Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month and 6 have a QBR booked, but 4 haven't been contacted in 60 days, the same pattern as the three accounts that churned in September.",
-  arr: "Ending ARR is $35.75M, up $1.60M on September. At October's rate, November and December land the year at $38.94M, $1.09M short of plan.",
+  nrr: "Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month and 6 have a QBR booked, but 4 haven’t been contacted in 60 days, the same pattern as the three accounts that churned in September.",
+  arr: "Ending ARR is $35.75M, up $1.60M on September. At October’s rate, November and December land the year at $38.94M, $1.09M short of plan.",
   winrate: "Expansion deals are closing at 31.9%, about half the 60% goal. Most of the losses are deals over $50K with no exec sponsor on our side.",
   logos: "55 new logos so far this month against a pace of 73. At this rate October closes at 63, against a target of 85.",
   demo: "Held demos are converting at 19.9%, 3.6 points under the 23.5% target. The drop is concentrated in demos booked by Outbound since Oct 14.",
@@ -443,7 +443,7 @@ function acctAnswer(s) {
 export function aboutIt(qt, text) {
   if (!qt || !(qt.k === "chart" || qt.k === "point")) return true;
   const t = String(text || "").toLowerCase().replace(/\b(this|that|next|last) (year|month|week|quarter|morning|afternoon|time)\b/g, " ").trim(); if (!t) return true;
-  if (/\b(this|it|its|it's|that|here|these|those)\b/.test(t)) return true;
+  if (/\b(this|it|its|it['’]s|that|here|these|those)\b/.test(t)) return true;
   const words = t.split(/[^a-z0-9$%]+/).filter(Boolean), own = `${qt.title || qt.t || ""} ${qt.point || ""} ${qt.lane || ""}`.toLowerCase().split(/[^a-z0-9$%]+/).filter((w) => w.length > 2 && !STOP.has(w));
   if (own.some((w) => words.includes(w) || (w.length > 3 && words.some((x) => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))))) return true;
   const mine = answerFor(String(qt.title || qt.t || ""), null, null), named = answerFor(t.replace(/\bwhy\b/g, " "), null, null);
@@ -451,11 +451,30 @@ export function aboutIt(qt, text) {
   return words.length <= 4;
 }
 
+// "What does NRR mean?", "How do we count pace?": what a number is, then where it stands, in two sentences. It used to match the first script
+// with the word in it (NRR's definition came back as Jordan's 29 renewals; overnight, Dec 25). A name not here takes Company Health's own words
+const MEANS = [
+  ["Net new ARR", /\bnet new\b/i, "Net new ARR is what we booked this month, minus what churn and downgrades took away. October is at $1.60M, $180K behind pace."],
+  ["ARR to GTM comp", /\bgtm\b/i, "ARR to GTM comp is the ARR we book for every dollar of go-to-market pay. It’s 31.3x, against a 26.0x target."],
+  ["Avg ARR per account", /\b(avg|average) arr\b|arr per account/i, "Average ARR per account is total ARR divided by paying accounts. It’s $13.2K, $360 over its target."],
+  ["Felix ARR", /\bfelix arr\b/i, "Felix ARR is the yearly revenue from accounts using Felix. It’s $12.99M, $70K from October’s target."],
+  ["NRR", /\bnrr\b|net revenue retention/i, "NRR is how much of last year’s revenue from the same customers we still have, growth included. It’s 99.9%, so they’re paying about what they did a year ago."],
+  ["GRR", /\bgrr\b|gross revenue retention/i, "GRR is how much of last year’s revenue from the same customers we kept, before any growth. It’s 97.7%, 0.77 points over target."],
+  ["Time to value", /\bttv\b|time to value/i, "Time to value is how many days a new customer takes to get real use out of Felix. We count it to their tenth handoff: 20.9 days, against a 15-day ceiling."],
+  ["Pace", /\bpace\b/i, "Pace is where a number should be by today to land on its target. Total ARR’s pace is $37.31M; we’re at $35.75M, so $1.56M behind."],
+  ["Booked ARR", /\bbooked arr\W*$|\bbooked arr\b.*\b(mean|measured|counted)/i, "Booked ARR is the new ARR signed this month, before churn takes anything away. Each lane books its own: Inbound, Outbound and Expansion."],
+  ["Total ARR", /\btotal arr\b|^\W*(what|how|define)\b.*\barr\b\W*(mean|stand for|measured|counted|calculated)?\W*$/i, "ARR is the yearly revenue every current customer is paying us today. It’s $35.75M, against a $40.03M plan."]];
+const MEANING = /\bdefin(e|ition)\b|\bwhat (does|do) .+ (mean|stand for|measure)\b|\bmeaning of\b|\bhow (do|does|did) (we|you|fello) (count|define|measure|calculate)\b|\bwhat counts as\b|^\s*what(['’]?s| is| are)\s+(an? )?(nrr|grr|ttv|arr|pace|net new arr|gross revenue retention|net revenue retention|time to value)\W*$/i;
+export function meaning(q) { const t = String(q || ""); if (!MEANING.test(t)) return null;
+  const f = t.toLowerCase().replace(/[–-]/g, " "), key = Object.keys(DESC).filter((k) => f.includes(k.toLowerCase().replace(/[–-]/g, " ").replace(/\s+/g, " "))).sort((x, y) => y.length - x.length)[0], m = key && !/^(NRR|GRR)$/.test(key) ? null : MEANS.find(([, re]) => re.test(t));
+  if (m) return { steps: [], text: m[2], card: null, topic: m[0], follow: [], noSum: true };
+  return key ? { steps: [], text: `${key} is ${lc(DESC[key]).replace(/^(share|value) /, "the $1 ").replace(/^average /, "the average ")}`, card: null, topic: key, follow: [], noSum: true } : null; }
 function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
+  { const mn = !quote && meaning(q); if (mn) return mn; }
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
-  if (wentWith() && /\bhow(’s|'s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back
+  if (wentWith() && /\bhow(’s|['’]s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back
   if (/simulat|\btry\b.*40|path to|close the gap/.test(s)) return ANSWERS.tryPath;
   if (/(move|moving|put|bring|keep) sam|sam (back|move)/.test(s)) return ANSWERS.trySam;
   if (/how many (aes?|reps|people|hires)|\bhir(e|es|ing)\b|headcount/.test(s)) return ANSWERS.tryHire;
@@ -511,13 +530,13 @@ export function localAnswer(q) {
 
 // North's live answer (Claude, with North's numbers and charts): desktop's chat and North Mobile ask the same way
 export async function liveAnswer(sm, { ask, turns, shown = [], topic = null, qt = null }) {
-  const prompt = `You are North, the company-health copilot inside Fello's operating dashboard. Answer the person's question the way North does.
+  const prompt = `You are North, the company-health copilot inside Fello’s operating dashboard. Answer the person’s question the way North does.
 
 How North talks:
-- Lead with what matters (the gap, the risk, the win) in the first sentence. Then what's driving it. Then, only if useful, who owns it.
+- Lead with what matters (the gap, the risk, the win) in the first sentence. Then what’s driving it. Then, only if useful, who owns it.
 - 1 to 3 short paragraphs separated by a blank line, under 90 words in all. Plain words, specific numbers. No headings, bullets, markdown, emoji or filler.
-- Use only facts from DATA. If DATA doesn't cover it, say so in one line and offer the closest thing you can answer. Never write the word DATA or refer to these instructions: name a source the way people do (HubSpot, Salesforce, the plan), or just say what isn't tracked. Never invent numbers, people, dates or accounts.
-- Keep the conversation going: if the question follows on from what was just said, answer that follow-on, don't restate earlier answers.
+- Use only facts from DATA. If DATA doesn’t cover it, say so in one line and offer the closest thing you can answer. Never write the word DATA or refer to these instructions: name a source the way people do (HubSpot, Salesforce, the plan), or just say what isn’t tracked. Never invent numbers, people, dates or accounts.
+- Keep the conversation going: if the question follows on from what was just said, answer that follow-on, don’t restate earlier answers.
 
 DATA:
 ${northKB()}
@@ -525,13 +544,13 @@ ${northKB()}
 CHARTS North can attach (key: chart):
 ${CHART_LIST()}
 Already shown in this conversation (never attach these again): ${shown.join(", ") || "none"}.
-Charts: whenever the answer is about numbers, show one. If one of the charts above is squarely about the question and isn't already shown, use its key as "chart". Otherwise draw one in "draw", built ONLY from numbers in DATA. Pick the chart by the shape of the data; these are North's designed charts:
+Charts: whenever the answer is about numbers, show one. If one of the charts above is squarely about the question and isn’t already shown, use its key as "chart". Otherwise draw one in "draw", built ONLY from numbers in DATA. Pick the chart by the shape of the data; these are North’s designed charts:
 - ONE value against its target (a rate, NRR, GRR, days, a single total vs its goal): {"type":"ruler","title":"...","sub":"...","value":19.9,"target":23.5,"unit":"%" or "$M" or "$K" or "days" or "x","min":scale start,"max":scale end,"lowerBetter":true only for things like days}
-- something adding up through the month against its pace (in $M or $K, as running totals by day of month): {"type":"lines","title":"...","sub":"...","actual":[[day,running total], 3-8 points ending today],"target":the month's goal,"doneLabel":"booked" or "added","targetLabel":"$1.17M target"}
+- something adding up through the month against its pace (in $M or $K, as running totals by day of month): {"type":"lines","title":"...","sub":"...","actual":[[day,running total], 3-8 points ending today],"target":the month’s goal,"doneLabel":"booked" or "added","targetLabel":"$1.17M target"}
 - where a dollar total sits (by lane, team, part): the ring below.
 - a total split into its contributors, only when the parts are the point: the ticks below.
 Prefer the ruler and the lines; the ticks bar is not the default.
-- {"type":"ticks","title":"short title","sub":"one-line subtitle","big":"the headline number","chip":["up" or "down","short note"],"fill":0-1 how much of the target is done,"goal":"Target $X" (the whole bar is the target),"rows":[["part label",share 0-1,"value"], 2 to 4 rows that together make up the filled part]} for progress toward a target. Make the bar measure the period's progress (e.g. this month's growth against what the month needs) so the gap is visible, not 99% of an annual total.
+- {"type":"ticks","title":"short title","sub":"one-line subtitle","big":"the headline number","chip":["up" or "down","short note"],"fill":0-1 how much of the target is done,"goal":"Target $X" (the whole bar is the target),"rows":[["part label",share 0-1,"value"], 2 to 4 rows that together make up the filled part]} for progress toward a target. Make the bar measure the period’s progress (e.g. this month’s growth against what the month needs) so the gap is visible, not 99% of an annual total.
 - {"type":"ring","title":"...","sub":"...","whole":total in $K,"parts":[["label",value in $K,"owner"], 2 to 4 parts],"restLabel":"what the rest is"} for where a dollar total sits.
 Use "draw": null only for answers with no numbers (who, why without figures, yes/no).
 
@@ -608,55 +627,55 @@ const lc = (t) => (t && /^[A-Z][a-z]/.test(t) && !/^(Felix|Fello)\b/.test(t) ? t
 const owns = (who) => (/ \/ /.test(who) ? `${who.replace(/ \/ /g, " and ")} own` : `${who} owns`);
 // the key metric tiles: written, not generated — these are the numbers people open most
 const LEADS = {
-  felix: ["Felix ARR is on pace at $12.99M, right where it should be today, with $70K to go to October's $13.06M target.",
+  felix: ["Felix ARR is on pace at $12.99M, right where it should be today, with $70K to go to October’s $13.06M target.",
     "Three accounts adding Calvin did most of the month: Acme Co (+$210K), Northwind (+$168K) and Initech (+$94K). Umbrella dropping a team (−$22K) is the only loss.",
     "Dustin and Rick own it."],
   total: ["Total ARR is $1.56M behind where it should be by now. At this rate the year ends at $38.94M, $1.09M short of the $40.03M plan.",
-    "October's growth came from Northwind's expansion (+$184K) and two new logos, Acme Co (+$142K) and Initech (+$121K). Globex churning (−$96K) is the biggest drag.",
-    "Rick owns it. It's the yearly revenue every current customer is paying us today."],
+    "October’s growth came from Northwind’s expansion (+$184K) and two new logos, Acme Co (+$142K) and Initech (+$121K). Globex churning (−$96K) is the biggest drag.",
+    "Rick owns it. It’s the yearly revenue every current customer is paying us today."],
   nrr: ["NRR is flat at 99.9%, 0.1 pts under its 100.0% target: existing customers are paying almost exactly what they did a year ago.",
     "Expansion is happening (Northwind +0.4 pts, Initech +0.2 pts), but Globex churning (−0.6 pts) and Hooli downgrading (−0.3 pts) cancel it out.",
     "Dustin Deno owns it."],
   netnew: ["Net new ARR is $180K behind pace: $1.60M against the $1.78M it should be at by now, with $1.87M the October target.",
-    "Outbound is most of the miss. It has booked $130.2K against a $573.8K pace since two SDRs moved to inbound on Oct 14. Inbound is at 128% of pace, which is why the gap isn't bigger.",
-    "Dustin Deno owns it. It's new ARR booked this month minus what churn and downgrades took away."],
+    "Outbound is most of the miss. It has booked $130.2K against a $573.8K pace since two SDRs moved to inbound on Oct 14. Inbound is at 128% of pace, which is why the gap isn’t bigger.",
+    "Dustin Deno owns it. It’s new ARR booked this month minus what churn and downgrades took away."],
   "ch-total": ["Total ARR is at $35.75M with two months left, and $4.28M still to add to reach the $40.03M plan.",
-    "That's about $2.14M a month for November and December, faster than any month this year. September's $2.09M was the best so far.",
+    "That’s about $2.14M a month for November and December, faster than any month this year. September’s $2.09M was the best so far.",
     "Rick owns it. It has grown every month since May, from $29.5M."],
   "ch-net": ["Net new ARR is $180K behind pace: $1.60M against the $1.78M it should be at by now, with $1.87M the October target.",
-    "It's also down from September's $1.76M. Outbound is the main reason ($130.2K booked against a $573.8K pace), and Globex churning (−$96K) took a little more off.",
+    "It’s also down from September’s $1.76M. Outbound is the main reason ($130.2K booked against a $573.8K pace), and Globex churning (−$96K) took a little more off.",
     "Dustin Deno owns it."],
   "ch-nrr": ["NRR is at 99.9%, 0.1 pts under its 100.0% target: existing customers are paying about what they did a year ago.",
     "It has hovered around 100% since May (99.1% at the low, 100.7% in September), so this month is normal, not a slide.",
-    "Dustin Deno owns it. NRR counts expansion; GRR, beside it, doesn't."],
-  "ch-grr": ["GRR is ahead of target at 97.7%: we've kept 97.7% of last year's revenue from existing customers, before any expansion.",
-    "That's 0.77 pts over the 96.93% target and near the top of its range since May. Churn isn't the problem. NRR sits near 100% because expansion is light (Expansion ARR is at 72% of pace), not because customers are leaving.",
+    "Dustin Deno owns it. NRR counts expansion; GRR, beside it, doesn’t."],
+  "ch-grr": ["GRR is ahead of target at 97.7%: we’ve kept 97.7% of last year’s revenue from existing customers, before any expansion.",
+    "That’s 0.77 pts over the 96.93% target and near the top of its range since May. Churn isn’t the problem. NRR sits near 100% because expansion is light (Expansion ARR is at 72% of pace), not because customers are leaving.",
     "PD and Rick own it."],
-  "ch-felix": ["Felix ARR is on pace at $12.99M, $70K from October's $13.06M target.",
-    "It's the fastest-growing number on the page: up from $5.1M in May, more than doubling in five months.",
+  "ch-felix": ["Felix ARR is on pace at $12.99M, $70K from October’s $13.06M target.",
+    "It’s the fastest-growing number on the page: up from $5.1M in May, more than doubling in five months.",
     "Dustin and Rick own it."],
   "ch-avg": ["Average ARR per account is $13.2K, $360 over its $12.8K target, and it has gone up every month since May.",
     "Customers are getting bigger, not just more numerous: new logos are coming in at $25.1K on average, nearly double the overall average.",
-    "Rick owns it. It's total ARR divided by paying accounts."],
+    "Rick owns it. It’s total ARR divided by paying accounts."],
   "ch-pay": ["Paying accounts are at 2,717, 83 short of the 2,800 target.",
-    "The count has climbed every month since May, but slowly (about 20 a month), and new logos are at 75% of pace (55 against 73), so the gap isn't closing on its own.",
+    "The count has climbed every month since May, but slowly (about 20 a month), and new logos are at 75% of pace (55 against 73), so the gap isn’t closing on its own.",
     "Rick owns it."],
   "ch-gtm": ["ARR to GTM comp is one of the strongest numbers on the page: 31.3x against a 26.0x target.",
-    "Every dollar of go-to-market pay is bringing in $31.30 of ARR, and it has improved every month since May. Efficiency isn't the issue; Outbound volume is.",
-    "Dustin Deno owns it. It's ARR booked for every dollar of go-to-market compensation."],
-  "ARR movement": ["At October's rate ARR finishes the year at $38.94M, $1.09M short of the $40.03M plan.",
-    "Closing it means adding about $2.14M a month in November and December. September's +$2.09M is the best month this year; October is at $35.75M so far.",
+    "Every dollar of go-to-market pay is bringing in $31.30 of ARR, and it has improved every month since May. Efficiency isn’t the issue; Outbound volume is.",
+    "Dustin Deno owns it. It’s ARR booked for every dollar of go-to-market compensation."],
+  "ARR movement": ["At October’s rate ARR finishes the year at $38.94M, $1.09M short of the $40.03M plan.",
+    "Closing it means adding about $2.14M a month in November and December. September’s +$2.09M is the best month this year; October is at $35.75M so far.",
     "Solid bars are actuals, the lighter October bar is month to date, and the dotted bars are the path to plan."],
 };
 // heatmap squares where the cause is known: the "why" line, written
 const CELL_WHY = {
-  "Outbound|Booked ARR – Outbound": "It dropped after Oct 14, when two SDRs moved to inbound coverage. Demos held fell from 26 to 11 since, and the deals that did close came in 40% smaller than September's.",
-  "Expansion|Win rate": "Expansion deals are being created on pace (110 against 113.6); they're just not closing. That's why Expansion ARR is at 72% of pace.",
+  "Outbound|Booked ARR – Outbound": "It dropped after Oct 14, when two SDRs moved to inbound coverage. Demos held fell from 26 to 11 since, and the deals that did close came in 40% smaller than September’s.",
+  "Expansion|Win rate": "Expansion deals are being created on pace (110 against 113.6); they’re just not closing. That’s why Expansion ARR is at 72% of pace.",
   "Expansion|Expansion ARR": "Deals are being created on pace (110 against 113.6), but only 31.9% are closing against a 60% target. The win rate is the lever, not the pipeline.",
   "New Business|New logos": "Demos are happening (310 held, 90% of pace); fewer are converting. Win rate from held demos is 19.9% against a 23.5% target.",
-  "New Business|Win rate from held demo": "It's why New logos is at 75% of pace even though demos held are at 90%.",
+  "New Business|Win rate from held demo": "It’s why New logos is at 75% of pace even though demos held are at 90%.",
   "Value Delivery|TTV: 10 handoffs": "Lower is better here. Customers are taking 5.9 days longer than the 15-day ceiling to reach their tenth Felix handoff.",
-  "Inbound|Booked ARR – Inbound": "Inbound is carrying the month. It's the main reason the overall miss on net new ARR isn't bigger.",
+  "Inbound|Booked ARR – Inbound": "Inbound is carrying the month. It’s the main reason the overall miss on net new ARR isn’t bigger.",
 };
 // "$130.2K" / "342" / "50.7%" / "20.9d" → { n, u }
 const num = (t) => { const m = (t || "").match(/(\$?)([\d,]+(?:\.\d+)?)([KM%dx]?)/); if (!m) return null; const n = parseFloat(m[2].replace(/,/g, "")) * (m[3] === "K" ? 1e3 : m[3] === "M" ? 1e6 : 1); return { n, u: m[1] ? "$" : m[3] === "%" ? "%" : m[3] === "d" ? "d" : m[3] === "x" ? "x" : "" }; };
@@ -883,7 +902,7 @@ function ownersIn(t) {
 function followOn(ex, q) {
   const paras = ex.text.split(/\n\n+/).filter(Boolean), s = (q || "").toLowerCase();
   const pick = /who|own|responsib/.test(s) ? paras.find((p) => /\bowns?\b/.test(p))
-    : /what is|what's this|mean|defin/.test(s) ? paras[paras.length - 1]
+    : /what is|what['’]s this|mean|defin/.test(s) ? paras[paras.length - 1]
     : /target|pace|plan|on track|behind|ahead/.test(s) ? paras[0] : paras[1] || paras[0];
   return { ...ex, steps: [`Reading ${ex.topic} again`], text: pick || paras[1] || paras[0], card: null };
 }
@@ -906,10 +925,10 @@ export function explainFor(qt, metrics = []) {
   if (row) {
     const [n, v, p, s, foot] = row, [ln, , lp, rows] = lane, who = OWNERS[ln];
     const fm = (foot || "").match(/^(pace|target|ceiling) (.+)$/), kind = fm ? fm[1] : null, goal = fm ? fm[2] : null;
-    const DEF_ALT = { GRR: "How much of last year's revenue from existing customers we kept, ignoring growth." };
+    const DEF_ALT = { GRR: "How much of last year’s revenue from existing customers we kept, ignoring growth." };
     const def = (DEF_ALT[n] || DESC[n] || "").replace(/ Lower is better\.$/, "");
-    if (v === "—" || s === "No data") return out([`${n} has no live data yet, so North can't tell you whether it's on track.`, `It needs a data connection before it can be scored. ${owns(who)} the ${ln} lane.`, def && `It measures ${lc(def)}`]);
-    if (p == null) return out([kind ? `${n} is at ${v} against a ${goal} ${kind}, but it isn't scored yet because there's no pace set for it.` : `${n} is at ${v}, with no target set, so it isn't scored.`,
+    if (v === "—" || s === "No data") return out([`${n} has no live data yet, so North can’t tell you whether it’s on track.`, `It needs a data connection before it can be scored. ${owns(who)} the ${ln} lane.`, def && `It measures ${lc(def)}`]);
+    if (p == null) return out([kind ? `${n} is at ${v} against a ${goal} ${kind}, but it isn’t scored yet because there’s no pace set for it.` : `${n} is at ${v}, with no target set, so it isn’t scored.`,
       `${owns(who)} ${ln}.${def ? ` It measures ${lc(def)}` : ""}`]);
     const scored = rows.filter((r) => r[2] != null), worst = scored.reduce((a, r) => (r[2] < a[2] ? r : a), scored[0]);
     const g = gapText(v, goal), ceiling = kind === "ceiling", lowerBetter = /Lower is better/.test(DESC[n] || "") || / under$/.test(s);
@@ -921,18 +940,18 @@ export function explainFor(qt, metrics = []) {
     else if (p >= 95) lead = `${n} is on ${kind}: ${v} against ${goal} (${s}).`;
     else if (p >= 85) lead = `${n} is close to ${kind} but not there: ${v} against ${goal}${gap}.`;
     else if (p >= 70) lead = `${n} is behind ${kind}: ${v} against ${goal}${gap} (${s}).`;
-    else lead = `${n} is off plan: ${v} against a ${goal} ${kind}${gap}. That's ${s} of ${kind}.`;
+    else lead = `${n} is off plan: ${v} against a ${goal} ${kind}${gap}. That’s ${s} of ${kind}.`;
     // why: the known cause, or where it sits in its lane — skipped when there's nothing worth saying
     const why = CELL_WHY[`${ln}|${n}`]
-      || (worst === row && lp < 85 ? `It's the weakest number in ${ln}, and the main reason the lane is at ${lp}%.`
-      : p >= 110 && lp < 85 ? `It's a bright spot in ${ln}, a lane at ${lp}% overall.`
+      || (worst === row && lp < 85 ? `It’s the weakest number in ${ln}, and the main reason the lane is at ${lp}%.`
+      : p >= 110 && lp < 85 ? `It’s a bright spot in ${ln}, a lane at ${lp}% overall.`
       : lp < 85 && worst !== row ? `${ln} is at ${lp}% overall; the bigger miss there is ${worst[0]} (${worst[3]}).` : "");
     return out([lead, why, `${owns(who)} ${ln}.${def ? ` It measures ${lc(def)}` : ""}`]);
   }
   // a chart North drew in this thread
   const c = cc || Object.values(ANSWERS).map((a) => a.card).find((cd) => cd && cd.title === title);
   if (c) return out([`${c.title} is at ${c.big}${c.chip ? `, ${lc(c.chip[1])}` : ""}.`, c.sub]);
-  return out([`${DESC[title] || `This is ${title}.`}${big ? ` It's at ${big}.` : ""}`]);
+  return out([`${DESC[title] || `This is ${title}.`}${big ? ` It’s at ${big}.` : ""}`]);
 }
 
 // ------------------------------------------------------------------ chart cards (Figma 733:325166 · Orin charts)
@@ -1451,7 +1470,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
   const [menu, setMenu] = useState(null), [menuX, setMenuX] = useState(0);
   const copy = async () => {
     const body = `${a.text}${a.card ? `\n\n${a.card.title}\n${toCSV(a.card)}` : ""}`;
-    try { await navigator.clipboard.writeText(body); toast("Copied the answer and its data"); } catch (e) { toast("Copy isn't allowed here — select the text instead"); }
+    try { await navigator.clipboard.writeText(body); toast("Copied the answer and its data"); } catch (e) { toast("Copy isn’t allowed here — select the text instead"); }
   };
   const exp = (fmt) => {
     setMenu(null);
@@ -1461,7 +1480,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
   };
   const share = async (to) => {
     setMenu(null);
-    if (to === "text") { try { await navigator.clipboard.writeText(`${m.topic ? m.topic + "\n\n" : ""}${a.text}${a.card ? `\n\n${a.card.title}${a.card.big ? `: ${a.card.big}` : ""}` : ""}`); toast("Copied as text"); } catch (e) { toast("Copy isn't allowed here — select the text instead"); } }
+    if (to === "text") { try { await navigator.clipboard.writeText(`${m.topic ? m.topic + "\n\n" : ""}${a.text}${a.card ? `\n\n${a.card.title}${a.card.big ? `: ${a.card.big}` : ""}` : ""}`); toast("Copied as text"); } catch (e) { toast("Copy isn’t allowed here — select the text instead"); } }
     else if (to === "slide") toast(`Slide made · ${a.card ? a.card.title : m.topic || "this answer"} · opens in Google Slides`);
     else toast(`Deck made · ${m.topic || "this topic"} · opens in Google Slides`);
   };
@@ -1922,7 +1941,7 @@ export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek, fil
           <motion.div ref={readG} className="ch-index-panel" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration: 0.52 } }}>
             <PushShape axis="x" size={240} w={g.w} X={g.x} fill={fill} className="tp-shape" />
             <motion.b initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>Topics</motion.b>
-            {peek && <small className="ch-index-peek">Every subject you've asked about. Hover this edge to come back to one.</small>}
+            {peek && <small className="ch-index-peek">Every subject you’ve asked about. Hover this edge to come back to one.</small>}
             <ul>
               {topics.map((x, i) => (
                 <motion.li key={x.title} className={x.title === cur ? "is-on" : ""} onClick={() => { onPick(x.title); setOpen(false); }}
@@ -1973,7 +1992,7 @@ function FindChats({ chats, msgs, onPick }) {
   useEffect(() => { const f = () => show(true), k = (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !document.documentElement.classList.contains("is-mobile")) { e.preventDefault(); e.stopPropagation(); show(!on); } };
     addEventListener("north:find", f); addEventListener("keydown", k, true); return () => { removeEventListener("north:find", f); removeEventListener("keydown", k, true); }; });
   useEffect(() => { if (on && inR.current) inR.current.focus(); }, [on]);
-  const nm = (w) => (PEOPLE[w] || AGENTS[w] || { n: w }).n, isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), nameOf = (c) => (isP(c) ? [...c.ppl, ...c.ags].map(nm).join(", ") : c.title), qq = q.trim().toLowerCase();
+  const nm = (w) => (PEOPLE[w] || AGENTS[w] || { n: w }).n, isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), nameOf = (c) => (isP(c) ? [...c.ppl, ...c.ags].map(nm).join(", ") : c.title), qq = curl(q.trim().toLowerCase());
   const said = (c) => { for (const m of msgs) { if (m.chat !== c.id) continue; const t = (m.text || (m.answer && m.answer.text) || "").replace(/\s+/g, " "), at = t.toLowerCase().indexOf(qq); if (at >= 0) return `${at > 24 ? "…" : ""}${t.slice(at > 24 ? t.indexOf(" ", at - 24) + 1 : 0).slice(0, 90)}`; } return null; };
   const hits = !on ? [] : [...chats].sort((a, b) => b.at - a.at).map((c) => { const n = nameOf(c); if (!qq || `${n} ${c.title} ${c.topics.join(" ")}`.toLowerCase().includes(qq)) return { c, t: n, w: 0 }; const x = said(c); return x ? { c, t: `${n}: ${x}`, w: 1 } : null; }).filter(Boolean).sort((a, b) => a.w - b.w);
   const go = (h) => { if (!h) return; was.current = null; setOn(false); onPick(h.c.id); };
@@ -1994,7 +2013,7 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   const t = useRef(null), [q, setQ] = useState(""), [hv, setHv] = useState(null), at = useRef({ x: 100, w: 220 });
   const glide = (M && M.hover && M.hover.glide) || { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
   const nmP = (p) => (PEOPLE[p] ? PEOPLE[p].n : AGENTS[p] ? AGENTS[p].n : p);
-  const qq = q.trim().toLowerCase(), L = chats.filter((c) => !qq || `${c.title} ${c.topics.join(" ")} ${[...(c.ppl || []), ...c.ags].map(nmP).join(" ")}`.toLowerCase().includes(qq));
+  const qq = curl(q.trim().toLowerCase()), L = chats.filter((c) => !qq || `${c.title} ${c.topics.join(" ")} ${[...(c.ppl || []), ...c.ags].map(nmP).join(" ")}`.toLowerCase().includes(qq));
   const groups = [];
   L.forEach((c) => { const who = [...(c.ppl || []), ...c.ags], k = who.length ? who.join("+") : "north"; let g = groups.find((y) => y.k === k);
     if (!g) groups.push((g = { k, who, L: [], ask: false, at: 0 })); g.L.push(c); if (c.ask) g.ask = true; g.at = Math.max(g.at, c.at); });
@@ -2094,8 +2113,8 @@ Object.values(UPDATES).forEach((u) => { if (u.card) delete u.card.tray; });
 const CHART_KEYS = ["outbound", "year", "lanes", "nrr", "arr", "winrate", "logos", "demo", "exp", "ttv", "scenario"];
 let KB = null;
 const northKB = () => KB || (KB = [
-  "Fello sells Calvin, an AI teammate for real-estate teams. North is Fello's company-health copilot. Data is October month to date (it's the last days of October).",
-  "Scoreboard: Total ARR $35.75M, 89% of the $40.03M plan, $4.28M left; pace by now $37.31M ($1.56M behind); at October's rate the year ends at $38.94M, $1.09M short. Monthly ending ARR May–Oct: $29.5M, $30.6M, $31.3M, $32.06M, $34.15M, $35.75M (best month Sep +$2.09M; Oct +$1.60M). Net new ARR Oct $1.60M vs $1.78M pace, $1.87M target ($180K behind); by month May–Oct 1.62, 1.88, 2.03, 1.32, 1.76, 1.55 ($M). NRR 99.9% vs 100.0% target. GRR 97.7% vs 96.93% target. Felix ARR $12.99M vs $13.06M Oct target ($70K to go), up from $5.1M in May. Avg ARR per account $13.2K (target $12.8K). Paying accounts 2,717 (target 2,800). ARR to GTM comp 31.3x (target 26.0x). Expansion ARR at 72% of pace.",
+  "Fello sells Calvin, an AI teammate for real-estate teams. North is Fello’s company-health copilot. Data is October month to date (it’s the last days of October).",
+  "Scoreboard: Total ARR $35.75M, 89% of the $40.03M plan, $4.28M left; pace by now $37.31M ($1.56M behind); at October’s rate the year ends at $38.94M, $1.09M short. Monthly ending ARR May–Oct: $29.5M, $30.6M, $31.3M, $32.06M, $34.15M, $35.75M (best month Sep +$2.09M; Oct +$1.60M). Net new ARR Oct $1.60M vs $1.78M pace, $1.87M target ($180K behind); by month May–Oct 1.62, 1.88, 2.03, 1.32, 1.76, 1.55 ($M). NRR 99.9% vs 100.0% target. GRR 97.7% vs 96.93% target. Felix ARR $12.99M vs $13.06M Oct target ($70K to go), up from $5.1M in May. Avg ARR per account $13.2K (target $12.8K). Paying accounts 2,717 (target 2,800). ARR to GTM comp 31.3x (target 26.0x). Expansion ARR at 72% of pace.",
   "Owners: Total ARR Rick; NRR and Net new ARR Dustin Deno; GRR PD and Rick; Felix ARR Dustin and Rick; Outbound Caleb; Expansion Heather (VP Sales); New Business / new logos Sam; SMB renewals Jordan; product/integrations PD.",
   "Levers to close the $1.09M: Outbound back to pace +$680K (Caleb, Sam back on outbound, about $440K of it, and his 11 lost demos followed up); expansion win rate to 45% +$300K (Heather, exec sponsor on the top 10); new logos on pace +$160K (Sam). All three: $40.08M.",
   ...Object.values(ANSWERS).filter((a) => a.topic && a.text).map((a) => `${a.topic}: ${a.text}${a.card && a.card.big ? ` (${a.card.title}: ${a.card.big})` : ""}`),
@@ -2149,7 +2168,7 @@ const obLoad = () => { try { const o = JSON.parse(localStorage.getItem(OB_KEY) |
 
 // ---- "add the Outbound demos chart to the Dashboard": a pin by name, from the bubble or the chat, without finding the chart first.
 // Everything that can sit on Home: Company Health's scoreboard, every lane metric with numbers, and the answers that pin.
-const PIN_WORDS = /^(?:(?:hey|ok|okay)\s+)?(?:north[,\s]+)?(?:(?:can|could|would|will) you\s+|please\s+|pls\s+|go ahead and\s+|let'?s\s+)?/i;
+const PIN_WORDS = /^(?:(?:hey|ok|okay)\s+)?(?:north[,\s]+)?(?:(?:can|could|would|will) you\s+|please\s+|pls\s+|go ahead and\s+|let['’]?s\s+)?/i;
 const PIN_DEST = "(?:(?:my|the)\\s+)?(?:home(?:\\s?page|\\s+screen)?|dashboard)|(?:up\\s+)?here|(?:on\\s+)?(?:this|my|the)\\s+(?:page|screen|dashboard)|up top";
 const PIN_ADD = "add|pin|put|stick|save|throw|drop|bring|show|get|keep|place|stick";
 function pinIntent(text) {
@@ -2175,7 +2194,7 @@ function pinIntent(text) {
   return null;
 }
 const pinToks = (x) => String(x).toLowerCase().replace(/[–—·:]/g, " ").replace(/[^a-z0-9$%. ]/g, " ").split(/\s+/).filter(Boolean)
-  .filter((w) => !/^(the|a|an|my|our|chart|charts|tile|graph|metric|number|numbers|card|for|of|to|this|that|one|rate'?s)$/.test(w)).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+  .filter((w) => !/^(the|a|an|my|our|chart|charts|tile|graph|metric|number|numbers|card|for|of|to|this|that|one|rate['’]?s)$/.test(w)).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
 function pinCatalog(metrics) {
   const out = [], seen = new Set(), add = (id, name, lane = "") => { const k = canon(id); if (seen.has(k)) return; seen.add(k); out.push({ id: k, name, lane, toks: new Set([...pinToks(name), ...pinToks(lane)]), nt: pinToks(name) }); };
   metrics.filter((m) => /^ch-/.test(m.id)).forEach((m) => add(m.id, m.label));
@@ -2694,14 +2713,14 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     return () => { offCp(); removeEventListener("north:summon", sm); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
   });
   const sendRef = useRef(null), composeTopic = useRef(null);
-  const send = (q, qt = quote, north = false) => { // north: a chart's action asks North itself, never whichever agent spoke last
+  const send = (q0, qt = quote, north = false) => { const q = curl(q0); // north: a chart's action asks North itself, never whichever agent spoke last
     // a panel open beside the talk that's being made (Marco's visuals): what you type goes to its maker, through this one bar; desktop
     // has no second field in the panel (Seth, Dec 21: "we have two chat bars. we actually don't need a chat bar on desktop")
     if (barTo.current && q == null) { const t = String(val || "").trim(); if (!t) return; barTo.current.send(t); setVal(""); return; }
     if (qt && qt === quote && !qt.used && !aboutIt(qt, String(q ?? val ?? ""))) { qt = null; setQuote(null); setHeld(null); } /* it let go as you typed: what you asked is answered, not the chart */
     // any seat: a command ("make a deck…", "bring up the webinar deck", "book 30 minutes with Heather…") does the thing, and North
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
-    const cq = String(q ?? val ?? "").trim(); // typed in the field (no q) or handed in, the same
+    const cq = curl(String(q ?? val ?? "")).trim(); // typed in the field (no q) or handed in, the same
     // the plan in front of you, changed by saying it ("Marco does 4 with Jordan", "keep 3", "yes, but 2 is mine"): it comes before
     // anything else, names included (a name here is who takes a row, not someone to message)
     if (!north && cq && !qt) { const r = planEdit(cq); if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
@@ -2727,7 +2746,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
       const md = ctx && ctx.kind === "chat" && ctx.people && ctx.people.length ? readTask(cq, ctx) || readMeeting(cq, ctx) : readAct(cq, ctx); // with people, "tell Lisa…" is a message to them
       // a task only you will see just happens; North says where it went
       if (md && md.kind === "task" && md.who === "me") { const id = cur || newChatId(); keepTask(md); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
-        later(450, () => postTo(id, { role: "agent", agent: "north", chit: true, text: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}. It's on your day.` })); return; }
+        later(450, () => postTo(id, { role: "agent", agent: "north", chit: true, text: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}. It’s on your day.` })); return; }
       if (md) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, ...(cur ? {} : { topic: titleOf(cq) }) /* in a conversation it stays in it: a heading saying your words again came up over them */ }); setChat(id); setVal && setVal(""); if (qt) setQuote && setQuote(null); if (stRef.current === "bar") lift();
         later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, meet: md, text: actLine(md) })); return; } }
     // a page that answers for itself (Meetings: "Thursday", "the pipeline review"): the page brings it up and the bar steps away
@@ -2735,7 +2754,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     if (!north && cq && !qt && !pinIntent(cq) && !peopleIn(cq).length) { window.__northFromChat = true; /* a message to people is a message, never a page command ("…with Paul" isn't "show me 1:1 with Paul") */ let r; try { r = runCommand(cq); } finally { window.__northFromChat = false; } if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
       postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal("");
       later(600, () => postTo(id, { role: "agent", agent: "north", chit: true, text: getWho() === "sam" ? `${r}. It’ll be in your work when it’s ready.` : `${r}.` })); return; } }
-    const text = (q ?? val).trim(); if (!text && !qt) return;
+    const text = curl(q ?? val).trim(); if (!text && !qt) return;
     setHintWatch(null); setHintGc(null);
     if (!qt) setHeld(null); // a question that isn't about the chart: the chart's glass edge lets go
     stick.current = true;
@@ -2774,8 +2793,8 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
         subChats.current[cid] = to; postTo(cid, { role: "user", text: said, topic }); setChat(cid); setCont(null); setVal(""); if (stRef.current === "bar") lift();
         const k = postTo(cid, { role: "sub", to, typing: true, topic });
         (async () => { const t0 = Date.now(), sm = sampleRef.current; let reply = "";
-          if (sm) { try { const r = await sm(`You are ${to.n}, one of the AI agents on ${to.lead}'s ${to.team} team inside North, Fello's operating dashboard (Fello is a real estate AI platform). Your job: ${to.d}. ${to.lead} leads your team.
-Reply to the person who just wrote to you (a leader at Fello), as ${to.n}, in the first person. 1 to 3 short sentences, under 50 words, plain words, no lists or markdown. If the message is unclear or looks like a typo, say so kindly and ask what they need from you. Never invent numbers, dates, customers or people; if you'd need data, say what you'd pull and offer to do it.
+          if (sm) { try { const r = await sm(`You are ${to.n}, one of the AI agents on ${to.lead}'s ${to.team} team inside North, Fello’s operating dashboard (Fello is a real estate AI platform). Your job: ${to.d}. ${to.lead} leads your team.
+Reply to the person who just wrote to you (a leader at Fello), as ${to.n}, in the first person. 1 to 3 short sentences, under 50 words, plain words, no lists or markdown. If the message is unclear or looks like a typo, say so kindly and ask what they need from you. Never invent numbers, dates, customers or people; if you’d need data, say what you’d pull and offer to do it.
 
 ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === cid && !m.typing && m.text).slice(-6).map((m) => `${m.role === "user" ? "Them" : "You"}: ${m.text}`).join(" | ")}\n` : ""}They wrote: ${said}`, { modelTier: "quick" }); reply = (r && r.text || "").trim(); } catch (e) {} }
           if (!reply) reply = /^[^aeiou\s]{3,}$|^\W*$/i.test(said.replace(/\s+/g, "")) || said.split(/\s+/).length < 2
@@ -2823,7 +2842,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // people already in this conversation answer an untagged question together (folded huddle, one answers)
     const inCrew = ((chatRef.current && crewRef.current[chatRef.current]) || crewRef.current.__pending || []);
     // job lists only when you ask about their work; anything naming the business (ARR, a lane, a target) goes to a huddle below
-    const aboutWork = /working on|on (your|their) plates?|your (jobs|work|queue)|what are you (doing|up to)|how far along|what('s| is) running/i.test(ask);
+    const aboutWork = /working on|on (your|their) plates?|your (jobs|work|queue)|what are you (doing|up to)|how far along|what(['’]s| is) running/i.test(ask);
     if (tagged.length > 1 && aboutWork && window.__northAgents) {
       const scope = msgsRef.current.filter((m) => m.chat == null || m.chat === hereId);
       const each = tagged.map((aid) => window.__northAgents.match(ask.replace(new RegExp(`@(?!${aid}\\b)\\w+\\s*`, "gi"), ""), scope, msgsRef.current));
@@ -2892,7 +2911,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething) || (onChart && !!qt.facts && !!text.trim()));
     if (!goLive && repeat) a = { ...a, card: null };
     // just saying hi ("sup", "hey") is a hello back, in words: never the lanes chart, which is only the answer to "what's behind"
-    if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what'?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
+    if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what['’]?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
     else if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { steps: [], text: "I don’t have that one. Ask about a number, a team or a deal, or point at something on the page and press K.", card: null, topic: null, follow: [], noSum: true }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
     const mv = onChart && qt.move && !qt.used ? qt.move : null; if (mv) a = { ...a, move: mv };
@@ -3110,14 +3129,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (rest.length > 3 && !useNamed && !BIZ.test(rest) && !refers && (OFF.test(rest) || !lastA)) {
       const base0 = Date.now().toString(36), mid0 = base0 + "a"; asked.current = true; stick.current = true;
       setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id: base0 + "u", role: "user", text: ask, quote: qt, topic: "Agents", day: "Today" }, { id: mid0, role: "agent", agent: lead, typing: true, topic: "Agents", lookAt: "it" }]);
-      agentT.current.push(setTimeout(() => setMsgs((x) => x.map((mm) => (mm.id === mid0 ? { ...mm, typing: false, text: "That one's outside what we can see. We work from the business numbers, so point us at something there and we'll talk it through." } : mm))), 900));
+      agentT.current.push(setTimeout(() => setMsgs((x) => x.map((mm) => (mm.id === mid0 ? { ...mm, typing: false, text: "That one’s outside what we can see. We work from the business numbers, so point us at something there and we’ll talk it through." } : mm))), 900));
       const st0 = stRef.current; if (st0 === "bar") lift(); return; }
     const arrQ = !useNamed && /\barr\b|revenue/i.test(rest);
     const key = arrQ ? "arr" : /slip|behind|gap|where/i.test(rest) && !useNamed ? "lanes" : useNamed ? named.key : lastA ? lastA.answer.key || "x" : "year";
     const topic = arrQ ? ANSWERS.arr.topic : useNamed ? named.topic : key === "lanes" ? ANSWERS.lanes.topic : lastA ? lastA.topic : ANSWERS.year.topic || "Path to $40M";
     const H = huddleFor(key, topic, lead, ids, rest.replace(/^(and|,|\s)+/i, "").trim()), base = Date.now().toString(36), hid = base + "h";
     // asked for the numbers ("what are the ARR numbers"): they lead with them, as North states them, before where the huddle landed
-    if (/numbers?|figures?|what('s| is| are)|how (are|is|'s)|where (are|is)|today/i.test(rest) && ANSWERS[key] && ANSWERS[key].text) H.text = ANSWERS[key].text + "\n\n" + H.text;
+    if (/numbers?|figures?|what(['’]s| is| are)|how (are|is|['’]s)|where (are|is)|today/i.test(rest) && ANSWERS[key] && ANSWERS[key].text) H.text = ANSWERS[key].text + "\n\n" + H.text;
     H.text = H.asked + "\n\n" + H.text; // the report starts with what you asked
     asked.current = true; stick.current = true; setReserve(0);
     setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id: base + "u", role: "user", text: ask, quote: qt, topic, day: "Today" },
@@ -3348,7 +3367,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const id = "gc" + Date.now().toString(36), last = mine[mine.length - 1];
     let gc = summaryOf({ step: "compose", people, suggested: base.people || [], dest: "new", space: base.space || "#sales-leadership", lead: first(last.answer.text), card,
       order, secs, sections, ask: base.ask || "What should we do about this before Monday?",
-      r1who: base.r1who || null, reply1: base.reply1 || "Thanks. @North what's the one thing to do first?", reply2: base.reply2 || first(last.answer.text), replies: 0 });
+      r1who: base.r1who || null, reply1: base.reply1 || "Thanks. @North what’s the one thing to do first?", reply2: base.reply2 || first(last.answer.text), replies: 0 });
     if (cmd) { const r = applyCommand(gc, cmd, true); if (r) gc = { ...r.g, people: names.length ? names : r.g.people }; }
     if (open) setMsgs((x) => x.filter((mm) => mm.id !== open.id));
     setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), ...extra, { id, role: "north", kind: "gchat", section: sections[0], for: last.id, topic: sections[0], gc }]);
@@ -3376,7 +3395,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const a = src.answer, card = a.card || (base && base.answer.card) || null;
     const paras = a.text.split(/\n\n+/);
     const sug = a.gc || (base && base.answer.gc) || { ...suggestFor(`${src.topic} ${a.text} ${card ? card.title : ""}`), r1who: null,
-      reply1: "Looking now. @North what's behind this?", reply2: (paras[1] || paras[0]).trim() };
+      reply1: "Looking now. @North what’s behind this?", reply2: (paras[1] || paras[0]).trim() };
     const people = [...new Set([...(names.length ? names : sug.people)])];
     const lead = (a.text.split(/(?<=[.!?])\s+/)[0] || a.text).replace(/\n+/g, " ");
     const id = "gc" + Date.now().toString(36);
@@ -3956,12 +3975,12 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   };
   // Watching → Open in chat: the chat comes back on that topic's latest update (an update North posted while you were away lands in the thread first)
   const SEED_UPD = {
-    "Felix ARR": { steps: [], update: "Initech added Felix", when: "this morning", text: "Initech added Felix this morning (+$94K). Felix ARR is $12.99M, $70K from October's $13.06M target, and up from $5.1M in May.",
+    "Felix ARR": { steps: [], update: "Initech added Felix", when: "this morning", text: "Initech added Felix this morning (+$94K). Felix ARR is $12.99M, $70K from October’s $13.06M target, and up from $5.1M in May.",
       card: FELIX_PACE },
-    "Expansion win rate": { steps: [], update: "Two sponsored deals closed", when: "yesterday", text: "Two expansion deals with an exec sponsor closed yesterday, taking the win rate from 29.8% to 31.9%.\n\nIt's still about half the 60% goal. The losses are deals over $50K with no sponsor on our side, which is Heather's lever.", card: ANSWERS.winrate.card },
-    "Total ARR trend": { steps: [], update: "October passed $35.7M", when: "this morning", text: "October has added $1.60M so far, second only to September's +$2.09M. At this rate the year ends at $38.94M, $1.09M short of the $40.03M plan.", card: ANSWERS.arr.card },
-    "NRR dip in SMB": { steps: [], update: "Hooli renewed early", when: "yesterday", card: { kind: "viz", viz: "ruler", title: "SMB renewals touched this month", sub: "Jordan's 29 renewals due by Dec 31, against the 60% goal",
-      ruler: { you: 38, target: 60, lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], pre: "", suf: "%", dec: 0, label: "SMB renewals touched against the 60% goal" } }, text: "Hooli renewed on Thursday, a month early and at the same seat count. Three of the four quiet accounts still haven't been contacted, and Brightline renews Nov 14.", follow: ["Draft a note to Jordan about the other three", "Who renews next?"] } };
+    "Expansion win rate": { steps: [], update: "Two sponsored deals closed", when: "yesterday", text: "Two expansion deals with an exec sponsor closed yesterday, taking the win rate from 29.8% to 31.9%.\n\nIt’s still about half the 60% goal. The losses are deals over $50K with no sponsor on our side, which is Heather’s lever.", card: ANSWERS.winrate.card },
+    "Total ARR trend": { steps: [], update: "October passed $35.7M", when: "this morning", text: "October has added $1.60M so far, second only to September’s +$2.09M. At this rate the year ends at $38.94M, $1.09M short of the $40.03M plan.", card: ANSWERS.arr.card },
+    "NRR dip in SMB": { steps: [], update: "Hooli renewed early", when: "yesterday", card: { kind: "viz", viz: "ruler", title: "SMB renewals touched this month", sub: "Jordan’s 29 renewals due by Dec 31, against the 60% goal",
+      ruler: { you: 38, target: 60, lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], pre: "", suf: "%", dec: 0, label: "SMB renewals touched against the 60% goal" } }, text: "Hooli renewed on Thursday, a month early and at the same seat count. Three of the four quiet accounts still haven’t been contacted, and Brightline renews Nov 14.", follow: ["Draft a note to Jordan about the other three", "Who renews next?"] } };
   // Open in chat from Watching: North catches you up — what changed since you last looked (with the chart when there is one), or that nothing has
   const goWatch = (tp, mode) => { if (watchInfo[tp] && watchInfo[tp].job) { openJob(watchInfo[tp].job); return; } { const m = [...msgsRef.current].reverse().find((x) => x.topic === tp && x.chat); setChat(m ? m.chat : "__new"); }
     if (mode) open({ mode }); // from Home's briefing: the catch-up takes the whole screen

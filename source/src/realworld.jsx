@@ -135,7 +135,7 @@ export function RealWorld({ onClose, onAsk }) {
   const ib = inside && BLD.find((b) => b.k === inside);
 
   return (
-    <motion.div className="rw" role="dialog" aria-label="Game mode: Sam's block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} ref={box}>
+    <motion.div className="rw" role="dialog" aria-label="Game mode: Sam’s block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} ref={box}>
       {/* the block. Going inside, the camera pushes into the building and the street goes soft behind the room */}
       <motion.div className="rw-stage" style={{ width: IW, height: IH, left: ox, top: oy, scale: s, transformOrigin: "0 0" }}>
         <motion.div className="rw-cam" animate={ib ? { scale: 2.6, x: IW / 2 - ib.c[0] * 2.6, y: IH / 2 - ib.c[1] * 2.6, filter: "blur(10px)" } : { scale: 1, x: 0, y: 0, filter: "blur(0px)" }}
@@ -145,7 +145,7 @@ export function RealWorld({ onClose, onAsk }) {
           <div className="rw-spot" style={{ opacity: hb && !ib ? 1 : 0, "--x": `${(hb || BLD[0]).c[0]}px`, "--y": `${(hb || BLD[0]).c[1]}px`, "--rx": `${(hb || BLD[0]).r[0] * 1.15}px`, "--ry": `${(hb || BLD[0]).r[1] * 1.15}px`, "--dim": V["Spotlight dim"] }} />
           {BLD.map((b) => { const d = dealOf(b), on = !sel || b.k === "north" || (d && playOf(sel, d));
             return <button key={b.k} className={`rw-hit${on ? "" : " is-off"}`} style={{ left: b.c[0] - b.r[0], top: b.c[1] - b.r[1], width: b.r[0] * 2, height: b.r[1] * 2 }}
-              onPointerEnter={() => setHov(b.k)} onPointerLeave={() => setHov(null)} onClick={() => clickB(b)} aria-label={b.k === "north" ? "North's tower: ask North" : `${d.n}: ${SIGN[d.stage]}. Go inside`} />; })}
+              onPointerEnter={() => setHov(b.k)} onPointerLeave={() => setHov(null)} onClick={() => clickB(b)} aria-label={b.k === "north" ? "North’s tower: ask North" : `${d.n}: ${SIGN[d.stage]}. Go inside`} />; })}
           {/* realtor signs on the courtyard side of every brokerage */}
           {BLD.filter((b) => b.deal).map((b) => { const d = dealOf(b), on = !sel || playOf(sel, d);
             return <div key={"s" + b.k} className={`rw-sign${d.signed ? " is-sold" : ""}${on ? "" : " is-off"}`} style={{ left: b.door[0], top: b.door[1], zIndex: Math.round(b.door[1]) }} onClick={() => clickB(b)}>

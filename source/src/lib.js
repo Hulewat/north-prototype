@@ -127,6 +127,13 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // a date never breaks from its month: "Nov 14" is one word to a line break (Seth, Dec 20: "Their answer's due by Nov / 14."; lint 46).
 // Every line of prose that can carry a date goes through it where it's drawn
 export const keepDates = (t) => (typeof t === "string" ? t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d)/g, (m, a, d) => m.slice(0, -2) + "\u00a0" + d) : t);
+// one kind of apostrophe: the curly one, in North's words and in yours (Sam’s, never Sam's). An iPhone types it, a Mac and a voice don't, so
+// what you write becomes it as you type (smartType) and what comes in another way (a voice, a paste) as it's sent (curl). Every pattern that
+// reads what you wrote takes both (overnight, Dec 25: on an iPhone "what’s" wasn't understood)
+export const curl = (t) => (typeof t === "string" ? t.replace(/(\w)'/g, "$1’") : t);
+export const smartType = () => addEventListener("beforeinput", (e) => { const el = e.target; if (e.data !== "'" || e.inputType !== "insertText" || e.isComposing) return;
+  const at = el.selectionStart, before = typeof el.value === "string" && at != null ? el.value.slice(at - 1, at) : (() => { const s = getSelection(), n = s && s.anchorNode; return n && n.nodeType === 3 ? n.data.slice(s.anchorOffset - 1, s.anchorOffset) : ""; })();
+  if (/\w/.test(before)) { e.preventDefault(); document.execCommand("insertText", false, "’"); } }, true);
 export const lerp = (a, b, t) => a + (b - a) * t;
 
 // cubic-bezier solver, so DialKit easing curves drive per-element motion

@@ -10,7 +10,7 @@ import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN, meetingPrep } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { C, SERIES, figFor, keepDates } from "./lib.js";
+import { C, SERIES, figFor, keepDates, curl } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -25,7 +25,7 @@ import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedec
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
 import { TryIt, TryMove, TrySay } from "./tryit.jsx";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, namedAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, namedAnswer, meaning, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
@@ -1049,7 +1049,7 @@ const CONVS = {
 };
 const TOPIC_KEY = { "Outbound behind pace": "outbound", "Path to $40M": "year", "NRR dip in SMB": "nrr", "Where Sales is behind": "lanes", "Total ARR trend": "arr" };
 const TALKY = /\b(chat|talk|discuss|huddle|debate|hash|figure|work (it|this|that) out|weigh in|go over|think (it|this) through|together|each other)\w*/i;
-const GROUP = /\b(you two|both of you|you both|you all|y'?all|everyone|the agents|the team|you guys)\b/i;
+const GROUP = /\b(you two|both of you|you both|you all|y['’]?all|everyone|the agents|the team|you guys)\b/i;
 const CONVENE = /convene( the)?( ai)?( leadership)? team( on)?/i, AT = { used: false }, WATCH_MS = 9000;
 const WatchCtx = React.createContext(null);
 // ---- what you watch, for the whole phone: one list (desktop's chat header starts from the same seed, chat.jsx WATCH_DEFAULT). A
@@ -1346,8 +1346,8 @@ const plain = (q) => {
     const done = J.filter((j) => j.st === "done"), run = J.filter((j) => j.st === "run");
     return done.length ? `${done.length} ${done.length === 1 ? "piece is" : "pieces are"} ready for you, newest first: ${done.slice(0, 3).map((j) => `${AGENTS[j.ag] ? AGENTS[j.ag].n + "’s " : ""}“${j.t}”`).join(", ")}. ${run.length} more ${run.length === 1 ? "is" : "are"} moving.` : `Nothing’s waiting in Work yet. ${run.length} ${run.length === 1 ? "job is" : "jobs are"} moving.`; }
   if (/need|waiting|decision|calls?\b/i.test(q)) return "Three calls are waiting on you. Moving Sam back to Outbound is the one worth making first: Outbound is $443.6K behind pace and that move closes most of it.";
-  if (/orin/i.test(q)) return "Orin has four jobs running: the Monday sync doc, the webinar invite list, Outbound's follow-ups and the October recap. The sync doc lands first.";
-  if (/felix/i.test(q)) return "Felix has added $1.44M this month against a $1.46M pace, so it's right on track for the $13.06M target.";
+  if (/orin/i.test(q)) return "Orin has four jobs running: the Monday sync doc, the webinar invite list, Outbound’s follow-ups and the October recap. The sync doc lands first.";
+  if (/felix/i.test(q)) return "Felix has added $1.44M this month against a $1.46M pace, so it’s right on track for the $13.06M target.";
   if (/take/i.test(q)) return "Moving an SDR back costs Inbound coverage for two weeks; demos booked there would slip about 8%. Outbound gains more than that loses.";
   return null;
 };
@@ -1461,7 +1461,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const smRef = useRef(null), pending = useRef(null);
   const stop = () => { const id = pending.current; pending.current = null; setBusy(false); if (id != null) setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: "Stopped.", stopped: true }]); };
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
-  const ask = (q0, about, reply) => {
+  const ask = (typed, about, reply) => { const q0 = curl(typed);
     if (busy) return;
     // the plan in front of you takes what you say to it ("Marco does 4 with Jordan", "keep 3", "yes"): what you said and what
     // changed land under it (needs-voice.js planEdit; typed, only the plan takes a yes)
@@ -1511,7 +1511,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
-    const p0 = plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const p0 = (!about && (meaning(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;
@@ -1525,12 +1525,12 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: tp }, { id: id + 0.5, turn: true, fresh: true, working: ["Reading the question", "Pulling the numbers", "Writing it up"] }]);
       liveAnswer(sm, { ask: q0, turns, shown, topic: about || null, qt: about ? { t: reply ? `${about}. ${reply}` : about } : null })
         .then((r) => land({ t: r.text, k: r.key && r.key !== "live" ? r.key : null, card: r.card || null }, 900))
-        .catch(() => land(about ? { t: reply || (a && a.text) || "Here's where it stands." } : repeat ? { t: a.text } : { t: p0 || (a && a.text) }, 900));
+        .catch(() => land(about ? { t: reply || (a && a.text) || "Here’s where it stands." } : repeat ? { t: a.text } : { t: p0 || (a && a.text) }, 900));
       return; }
     if (about) {
       tp = lastTopic() || about.split(" · ")[0];
       setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: tp }, { id: id + 0.5, turn: true, fresh: true, working: [`Reading ${about}`] }]);
-      land({ t: reply || p0 || (a && a.text) || "Here's where it stands." }, 1200); return; }
+      land({ t: reply || p0 || (a && a.text) || "Here’s where it stands." }, 1200); return; }
     const scripted = !p0 && !fell && a && a.card && !repeat;
     // not a question the script knows, and no Claude to ask: the closest thing North does know, with its chart when there is one
     // a call waiting on you, named by its person or by two of its own words (stems of 4+ letters, common words left out)
@@ -1545,7 +1545,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (decHit) {
       const rec = decHit.opts.find((o) => o.rec) || decHit.opts[0];
       land({ t: `${decHit.t}. ${(decHit.sit || "").split(/(?<=\.)\s/)[0]} ${nameOf(decHit.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. It’s waiting on your call.`, openDec: decHit.k, decWho: nameOf(decHit.who) }, 1400); return; }
-    land(scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here's where things stand.") }, scripted || lk ? 2200 : 1200);
+    land(scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here’s where things stand.") }, scripted || lk ? 2200 : 1200);
   };
   // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
   const take = (m, ag) => { const id = ++SEQ;
@@ -1561,7 +1561,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     const key = nk && nk !== "lanes" ? nk : lastA ? lastA.k : "year", topic = nk && nk !== "lanes" ? named.topic : lastA ? lastA.topic : "Path to $40M";
     const tk = takesFor(key, topic), id = ++SEQ, GAP = 1300, TYPE = 750, lead = conv ? 700 : 250;
     setMsgs((M) => [...M, { id, me: true, t: q0, topic }, ...(conv ? [{ id: id + 0.1, join: ids, topic }] : [])]);
-    ids.forEach((aid, i) => { const mid = id + 0.2 + i * 0.01, take = tk[aid] || { t: `I'll look at ${topic} from my side and come back here.`, src: AGENTS[aid].role };
+    ids.forEach((aid, i) => { const mid = id + 0.2 + i * 0.01, take = tk[aid] || { t: `I’ll look at ${topic} from my side and come back here.`, src: AGENTS[aid].role };
       setTimeout(() => setMsgs((M) => [...M, { id: mid, agent: aid, k: key, take, typing: true }]), lead + i * GAP);
       setTimeout(() => setMsgs((M) => M.map((x) => (x.id === mid ? { ...x, typing: false } : x))), lead + i * GAP + TYPE); });
     const after = lead + (ids.length - 1) * GAP + TYPE + 1100;

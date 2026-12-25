@@ -4,7 +4,7 @@
 // small chat window so the page stays in view. Every item opens where it is (showFile), a task opens on the minute it was asked.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { toMotion, clamp, setBand } from "./lib.js";
+import { toMotion, clamp, setBand, curl } from "./lib.js";
 import { motion, AnimatePresence } from "motion/react";
 import { AGENTS, AgentMark } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
@@ -216,7 +216,7 @@ export function workModel({ me, T, gs, tab, q, ups = [] }) {
   const shared = (k) => !!PEOPLE[k] && k !== me, fits = (kind, by) => !kinds || (kinds === "shared" ? shared(by) : kinds.includes(kind));
   const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => fits(f.kind, f.by))
     : [...ups, ...made, ...firstK.map((k) => everything.find((f) => f.k === k)).filter((f) => f && !made.includes(f))];
-  const needle = q.trim().toLowerCase();
+  const needle = curl(q.trim().toLowerCase());
   const hit = (f, extra = "") => !needle || [f.t, ABOUT[f.k], f.kind, f.dept, nameOf(f.by, me), extra].join(" ").toLowerCase().includes(needle);
   const now = nowList.filter((x) => fits(x.fk, x.face) && (!needle || [x.t, ABOUT[x.k], nameOf(x.face, me), x.line, x.kind === "job" ? (x.d && (x.d.plan || []).join(" ")) : ""].join(" ").toLowerCase().includes(needle)));
   const done = ranked.filter((f) => hit(f));

@@ -445,9 +445,9 @@ export function nextOf(d) {
 // the same, worded by Claude when the page can ask it: one agent, its role, the deal's facts and nothing else
 export async function liveTake(sm, ag, d, ask, said = []) {
   const a = AGENTS[ag]; if (!sm || !a) return takeOf(ag, d);
-  const prompt = `You are ${a.n}, the ${a.role} agent inside North, Fello's operating dashboard. Sam (New Business sales) asked about one account.
-Answer as ${a.n}, from your role only. 1 to 3 short sentences, under 60 words, plain words, no lists or markdown. Use only the FACTS; if they don't cover it, say what isn't tracked. Never invent numbers, dates or people.
-${said.length ? `Already said in this huddle (build on it, don't repeat): ${said.map(([w, t]) => `${AGENTS[w].n}: ${t}`).join(" | ")}` : ""}
+  const prompt = `You are ${a.n}, the ${a.role} agent inside North, Fello’s operating dashboard. Sam (New Business sales) asked about one account.
+Answer as ${a.n}, from your role only. 1 to 3 short sentences, under 60 words, plain words, no lists or markdown. Use only the FACTS; if they don’t cover it, say what isn’t tracked. Never invent numbers, dates or people.
+${said.length ? `Already said in this huddle (build on it, don’t repeat): ${said.map(([w, t]) => `${AGENTS[w].n}: ${t}`).join(" | ")}` : ""}
 FACTS (sample deal):
 ${dealFacts(d)}
 

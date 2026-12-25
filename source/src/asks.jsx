@@ -109,7 +109,7 @@ function draftFrom({ who, dur, from, to, fixed, about, ctx }) {
   return { about, ctx, t: about ? (chart ? `${cap(about)} review` : cap(about)) : null, who, dur, slot, slotWhy: fixed != null ? "asked" : "first", from, to, ask: !who.length }; }
 // North's one line above the card: what it filled in, so the guesses are never silent
 export const lineFor = (d) => { const g = d.who.filter((w) => w.why);
-  if (d.ask) return "I couldn't tell who should be there.";
+  if (d.ask) return "I couldn’t tell who should be there.";
   if (g.length && g.every((w) => w.why === "In this conversation")) return "Here it is, with everyone in this conversation. Change anything, then book it.";
   if (g.length) return `Here it is. I added who owns ${d.ctx ? d.ctx.t : "this"}; change anything, then book it.`;
   return "Here it is. Change anything, then book it."; };
@@ -135,7 +135,7 @@ export function MeetCard({ init, booked: bk0 = null, onBooked, onSee, onClose })
   const more = pick ? freeSlots(ks, d.dur, d.from, d.to, 4).concat(freeSlots(ks, d.dur, 0, 30, 4)).filter((s, i, a) => a.findIndex((y) => y.off === s.off && y.start === s.start) === i).slice(0, 4) : [];
   const go = () => { if (bk || !d.who.length || !d.slot) return; const r = book({ t: titleOf(d), off: d.slot.off, start: d.slot.start, dur: d.dur, who: ks, names: ks.map((k) => NAMES[k]), about: d.ctx && (d.ctx.kind === "chart" || d.ctx.kind === "point") ? `the ${d.ctx.t} chart` : d.about || null });
     setBk(r); setPick(false); setAdding(false); onBooked && onBooked(r); };
-  const why = d.slotWhy === "asked" ? null : d.who.length === 1 ? "First time you're both free" : d.who.length ? "First time you're all free" : null;
+  const why = d.slotWhy === "asked" ? null : d.who.length === 1 ? "First time you’re both free" : d.who.length ? "First time you’re all free" : null;
   const lock = !!bk, sameWhy = d.who.length > 1 && d.who.every((w) => w.why === d.who[0].why); // one reason for everyone is said once, above the card
   useEffect(() => { if (!onClose) return; const k = (e) => { if (e.key === "Escape") onClose(); else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".mtc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
@@ -221,7 +221,7 @@ export function readPlanEdit(raw, rows, also = [], cur = (r) => [r.by, r.with].f
   const P = peopleMap(); let s = String(raw || "").toLowerCase().replace(/[’]/g, "'").replace(/[.!?]+$/, "").trim(), yes = false;
   const Y = /^(yes|yeah|yep|ok|okay|sure|go ahead|do it|sounds good|hand (?:them|it|these) off)\b[\s,.:-]*(?:but|and|except|though)?\s*/;
   if (Y.test(s)) { yes = true; s = s.replace(Y, ""); } if (!s) return null;
-  const parts = s.split(/\s*(?:[,;]|\band then\b|\balso\b|\band\b(?=\s+(?:keep|drop|skip|not|leave|i'll|give|me\b|\d+\s+(?:to|goes|is|are|stays)|[a-z]+\s+(?:does|takes|handles|gets|has|leads)\b)))\s*/).filter(Boolean);
+  const parts = s.split(/\s*(?:[,;]|\band then\b|\balso\b|\band\b(?=\s+(?:keep|drop|skip|not|leave|i['’]ll|give|me\b|\d+\s+(?:to|goes|is|are|stays)|[a-z]+\s+(?:does|takes|handles|gets|has|leads)\b)))\s*/).filter(Boolean);
   const keep = [], give = {}; let any = false;
   for (const p of parts) {
     let ks = [], rest = p;
@@ -232,13 +232,13 @@ export function readPlanEdit(raw, rows, also = [], cur = (r) => [r.by, r.with].f
       [...rows, ...also].forEach((r) => { const tw = String(r.does).toLowerCase(), sc = ws.filter((w) => tw.includes(w)).length; if (sc > bs) { bs = sc; best = r; } });
       if (!best) continue; ks = [best.k]; const tw = String(best.does).toLowerCase(); rest = p.split(/\s+/).filter((w) => !tw.includes(w.replace(/[^a-z0-9-]/g, "")) || P[w]).join(" "); }
     const names = []; let withAt = -1;
-    rest.split(/[^a-z']+/).forEach((w) => { if (w === "with" && names.length) withAt = names.length; else if (P[w] && !names.includes(P[w])) names.push(P[w]); });
+    rest.split(/[^a-z'’]+/).forEach((w) => { if (w === "with" && names.length) withAt = names.length; else if (P[w] && !names.includes(P[w])) names.push(P[w]); });
     const who = names.filter((n) => n !== "me");
     // "take Jordan off 4", "4 without Jordan", "no Jordan on 4": that person comes off it, whoever's left leads
     if (who.length && /\b(without|minus|no|take \w+ off|off of|remove)\b/.test(rest) && !/\bwith\b/.test(rest)) {
       ks.forEach((k) => { const r = [...rows, ...also].find((x) => x.k === k), c = cur(r).filter((n) => !who.includes(n)); if (c.length) give[k] = c; }); any = true; continue; }
     // "keep 3", "3 is mine", "I'll do 2", "remove 3", "not 5": off the plan, so it stays yours (on your day, as it was)
-    const mine = /\b(keep|i'll (?:do|take|handle)|i will (?:do|take|handle)|mine|myself|not|skip|drop|leave|hold|remove|take off|take out)\b/.test(rest) || (names.length === 1 && names[0] === "me");
+    const mine = /\b(keep|i['’]ll (?:do|take|handle)|i will (?:do|take|handle)|mine|myself|not|skip|drop|leave|hold|remove|take off|take out)\b/.test(rest) || (names.length === 1 && names[0] === "me");
     if (mine && !who.length) { keep.push(...ks); any = true; continue; }
     if (!who.length) continue;
     // "just Marco on 4", "only Marco": one person; else the first named leads and "with" (or "and") names who works with them
@@ -314,7 +314,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     segs.push({ text: "Want me to go ahead?", hi: null });
     const clear = (rs) => { rs.forEach((r) => r.do && r.do()); };
     const ask = (raw) => { const t = String(raw).toLowerCase().replace(/[.!?,]+/g, " ").replace(/\s+/g, " ").trim();
-      if (/^(no|nope|not now|later|stop|that'?s all|never ?mind|hold on|wait)\b/.test(t)) return { did: "Not now", say: "Okay. It’s all here when you want it." };
+      if (/^(no|nope|not now|later|stop|that['’]?s all|never ?mind|hold on|wait)\b/.test(t)) return { did: "Not now", say: "Okay. It’s all here when you want it." };
       const one = recs.find((r) => r.do && (/\bvisuals?\b/.test(t) && /visual/i.test(r.x.t) || (r.opts && /\b(end|go|close) (on|with)\b/.test(t))));
       if (one && !/\b(all|everything|go ahead)\b/.test(t)) { let pick; if (one.opts) { const m = /\b(?:end|go|close) (?:on|with) (.+)$/.exec(t); pick = m ? one.opts.findIndex((q) => q.l.toLowerCase().includes(m[1].replace(/^the /, ""))) : -1; }
         one.do(pick != null && pick >= 0 ? pick : undefined); lastVoice.current = [one];
@@ -666,7 +666,7 @@ export function readTask(q, ctx = THIS) {
   what = cap(what.replace(/\b(this|that|it)\b(?! is)/i, (x) => (ctx && ctx.t ? ctx.t : x)));
   let due = due0 ? { ...due0 } : null;
   if (!due && who !== "me") { const n = nextWith(who); if (n) due = { off: n.off, start: n.start, before: n.t, why: null }; } // "before your 1:1" says why
-  if (!due) due = { off: 1, why: "You didn't say when: tomorrow" };
+  if (!due) due = { off: 1, why: "You didn’t say when: tomorrow" };
   return { kind: "task", who, what, due, ctx: ctx && ctx.full ? ctx : null }; }
 
 // ---- messages: "tell Lisa it's approved", "let Heather know the plan's signed". North writes it out in full from what you
@@ -678,7 +678,7 @@ export function readMessage(q, ctx = THIS) {
   const to = m[1].toLowerCase().split(/,\s*|\s+and\s+/).filter((k) => NAMES[k] && k !== me); if (!to.length || /^to\s/i.test(m[2])) return null;
   let text = m[2].trim().replace(/[.!]*$/, "");
   // "it's approved" about the thing in front of you says what it is; "I" stays you, it goes out as you
-  if (ctx && ctx.t) text = text.replace(/^(it's|it is|this is|that's|that is)\b/i, `${cap(ctx.t)} is`);
+  if (ctx && ctx.t) text = text.replace(/^(it['’]s|it is|this is|that['’]s|that is)\b/i, `${cap(ctx.t)} is`);
   text = `${cap(text)}.`;
   const conv = PEOPLE_CONVS.find(([, , ppl]) => ppl.length === to.length && to.every((k) => ppl.includes(k)));
   return { kind: "msg", to, text, conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: ctx && ctx.full ? ctx : null }; }

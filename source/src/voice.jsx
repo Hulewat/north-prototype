@@ -10,6 +10,7 @@ import { normalize, tryIntents } from "./voice-intents.js";
 import { sayToList, seen } from "./needs-voice.js";
 import { getWho } from "./seat.js";
 import { NorthLogo } from "./marks.jsx";
+import { curl } from "./lib.js";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const bus = { set: null };
@@ -150,7 +151,7 @@ export function VoiceLayer({ onAsk }) {
   // talking with North (Seth, Dec 21: "the one thing that i believe is missing is voice"): a question asked out loud is answered out loud.
   // The answer (the plan card, voice-reply) says what North says and what lights up as it says it, then what to listen for; the
   // bar listens for your reply on its own, and North says what it did. waitN: a question has gone to North and the bar is waiting
-  const run = (t0) => {
+  const run = (heard) => { const t0 = curl(heard);
     // "undo that": the last thing done by voice goes back where it was (asks.jsx PlanCard keeps what it did), even mid-conversation
     if (/^(undo|undo that|undo it|take (that|it) back|put (it|them|that) back)[.!]?$/i.test(String(t0).trim())) { const e = new CustomEvent("north:voice-undo", { detail: { done: null }, cancelable: true });
       if (!dispatchEvent(e)) { afterSay.current = null; return e.detail.done || "Undone"; } }
@@ -289,7 +290,7 @@ export function VoiceLayer({ onAsk }) {
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="m3 7.3 2.6 2.6L11 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: 0.12 }} /></svg>
                 <span>{did}</span></motion.p>
               : typing ? <motion.form key="f" className="vx-f" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }} onSubmit={(e) => { e.preventDefault(); finish(typed); }}>
-                  <input ref={inp} value={typed} autoComplete="off" aria-label="What you'd say" placeholder={s.to ? "Type your reply" : `Try “${exFor()[(s.k / 1000 | 0) % exFor().length]}”`} onChange={(e) => setTyped(e.target.value)} />
+                  <input ref={inp} value={typed} autoComplete="off" aria-label="What you’d say" placeholder={s.to ? "Type your reply" : `Try “${exFor()[(s.k / 1000 | 0) % exFor().length]}”`} onChange={(e) => setTyped(e.target.value)} />
                   {!typed && !s.to && <button type="button" className="vx-ex" onClick={() => voice.demo(demoFor())}>Play example</button>}
                 </motion.form>
               : <motion.div key={`h${s.k}`} className="vx-said" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }}><Line text={heard} ph={ph} /></motion.div>}

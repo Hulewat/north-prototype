@@ -650,13 +650,13 @@ const METRICS = [
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet",
     vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], valFmt: $M2, bridge: BR_FELIX },
-  { id: "total", label: "Total ARR", value: "$35.75M", text: inkOf("total"), fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
+  { id: "total", label: "Total ARR", value: "$35.75M", text: inkOf("total"), fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You’re $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], valFmt: $M2, bridge: BR_TOTAL },
   { id: "nrr", label: "NRR", value: "99.9%", text: inkOf("nrr"), fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
-    desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
+    desc: "Revenue kept from last year’s customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], valFmt: (v) => `${v.toFixed(1)}%`, bridge: BR_NRR },
-  { id: "netnew", label: "Net new ARR", value: "$1.60M", text: inkOf("netnew"), fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You're $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
+  { id: "netnew", label: "Net new ARR", value: "$1.60M", text: inkOf("netnew"), fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You’re $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", vals: NET_MAYOCT, valFmt: $M2, bridge: BR_NET },
 ];
@@ -701,9 +701,9 @@ const TEAM_GOAL_TILES = (() => {
     "mkq-dh": tg("mkq-dh", "Hold 267 demos", "Lisa", "97", 97 / 267, "170 to go", "On pace", "Demos held this quarter." + src, MK_TILES["mk-dh"].series, KM, "On pace: 97 of 267 held by Oct 28."),
     "mkq-pipe": tg("mkq-pipe", "Build $8.61M of pipeline", "Lisa", "$2.69M", 2.685287 / 8.61, "$5.92M to go", "On pace", "Pipeline created this quarter." + src, MK_TILES["mk-pipe"].series, KM, "On pace, just: $2.69M of $8.61M by Oct 28."),
     "mkq-rev": tg("mkq-rev", "Bring in $2.47M of revenue", "Lisa", "$1.17M", 1.165324 / 2.47, "$1.30M to go", "Ahead", "Revenue Marketing sourced this quarter." + src, MK_TILES["mk-rev"].series, KM, "Ahead: $1.17M of $2.47M in October alone, most of it from events."),
-    "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Revenue kept from last year's customers, growth left out.",
+    "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Revenue kept from last year’s customers, growth left out.",
       { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.3, hi: 99.2, ticks: [96.5, 97, 97.5, 98, 98.5, 99], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 96.93, tLabel: "Floor 96.93%", unit: "pts" }, [["GRR", "line"], ["Floor", "dot"]], "Doing its job: 97.7% against a 96.93% floor. Nothing here needs you."),
-    "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Revenue kept from last year's customers, growth included.",
+    "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Revenue kept from last year’s customers, growth included.",
       { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 100, tLabel: "Target 100%", unit: "pts" }, [["NRR", "line"], ["Target", "dot"]], "0.1 points under 100%. Brightline’s Nov 14 renewal is the one that moves it."),
     // RevOps: the data the other teams' numbers depend on. Channel spend and goals are real (empty in the marketing dashboard); the
     // sync's steps and the past-close-date share are sample until HubSpot is connected
@@ -731,7 +731,7 @@ const ARR_TILES = (() => {
         segs: [["Medium+", mid.end[9], pctOf(mid.end[9], A.end[9])], ["Ind & Small", small.end[9], pctOf(small.end[9], A.end[9])]], tot: A.end[9], kind: NET_KIND },
       preview: { kind: "bars", vals: ends, lo: 0, hi: 40, ticks: [10, 20, 30] } },
     "arr-left": { ...base, id: "arr-left", act: { l: `Plan the ${$M(left)} with Orin`, q: `@Orin December’s plan needs ${$M(left)} more over November and December, about ${$M(left / 2)} a month. Only September added that much this year. What gets us there?` }, label: "Left to build", value: $M(left), f: 1, foot: `over Nov and Dec, about ${$M(left / 2)} a month`, pct: "", hover: `Only September has added more than ${$M(left / 2)} this year`,
-      desc: "What December's plan still needs beyond today.",
+      desc: "What December’s plan still needs beyond today.",
       lenses: [["monthly", "Net new a month"], ["segment", "By segment"]], keyMonthly: [["Net new", "sw"], ["Month to date", "mtd"], ["Needed a month", "dot"]], openFoot: `Net new by month against the ${$M(left / 2)} a month the plan needs`, openPct: "",
       moversTitle: "How the plan builds it", movers: [
         ["New ARR", "Nov + Dec", `+${mo(sum("new"))}`, C.navy, MOVE_C.new], ["Expansion", "Nov + Dec", `+${mo(sum("exp"))}`, C.navy, MOVE_C.exp],
@@ -767,11 +767,11 @@ const CH_METRICS = [
       segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6,
       kind: NET_KIND } },
   { id: "ch-nrr", label: "NRR", value: "99.9%", text: inkOf("nrr"), fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
-    desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
+    desc: "Revenue kept from last year’s customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", bridge: BR_NRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
   { id: "ch-grr", label: "GRR", value: "97.7%", text: inkOf("grr"), fill: C.navyFill, foot: "pace 97.07%", pct: "101%", hover: "0.77 pts above target",
-    desc: "Revenue kept from last year's customers, growth left out.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
+    desc: "Revenue kept from last year’s customers, growth left out.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", bridge: BR_GRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.5, hi: 99.3, ticks: [97, 98, 99], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
   { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: inkOf("felix"), fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
@@ -1037,7 +1037,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                       : m.act ? <motion.button className="btn-pri" whileTap={{ scale: 0.97 }} transition={toMotion(M.hover.press)} onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("north:talk", { detail: { text: m.act.q } })); }}>{m.act.l}</motion.button>
                       : (() => { const ag = laneAgent(m.lane) || laneAgent(m.moversTitle) || "orin", an = (AG_N[ag] || {}).n || "Orin";
                         // the move here is the agent who owns this lane doing the work (asking is the North mark up top)
-                        return <motion.button className="btn-pri" whileTap={{ scale: 0.97 }} transition={toMotion(M.hover.press)} onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("north:talk", { detail: { text: `@${an} make a plan for ${m.label}: it's at ${m.value} now. What gets it on pace by the end of the month?` } })); }}>Plan {m.label} with {an}</motion.button>; })()}
+                        return <motion.button className="btn-pri" whileTap={{ scale: 0.97 }} transition={toMotion(M.hover.press)} onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("north:talk", { detail: { text: `@${an} make a plan for ${m.label}: it’s at ${m.value} now. What gets it on pace by the end of the month?` } })); }}>Plan {m.label} with {an}</motion.button>; })()}
                   </motion.div>}
                 </motion.div>
               )}
@@ -1910,11 +1910,11 @@ function App() {
   actions.current.askNrr = () => talkNorth("Which SMB renewals are at risk?");
   actions.current.askScenario = () => talkNorth("Run the scenario with all three changes");
   actions.current.askArr = () => talkNorth("How is total ARR trending?");
-  actions.current.askWin = () => talkNorth("What's our expansion win rate?");
+  actions.current.askWin = () => talkNorth("What’s our expansion win rate?");
   actions.current.askLogos = () => talkNorth("How many new logos this month?");
-  actions.current.askDemo = () => talkNorth("What's the win rate from held demos?");
+  actions.current.askDemo = () => talkNorth("What’s the win rate from held demos?");
   actions.current.askExp = () => talkNorth("How is expansion ARR doing?");
-  actions.current.askTtv = () => talkNorth("What's our time to value?");
+  actions.current.askTtv = () => talkNorth("What’s our time to value?");
   ask.onPoint = () => chatApi.current && chatApi.current.point();
   agentAsk.onAsk = (q) => askNorth(q); agentAsk.onPoint = ask.onPoint; // from the Agents page the chat docks beside it: you stay where you are
   // Home's field: type freely; Enter or the button hands it to the chat (full screen). An @name there brings that person into

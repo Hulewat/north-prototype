@@ -40,11 +40,11 @@ export function useRoutines() { const [, f] = useState(0); useEffect(() => { con
 // lot, so it comes as you do it, and narrowing it is yours to say, in its own words (Seth, Dec 16: "it's up to them if they want
 // those filters")
 const SEED = [
-  { id: "newclient", t: "New client kit", agent: "orin", crew: ["orin", "calvin", "riley"], stage: "on", when: "When a new brokerage books a demo", last: "Crescent Realty Group's kit is ready", piece: "rt-newclient",
+  { id: "newclient", t: "New client kit", agent: "orin", crew: ["orin", "calvin", "riley"], stage: "on", when: "When a new brokerage books a demo", last: "Crescent Realty Group’s kit is ready", piece: "rt-newclient",
     about: "Three things to do before the call, and your deck rebuilt for the brokerage you’re meeting.",
     brief: "Get me ready for the call. Turn what you find into three things to do before it, each with the reason, and rebuild my deck for this brokerage: their name, their size and the customer story closest to theirs. Leave out anything that wouldn’t change how I run the call.",
     roles: { orin: "What they looked at", calvin: "The customer most like them", riley: "How they buy" },
-    whens: ["When a new brokerage books a demo", "When a demo is two days out"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal's team"],
+    whens: ["When a new brokerage books a demo", "When a demo is two days out"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal’s team"],
     checks: [["Pages they opened on our site", "orin"], ["The customer most like them", "calvin"], ["Who signs, from their last software buy", "riley"]],
     runs: [["Crescent Realty Group", "Today", "3 to-dos, deck tailored"], ["Lakeshore Home Partners", "Nov 3", "Second demo, for their ops lead (sample)"], ["Pinecrest Brokers", "Oct 28", "Booked after the webinar (sample)"]] },
   { id: "launch", t: "Launch breakdown", agent: "marco", crew: ["marco"], stage: "on", when: "When a campaign goes live", last: "Q4 brokerage sequence, live since this morning", piece: "rt-launch",
@@ -64,25 +64,25 @@ const SEED = [
   { id: "premortem", t: H("Pre-mortem", "Pre-mortem before every new-logo deal over $50K that has sat in Contract out for more than nine days"), agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: H("Coastline Brokers, running now", "Coldwell Banker Realty, Greater Boston, 140 agents: running now, 3 of 6 checks back"), piece: "rt-premortem",
     about: H("How the deal could slip, worked out as if it already had, with an owner on each risk.", "How the deal could slip, worked out as if it already had: legal, security, budget, the champion and the competitor, each risk with an owner and a date to clear it by."),
     brief: H("Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.", "Work out how the deal could slip as if it already had, starting from the last three deals like it that did. Name each risk in a line, say what makes you think so, and put an owner and a date on it. Add them to the deal’s forecast and tell the deal’s owner in their morning summary, not in a separate message. If nothing real turns up, say that in one line and stop; never pad the list to look thorough."),
-    roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
+    roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who’s gone quiet" },
     shared: { team: "Sales", since: "Dec 2", users: 9 }, /* Sam shared it with Sales; 9 have taken it (sample) */
     whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: H([["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
-      [["Past deals like it that slipped at the same stage, and why", "calvin"], ["The champion and the economic buyer going quiet on email and calls", "orin"], ["Legal and security review pace against their last software purchase", "riley"], ["Budget sign-off: who signs, and whether the quarter's budget is already spent", "riley"], ["A competitor in the deal: who, and what they offered", "orin"], ["Onboarding capacity for a 140-agent brokerage in the month it closes", "calvin"]]),
+      [["Past deals like it that slipped at the same stage, and why", "calvin"], ["The champion and the economic buyer going quiet on email and calls", "orin"], ["Legal and security review pace against their last software purchase", "riley"], ["Budget sign-off: who signs, and whether the quarter’s budget is already spent", "riley"], ["A competitor in the deal: who, and what they offered", "orin"], ["Onboarding capacity for a 140-agent brokerage in the month it closes", "calvin"]]),
     runs: [[H("Coastline Brokers", "Coldwell Banker Realty, Greater Boston, 140 agents"), "Today", "Running"], [H("Harbor Point Realty", "Harbor Point Realty & Associates, Northern Virginia and DC"), "Oct 19", H("1 risk, cleared (sample)", "2 risks: legal review slipped a week and the champion went on leave; both cleared by the close (sample)")]] },
 ];
 SEED.forEach((r) => { R.list[r.id] = { owner: "sam", ...r }; }); /* Sam's, from what Sam does */
-const PM = ["Comparing it with 3 past deals that slipped at legal review", "Calvin: their legal team took 9 days the last time they bought software", "Orin: Priya hasn't opened the last two emails", "Riley: putting an owner on each risk"];
+const PM = ["Comparing it with 3 past deals that slipped at legal review", "Calvin: their legal team took 9 days the last time they bought software", "Orin: Priya hasn’t opened the last two emails", "Riley: putting an owner on each risk"];
 talk.addPiece({ k: "rt-premortem", rt: "premortem", t: "Pre-mortem \u00b7 Coastline Brokers", bots: ["riley", "calvin", "orin"], people: [], zone: "moving", pr: 1, stTxt: "Working", line: PM[0], prog: 0.12 });
 talk.addPiece({ k: "rt-launch", rt: "launch", t: "Launch breakdown \u00b7 Q4 brokerage sequence", ag: "marco", zone: "moving", pr: 1, stTxt: "Live", line: "6 hours in: 212 opens, 9 replies (sample)", prog: 0.3 });
 talk.addPiece({ k: "rt-promises", rt: "promises", t: "Promise keeper \u00b7 your dates", bots: ["north"], people: [], zone: "moving", pr: 1, stTxt: "Watching", line: "2 promises this week, none at risk" });
 talk.addPiece({ k: "rt-newclient", rt: "newclient", t: "New client kit \u00b7 Crescent Realty Group", bots: ["orin", "calvin", "riley"], people: [], zone: "landed", pr: 1, stTxt: "Ready",
-  line: "3 things to do before Thursday's demo, and your deck tailored to them. A private draft, from you." });
+  line: "3 things to do before Thursday’s demo, and your deck tailored to them. A private draft, from you." });
 // the routines' work moves on its own clock while you're in North: the pre-mortem works through its steps and lands with its
 // risks; the launch keeps reading the campaign and says where the week is heading
 if (typeof window !== "undefined") { let i = 0; const t = setInterval(() => { const pm = talk.piece("rt-premortem"); i++;
   if (pm && pm.zone === "moving") { const n = Math.min(PM.length, Math.floor(i / 2)); if (n < PM.length) talk.updPiece("rt-premortem", { line: PM[n], prog: Math.min(0.92, 0.12 + i * 0.1) });
-    else { talk.updPiece("rt-premortem", { zone: "landed", stTxt: "Done", prog: 1, line: "Two risks: legal's 9-day pace (Dustin's) and Priya going quiet (yours). Added to the forecast's \u201cIf it slips\u201d line." }); routineSet("premortem", (r) => ({ last: "Coastline Brokers: 2 risks, each with an owner", runs: [["Coastline Brokers", "Today", "2 risks, each with an owner"], ...r.runs.slice(1)] })); } }
+    else { talk.updPiece("rt-premortem", { zone: "landed", stTxt: "Done", prog: 1, line: "Two risks: legal’s 9-day pace (Dustin’s) and Priya going quiet (yours). Added to the forecast’s \u201cIf it slips\u201d line." }); routineSet("premortem", (r) => ({ last: "Coastline Brokers: 2 risks, each with an owner", runs: [["Coastline Brokers", "Today", "2 risks, each with an owner"], ...r.runs.slice(1)] })); } }
   const ln = talk.piece("rt-launch"); if (ln && ln.zone === "moving") talk.updPiece("rt-launch", { prog: Math.min(0.6, ln.prog + 0.02), line: i > 5 ? "On track for 41 demos by Friday, 12 above September (sample)" : ln.line });
   if (i > 40) clearInterval(t); }, 3500); }
 // where your routines live: the Agents page, beside what the agents are running (a routine is standing work, like their
@@ -303,7 +303,7 @@ const DAYS = /\b(monday|tuesday|wednesday|thursday|friday)s?\b/i, TEAMS = ["mark
 function revise(r, said) {
   const s = said.trim(), lo = s.toLowerCase(), ch = [];
   const n = { ...r, notes: [...r.notes] };
-  if (/\b(don'?t|do not|no)\b.*\b(comment|tell|message|send)|\b(only|just) (me|to me|show me)\b|\bask me first\b/.test(lo)) {
+  if (/\b(don['’]?t|do not|no)\b.*\b(comment|tell|message|send)|\b(only|just) (me|to me|show me)\b|\bask me first\b/.test(lo)) {
     n.who = "Only you. North drafts the comments; you send them"; n.cmt = "drafts comments for you to send to the author"; ch.push("who", "does"); }
   const tm = TEAMS.find((t) => new RegExp(`\\b${t}\\b`).test(lo));
   if (tm && /\bonly|just\b/.test(lo)) { n.when = `Whenever a ${cap(tm)} deck is shared with you`; ch.push("when"); }

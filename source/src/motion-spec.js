@@ -49,8 +49,8 @@ const SPEC = {
   }, ".viz svg"],
   // one transition (turn.js): every open and close of a page, the chat and a conversation; the system page's page swap
   turn: ["One transition: what changes fades out, then in", {
-    leave: ["What's on screen fades out", { type: "easing", duration: 0.18, ease: [0.4, 0, 1, 1] }],
-    arrive: ["What's next fades in", { type: "easing", duration: 0.24, ease: [0.22, 1, 0.36, 1] }],
+    leave: ["What’s on screen fades out", { type: "easing", duration: 0.18, ease: [0.4, 0, 1, 1] }],
+    arrive: ["What’s next fades in", { type: "easing", duration: 0.24, ease: [0.22, 1, 0.36, 1] }],
     // a page that comes over the conversation (a finished job, a task, a call) rises from below on the card-open curve, and sinks on
     // Back (Seth, Dec 22: "too abrupt. it zooms in and out. maybe it needs to come from below and leave going down")
     // on the arrive curve, longer, so it eases into place (Seth, Dec 22: "slight more ease in to the final position")
@@ -86,7 +86,7 @@ const SPEC = {
     glide: ["Highlight grows from cursor (sidebar, menus, lists)", { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }, ".side nav, .side-foot, .dd-m, .rl3, .lv2"],
     spring: ["Metric card text swap", { type: "spring", visualDuration: 0.7, bounce: 0.2 }, ".kpi"],
     press: ["Button press (mic, add)", { type: "spring", visualDuration: 0.2, bounce: 0.3 }, ".voice, .btn-out"],
-    grace: ["Charts: keep a bar's tooltip after leaving it (s)", [0.18, 0, 0.6, 0.01], ".arr-plot"],
+    grace: ["Charts: keep a bar’s tooltip after leaving it (s)", [0.18, 0, 0.6, 0.01], ".arr-plot"],
     askShimmer: ["Ask North: shimmer cycle (s)", [6, 2, 12, 0.1], ".side nav"],
     nlPush: ["North mark: spokes push out on hover (px)", [1.2, 0, 3, 0.1], ".side nav"],
     nlStagger: ["North mark: spoke stagger (ms)", [40, 0, 120, 5], ".side nav"],
@@ -156,7 +156,7 @@ const SPEC = {
     cardIn: ["Hover card grows from the cursor", { type: "spring", visualDuration: 0.22, bounce: 0.12 }, ".agt"],
     cardMove: ["Hover card moves to the next character", { type: "spring", visualDuration: 0.3, bounce: 0.08 }, ".agt"],
     cardWait: ["Hover card: wait before it leaves (ms)", [90, 0, 400, 10], ".agt"],
-    dimOthers: ["Team strip: other teams' opacity", [0.55, 0.2, 1, 0.05], ".agt"],
+    dimOthers: ["Team strip: other teams’ opacity", [0.55, 0.2, 1, 0.05], ".agt"],
     lean: ["Front row leans toward the pointer (deg)", [1.6, 0, 5, 0.1], ".agt"],
   }],
   meetings: ["Meetings calendar", {
@@ -177,7 +177,7 @@ const SPEC = {
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],
     kbWait: ["Phone: opens once the keyboard is down, after (s)", [0.36, 0.1, 0.8, 0.02]],
-    report: ["The report back, after the last hand-off (s; the prototype's stand-in for the work landing)", [8, 3, 20, 0.5]],
+    report: ["The report back, after the last hand-off (s; the prototype’s stand-in for the work landing)", [8, 3, 20, 0.5]],
     drift: ["The hand-off card: its gradient drifting one way and back, slowly (s, one way)", [9, 3, 30, 0.5]],
     // pointed at, soft clouds of its own blues drift through it, at random (Seth, Dec 22: "way too fast", "its a streak")
     sweep: ["The hand-off card, pointed at or North listening: its clouds drifting, slower is calmer (s for 1400px)", [26, 8, 60, 1]],
@@ -225,9 +225,9 @@ const SPEC = {
     aimBlur: ["Point at a chart: glass blur (px)", [3, 0, 16, 0.5]],
     aimSheen: ["Point at a chart: sheen strength", [0.8, 0, 1, 0.01]],
     aimGlint: ["Point at a chart: glint at the cursor", [0.9, 0, 1, 0.01]],
-    typeAnywhere: ["Keys go into the open chat even when its field isn't focused", true],
+    typeAnywhere: ["Keys go into the open chat even when its field isn’t focused", true],
     obOn: ["First run: teach as you go", true],
-    obKeep: ["First run: remember what's learned across reloads", false],
+    obKeep: ["First run: remember what’s learned across reloads", false],
     obDwell: ["First run: rest on a chart this long before the ⌥ hint (ms)", [650, 200, 2000, 50]],
     obGap: ["First run: quiet time between ⌥ hints (s)", [6, 0, 30, 1]],
     obCap: ["First run: ⌥ hint shows at most (times)", [1, 1, 10, 1]],
@@ -237,7 +237,7 @@ const SPEC = {
   }, ".chat-shell"],
   deck: ["A deck that comes back to the chat", {
     name: ["The name you say fills its slide", { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }],
-    back: ["The deck comes back after (s, the prototype's stand-in for making it)", [7, 2, 30, 0.5]],
+    back: ["The deck comes back after (s, the prototype’s stand-in for making it)", [7, 2, 30, 0.5]],
   }, ".sd-own"],
   tryIt: ["A call you can try", {
     count: ["The headline counts to its new number (s)", [0.5, 0, 2, 0.05]],

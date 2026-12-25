@@ -43,18 +43,18 @@ const whenRoom = (f, wait = 0) => { if (!KBUP) { if (wait) setTimeout(f, wait); 
   addEventListener("north:kb", h); setTimeout(go, 1400); };
 const later = (f) => whenRoom(f, ms("nextGap"));
 
-export const NEXT = /^(next|next one|the next one|skip|skip it|skip this( one)?|first one|the first one|go on|keep going|what'?s next)$/i;
+export const NEXT = /^(next|next one|the next one|skip|skip it|skip this( one)?|first one|the first one|go on|keep going|what['’]?s next)$/i;
 export const DO = /^(do it|do that|yes|yeah|yep|yes do it|ok|okay|ok it|okay it|approve|approve it|accept|accept it|send it|go ahead|start it|let them|sounds good)$/i;
 export const LATER = /^(not now|later|not yet|set it aside|set aside|snooze|snooze it|put it off|remind me later)$/i;
 export const BACK = /^(back|go back|close|close it|close this|never mind|nevermind|cancel)$/i;
 // "take care of these", "handle my to-dos", "deal with everything", "clear what's waiting on me"
 // every way of saying "do all of it" is the plan first, never done on the spot: it reaches other people (Seth, Dec 20: "sometimes
 // it goes to chat or it handles here"). "do them all" and "approve all" used to just do the decisions in place (goals.jsx DO_ALL)
-export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work through|sort out)\b.*\b(these|them|those|it all|everything|all of (it|them|these)|my (list|to-?dos?|todos|tasks|calls|needs)|what('s| is| are)? ?(left|waiting( on me)?|on my plate))\b|\bclear\b.*\b(my (list|to-?dos?|todos|calls)|what('s| is) (left|waiting( on me)?))\b|^(take care of it all|handle it all|take it from here)$|\b(do|approve|accept|take|handle|go with|run with)\b.*\b(them all|all of them|all|every(thing| one)|the (recommendations?|recommended))\b|^(all of them|do all|yes to all)$/i;
+export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work through|sort out)\b.*\b(these|them|those|it all|everything|all of (it|them|these)|my (list|to-?dos?|todos|tasks|calls|needs)|what(['’]s| is| are)? ?(left|waiting( on me)?|on my plate))\b|\bclear\b.*\b(my (list|to-?dos?|todos|calls)|what(['’]s| is) (left|waiting( on me)?))\b|^(take care of it all|handle it all|take it from here)$|\b(do|approve|accept|take|handle|go with|run with)\b.*\b(them all|all of them|all|every(thing| one)|the (recommendations?|recommended))\b|^(all of them|do all|yes to all)$/i;
 
 // "what do I need to do today?", "what needs me?", "what's on my plate": the day as Your Day has it, answered as the plan (Seth,
 // Dec 20: "this screen is old ux ... we should update it with this new flow"), never a separate list of calls
-export const TODAY = /\bwhat (do|should) i (need|have) to do\b|\bwhat needs (me|my attention)\b|\bwhat('s| is) (on my plate|waiting on me|on my list)\b|\bwhat do i have today\b/i;
+export const TODAY = /\bwhat (do|should) i (need|have) to do\b|\bwhat needs (me|my attention)\b|\bwhat(['’]s| is) (on my plate|waiting on me|on my list)\b|\bwhat do i have today\b/i;
 // North's line over it: the day in Your Day's own counts (every task, the meetings), then what the card is
 export function dayLine(p, meetings = 0) { const a = p.take.length, n = a + p.yours.reduce((s, x) => s + (x.n || 1), 0), r = n - a;
   const day = `${n} ${n === 1 ? "task" : "tasks"}${meetings ? ` and ${meetings} ${meetings === 1 ? "meeting" : "meetings"}` : ""} today.`;

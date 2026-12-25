@@ -18,7 +18,7 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
 import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx";
-import { C, toMotion } from "./lib.js";
+import { C, toMotion, curl } from "./lib.js";
 import { SPEC } from "./motion-spec.js";
 import { LATE, LATE_FILE, GAP, useLate, ownerOf, nameFor } from "./latedeck.js";
 import { DECISIONS, DONE, useDone, snooze, snoozeLine, nameOf, PFace } from "./mchat.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
@@ -252,7 +252,7 @@ export const momentOf = (tx, min, text) => { const L = TX[tx] && TX[tx].lines; i
 const scrollerOf = (el) => { for (let e = el && el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === "auto" || o === "scroll") return e; } return document.scrollingElement; };
 export function TranscriptView({ doc, min, wait = 520 }) {
   const [q, setQ] = useState(""), [hit, setHit] = useState(0), box = useRef(null);
-  const ql = q.trim().toLowerCase(), hits = ql.length > 1 ? doc.lines.map((l, i) => (l[2].toLowerCase().includes(ql) || l[1].toLowerCase() === ql ? i : -1)).filter((i) => i >= 0) : [];
+  const ql = curl(q.trim().toLowerCase()), hits = ql.length > 1 ? doc.lines.map((l, i) => (l[2].toLowerCase().includes(ql) || l[1].toLowerCase() === ql ? i : -1)).filter((i) => i >= 0) : [];
   const partOf = (i) => { let p = 0; doc.parts.forEach(([, m], j) => { if (doc.lines[i][0] >= m) p = j; }); return p; };
   const [part, setPart] = useState(() => (min != null ? Math.max(0, doc.lines.findIndex((l) => l[0] >= min)) : 0));
   const go = (i, smooth = true) => { const el = box.current && box.current.querySelector(`[data-l="${i}"]`); if (!el) return;
@@ -598,7 +598,7 @@ onIntent((n, raw) => {
     if (c && c.f.k === x.k && (c.host || null) === host) return `${x.t} is open`;
     showFile(x.k, null, host ? { host } : {}); return `Opened ${x.t}`; }
   if (!c) return null;
-  if (/^(close|done|that'?s it|put it away)( it| this| the (deck|doc|file|report))?\.?$/i.test(n)) { c.close(); return "Closed"; }
+  if (/^(close|done|that['’]?s it|put it away)( it| this| the (deck|doc|file|report))?\.?$/i.test(n)) { c.close(); return "Closed"; }
   if (/\b(full ?screen|full view|make it (bigger|full))\b/i.test(n)) { c.setFull(true); return "Full view"; }
   if (/\b(exit full|make it smaller|shrink it|smaller)\b/i.test(n)) { c.setFull(false); return "Back beside"; }
   if (d && d.slides) { const N = d.slides.length;

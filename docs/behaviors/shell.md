@@ -46,6 +46,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - full-width card (1119): Figma stretched the 803 plot to 1079 — x axis widens, bars keep their 39.8 width on a phone the plot is drawn at its real width (not the desk's 1079 scaled down): text stays 12px, the bars fill the card — [L442](../../source/src/App.jsx#L442) `const plotRef = useRef(null), [pw, setPw] = useState(0);`
 - the plot draws at its real width at every width, so its labels are their size everywhere (Seth, Dec 16 "Tonight" 4: at 1024 the 1079 viewBox was scaled to ~620, its labels came out ~6px and the card had a hole above the plot); the phone's choices stay under 600 — [L446](../../source/src/App.jsx#L446) `const narrow = pw > 0 && pw < 600, real = pw > 0;`
 - the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) — [L447](../../source/src/App.jsx#L447) `const Wv = real ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : `
+- from $0: a bar's length is its number (Seth, Dec 24: from $20M, January read as a quarter of December when it was over 60% of it) — [L448](../../source/src/App.jsx#L448) `const Y = (v) => base - v * k; // from $0: a bar's length is its number (Seth, Dec 24: fro`
 - grid lays the stage → months rise in order, each landing with a small settle → plan line draws across → projections trace in — [L453](../../source/src/App.jsx#L453) `const barsP = win(p, 0.06, 0.72), planP = E(win(p, 0.6, 0.92)), projP = win(p, 0.76, 1);`
 - only on the mark itself: the bar (a little slack above its top), or near the point in the line view — [L470](../../source/src/App.jsx#L470) `const top = Y(ARR[i]), onX = true; // the whole column counts across: no dead gap between `
 - the whole column counts across: no dead gap between bars — [L470](../../source/src/App.jsx#L470) `const top = Y(ARR[i]), onX = true; // the whole column counts across: no dead gap between `
@@ -58,6 +59,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - NRR and GRR move on the same accounts: GRR counts only the losses (−0.5 − 0.6 = −1.1), NRR adds expansion back (+0.3 = −0.8) — [L640](../../source/src/App.jsx#L640) `const PTS = (v) => '${v.toFixed(1)} pts';`
 - average ARR per account is total ARR over paying accounts, so its series is worked out from theirs, and its change splits into what each kind of movement did to the average (in $K): new logos land at $25.1K, churned accounts averaged $9.6K — [L646](../../source/src/App.jsx#L646) `const AVG_V = [[29.5, 2610], [30.6, 2635], [31.3, 2660], [32.06, 2680], [34.15, 2700], [35`
 - Company Health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart — [L664](../../source/src/App.jsx#L664) `const $K1 = (v) => '$${v.toFixed(1)}K', NUM = (v) => Math.round(v).toLocaleString("en-US")`
+- two decimals, as the headline over the chart has: $35.75M and $35.8M read as two numbers — [L665](../../source/src/App.jsx#L665) `const $M = (v) => '$${v.toFixed(2)}M'; // two decimals, as the headline over the chart has`
 - ARR movement's own three numbers: where October is, what's left to build, and the plan. They open like any Home tile, and what they open into is drawn from arr-data.js, the same numbers as the ledger under them (sample data) — [L669](../../source/src/App.jsx#L669) `const ARR_OPEN_H = 500, LEAD_OPEN_H = 520; // the open chart's height on ARR movement, and`
 - the open chart's height on ARR movement, and on leadership's row of four // the open chart's height on ARR movement — [L669](../../source/src/App.jsx#L669) `const ARR_OPEN_H = 500, LEAD_OPEN_H = 520; // the open chart's height on ARR movement, and`
 - Marketing's scorecard on its team page: their dashboard's four measures, October against goal (Inbound, Medium+), as the same key-metric tiles the Dashboard uses. October is the dashboard's real month; May to September are sample until Marketing's history is connected. The channel split in each tile's breakdown is October's, from their Spend & ROI table — [L673](../../source/src/App.jsx#L673) `const MK_TILES = (() => {`
@@ -229,14 +231,14 @@ Each note: what it does, then where. Read the linked line for exact values.
 - Expressive: the Ask glow, the chat orb, Home's drawing (kept exactly, named so every copy follows) — [L59](../../source/src/lib.js#L59) `auroraCoral: "#ff8a76", // the Ask glow`
 - The agents: each one's colour, its orb (on dark, then on paper), dawn and night — [L69](../../source/src/lib.js#L69) `orin: "#3d5bd9", // Orin`
 - a date never breaks from its month: "Nov 14" is one word to a line break (Seth, Dec 20: "Their answer's due by Nov / 14."; lint 46). Every line of prose that can carry a date goes through it where it's drawn — [L129](../../source/src/lib.js#L129) `export const keepDates = (t) => (typeof t === "string" ? t.replace(/\b(Jan|Feb|Mar|Apr|May`
-- cubic-bezier solver, so DialKit easing curves drive per-element motion — [L133](../../source/src/lib.js#L133) `export function bezier(p) {`
-- i-th of n elements, sharing one 0→1 progress. spread = how much of the run is staggered. — [L156](../../source/src/lib.js#L156) `export function stag(p, i, n, spread) {`
-- window a progress value: local 0→1 between a and b — [L163](../../source/src/lib.js#L163) `export const win = (p, a, b) => clamp((p - a) / (b - a));`
-- DialKit returns {type:'easing'} or {type:'spring'}; Motion wants plain transitions — [L166](../../source/src/lib.js#L166) `export function toMotion(t, fallback = { type: "spring", visualDuration: 0.4, bounce: 0.15`
-- Animated 0→1 that (re)starts whenever `key` changes. Starts at 1 on first mount unless fromZero. — [L180](../../source/src/lib.js#L180) `export function useReplay(key, transition, { fromZero = true, delay = 0, reduced = false }`
-- Spring a number toward a target (for morphs/toggles) — [L195](../../source/src/lib.js#L195) `export function useSpringTo(target, transition) {`
-- hover with grace: moving between bars (or briefly off one) doesn't flick the tooltip off and on — it lets go only after a beat, and any new bar picked up in the meantime takes over at once — [L215](../../source/src/lib.js#L215) `export function useGraceHover(ms = 180) {`
-- the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms) — [L226](../../source/src/lib.js#L226) `export function setBand(v) { const c = document.querySelector(".content") || document.docu`
+- cubic-bezier solver, so DialKit easing curves drive per-element motion — [L140](../../source/src/lib.js#L140) `export function bezier(p) {`
+- i-th of n elements, sharing one 0→1 progress. spread = how much of the run is staggered. — [L163](../../source/src/lib.js#L163) `export function stag(p, i, n, spread) {`
+- window a progress value: local 0→1 between a and b — [L170](../../source/src/lib.js#L170) `export const win = (p, a, b) => clamp((p - a) / (b - a));`
+- DialKit returns {type:'easing'} or {type:'spring'}; Motion wants plain transitions — [L173](../../source/src/lib.js#L173) `export function toMotion(t, fallback = { type: "spring", visualDuration: 0.4, bounce: 0.15`
+- Animated 0→1 that (re)starts whenever `key` changes. Starts at 1 on first mount unless fromZero. — [L187](../../source/src/lib.js#L187) `export function useReplay(key, transition, { fromZero = true, delay = 0, reduced = false }`
+- Spring a number toward a target (for morphs/toggles) — [L202](../../source/src/lib.js#L202) `export function useSpringTo(target, transition) {`
+- hover with grace: moving between bars (or briefly off one) doesn't flick the tooltip off and on — it lets go only after a beat, and any new bar picked up in the meantime takes over at once — [L222](../../source/src/lib.js#L222) `export function useGraceHover(ms = 180) {`
+- the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms) — [L233](../../source/src/lib.js#L233) `export function setBand(v) { const c = document.querySelector(".content") || document.docu`
 
 ## seat.js
 
@@ -348,6 +350,12 @@ Each note: what it does, then where. Read the linked line for exact values.
 - a date never breaks from its month (lint 46) — [L33](../../source/src/longtext.jsx#L33) `{...(cut ? { onClick: open, role: "button", tabIndex: 0, "aria-expanded": !!at, title: und`
 - the description tooltip's own motion: rises 4px out of a 3px blur — [L35](../../source/src/longtext.jsx#L35) `initial={{ opacity: 0, y: at.y != null ? -4 : 4, filter: "blur(3px)" }} animate={{ opacity`
 - Dots: facts on one line kept apart by dots ("Renews Nov 14 · 30 seats, retention plan"). When the line wraps it breaks between facts, and the dot goes with the break: it never hangs at a line's end (Dec 23, the phone walk). Each dot sits in its fact's own left room, so the first on a line falls outside the box and is clipped — [L43](../../source/src/longtext.jsx#L43) `export const Dots = ({ t }) => { const p = String(t == null ? "" : t).split(" · "); return`
+
+## snug.jsx
+
+- A message's bubble is as wide as its words. A box that wraps keeps its full max width in CSS, whatever the lines come to, so a message two or more lines long sat with an empty strip on its right (Seth, Dec 22: "why is the line width so pushed over"). The lines fill first (shell.html: text-wrap pretty, so none ends on one lone word), then the box takes the widest one. It measures again when the words, the room or the fonts change. — [L5](../../source/src/snug.jsx#L5) `import React, { useLayoutEffect, useRef } from "react";`
+- k: it may be arriving at 98% — [L10](../../source/src/snug.jsx#L10) `const rs = [...r.getClientRects()].filter((x) => x.width > 0); if (!rs.length) return; // `
+- words: what it says, so a chat drawing again doesn't measure every message — [L15](../../source/src/snug.jsx#L15) `return () => { on = false; ro.disconnect(); }; }, [words]); // words: what it says, so a c`
 
 ## forms.jsx
 

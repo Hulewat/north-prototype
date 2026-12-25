@@ -18,7 +18,6 @@ import { toast } from "./mchat.jsx";
 import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
 import { MeetingPhone } from "./mmeet.jsx";
 import { createPortal } from "react-dom";
-import { agentJobs } from "./goals.jsx";
 import { Bar } from "./work.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
@@ -72,7 +71,6 @@ function MCal({ d, onOpen }) {
 }
 // what "13 jobs moving" means: the jobs themselves, in a sheet over the day. Each one opens where it sits to its steps and a way
 // to tell its agent what to change (Work's own row, the same Peek). Close with the × top left, a swipe down, or a tap above it
-const JOB_LIMIT = 40;
 const PLUS = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>;
 const X = <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={NAVY} strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>; // the close: a full-size x in the circle
 // a job, as the phone shows it: one of our cards. On the paper: their face, what, and North's own tick bar with the %; open, what
@@ -103,23 +101,6 @@ export function JobTile({ j, d, open, onOpen }) {
             : <button type="button" className="mjob-tell mjob-band" onClick={() => setTell(true)}><span>Tell {who} what to change</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></button>}</div></motion.div>}</AnimatePresence>
       </div>
     </div>);
-}
-function JobsSheet({ onClose, onWork }) {
-  useTick(true); const dc = useDragControls(), [open, setOpen] = useState(null); // swipe it down by its handle or title; the list scrolls
-  useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
-  const jobs = agentJobs(JOB_LIMIT), host = typeof document !== "undefined" && document.querySelector(".mx");
-  const sheet = (<>
-    <motion.i className="msheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }} onClick={onClose} />
-    <motion.div className="msheet" role="dialog" aria-label={`${jobs.length} jobs moving`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
-      drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}>
-      <div className="msheet-top" onPointerDown={(e) => { if (!e.target.closest("button")) dc.start(e); }}><i className="msheet-grab" aria-hidden="true" />
-        <div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={onClose}>{X}</button><b>{jobs.length} jobs moving</b><span /></div></div>
-      <div className="msheet-l mjobs" data-scroll>
-        {jobs.map(({ j, d }) => <motion.div key={j.id} layout="position" transition={{ duration: 0.3, ease: EASE }}><JobTile j={j} d={d} open={open === j.id} onOpen={() => setOpen(open === j.id ? null : j.id)} /></motion.div>)}
-        <button type="button" className="mmt-link mjobs-more" onClick={onWork}>See them in Work<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button>
-      </div>
-    </motion.div></>);
-  return host ? createPortal(sheet, host) : sheet;
 }
 // ---- the week across the top of the calendar (a phone calendar's own strip): Sunday to Saturday, today a navy square, the day
 // you're looking at a soft one; the arrows move a week. Any day, not just today and tomorrow
@@ -209,13 +190,13 @@ function NewMeeting({ init, onClose }) {
       <div className="msheet-top" onPointerDown={(e) => { if (!e.target.closest("button, input")) dc.start(e); }}>
         <div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={() => onClose()}>{X}</button><b>{ed ? "Your meeting" : "New meeting"}</b><span /></div></div>
       <div className="msheet-l mnew-l" data-scroll>
-        <input className="mnew-t" value={t} onChange={(e) => setT(e.target.value)} placeholder="What's it called?" aria-label="Meeting name" data-kb enterKeyHint="done" />
+        <input className="mnew-t" value={t} onChange={(e) => setT(e.target.value)} placeholder="What’s it called?" aria-label="Meeting name" data-kb enterKeyHint="done" />
         <div className="mnew-rows">
           <label className="mnew-r"><span>Day</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label className="mnew-r"><span>Starts</span><input type="time" value={at} step="900" onChange={(e) => setAt(e.target.value)} /></label>
           <div className="mnew-r"><span>Length</span><Seg2 v={len} set={setLen} opts={LENS} label="How long" /></div>
         </div>
-        <h3 className="mnew-sh">Who's in it</h3>
+        <h3 className="mnew-sh">Who’s in it</h3>
         <ul className="mnew-who">{WHO_IN.map((k) => { const on = who.includes(k);
           return <li key={k}><button type="button" aria-pressed={on} onClick={() => setWho(on ? who.filter((x) => x !== k) : [...who, k])}><Av k={k} size={28} /><b>{nameOf(k)}</b>
             <i className={`mnew-ck${on ? " is-on" : ""}`} aria-hidden="true">{on && <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6 9.5 3.6" /></svg>}</i></button></li>; })}</ul>
@@ -249,7 +230,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   useHierarchy(); // Your Day wears the hierarchy (Seth, Dec 17)
   const who = useWho(), name = NAME[who] || "there";
   useTick(true);
-  const [dec, setDec] = useState(null), [meet, setMeet] = useState(null), [jobsOn, setJobsOn] = useState(false), [day, setDay] = useState(0), [view, setView] = useState("day"), [nm, setNm] = useState(null);
+  const [dec, setDec] = useState(null), [meet, setMeet] = useState(null), [day, setDay] = useState(0), [view, setView] = useState("day"), [nm, setNm] = useState(null);
   useAdded();
   const [, bump] = useState(0), busy = ADDED.some((x) => workOf(x));
   useEffect(() => { if (!busy) return; const t = setInterval(() => bump((v) => v + 1), 250); return () => clearInterval(t); }, [busy]);
@@ -277,7 +258,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   // a call opened from somewhere else (a row of the plan in the chat that's still yours): it opens here, as if tapped
   useEffect(() => { const f = (e) => e.detail && setDec({ k: e.detail, from: callFrom(e.detail) }); addEventListener("north-m:open-call", f); return () => removeEventListener("north-m:open-call", f); }, []);
   return (
-    <div className={`mhm mwk mday${jobsOn || nm ? " is-under" : ""}`}>
+    <div className={`mhm mwk mday${nm ? " is-under" : ""}`}>
       <div className="mhm-s mwk-s" ref={scroller}>
         <header className="mwk-head mdash-head mday-head" ref={headRef}>
           <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{/* "Your Day:" on its own line, the counts under it */}{line.includes(": ") ? <><span className="mday-t1">{line.split(": ")[0]}:</span><span className="mday-t2">{line.split(": ").slice(1).join(": ")}</span></> : line}</motion.h1></AnimatePresence>
@@ -304,10 +285,9 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
         <span className="mwk-ttw" />{/* no title in the bar on scroll: the page's own heading already said where you are (Seth, Dec 16: "we dont need this headline on scroll") */}
           <span className="mwk-acts"><button type="button" className={`mwk-ib${nm ? " is-on" : ""}`} aria-label="New meeting" onClick={() => setNm({ off: Math.max(0, day) })}>{PLUS}</button></span></div></header>
-      <NorthAsk onAsk={onAsk} say="Add a meeting with Paul and Jordan, first time we're all free" />
+      <NorthAsk onAsk={onAsk} say="Add a meeting with Paul and Jordan, first time we’re all free" />
       <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} from={meet.from} onBack={() => setMeet(null)} onDraft={onDraft} onAsk={(q) => { setMeet(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{nm && <NewMeeting key="nm" init={nm} onClose={(rec) => { setNm(null); if (rec) { setDay(rec.off); setView("day"); } }} />}</AnimatePresence>
-      <AnimatePresence>{jobsOn && <JobsSheet key="js" onClose={() => setJobsOn(false)} onWork={() => { setJobsOn(false); onPage("work"); }} />}</AnimatePresence>
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
     </div>);
 }

@@ -25,7 +25,7 @@ import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFil
 import { FILE_OF, momentOf, SlideFit, pickOpt, pickedOf } from "./files.jsx";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
-import { C } from "./lib.js";
+import { C, curl } from "./lib.js";
 
 const Face = ({ k, size }) => <Av k={k} size={size} />;
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], PUSH = [0.32, 0.72, 0, 1];
@@ -237,7 +237,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
 function TranscriptPhone({ m, wi, setWi, min, onBack, from }) {
   useEsc(onBack);
   const w = m.weeks[wi], doc = FILE_OF(w.tx), withTx = m.weeks.map((x, j) => (x.tx ? j : null)).filter((j) => j != null);
-  const [q, setQ] = useState(""), sc = useRef(null), ql = q.trim().toLowerCase(), [part, setPart] = useState(0);
+  const [q, setQ] = useState(""), sc = useRef(null), ql = curl(q.trim().toLowerCase()), [part, setPart] = useState(0);
   const groups = useMemo(() => (doc ? (doc.parts || [["", 0]]).map(([t, at], j, P) => ({ t, at, lines: doc.lines.filter((l) => l[0] >= at && (j === P.length - 1 || l[0] < P[j + 1][1])) })) : []), [doc]);
   const hit = (l) => (l[1] + " " + l[2]).toLowerCase().includes(ql), hits = ql.length > 1 && doc ? doc.lines.filter(hit).length : null;
   const [flash, setFlash] = useState(min), flashAt = flash != null && doc ? (doc.lines.find((l) => l[0] >= flash) || [])[0] : null;

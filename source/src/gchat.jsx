@@ -12,7 +12,7 @@ export const PEOPLE = [
   { id: "heather", n: "Heather", role: "VP Sales", owns: "New Business" },
   { id: "lisa", n: "Lisa", role: "Marketing", owns: "Inbound" },
   { id: "rick", n: "Rick", role: "Finance", owns: "Total ARR" },
-  { id: "dustin", n: "Dustin", role: "Product & Eng", owns: "Felix", limited: "won't see comp data" },
+  { id: "dustin", n: "Dustin", role: "Product & Eng", owns: "Felix", limited: "won’t see comp data" },
   { id: "pd", n: "PD", role: "Customer Value", owns: "Renewals" },
   { id: "jordan", n: "Jordan", role: "AE", owns: "SMB renewals" },
 ];
@@ -28,7 +28,7 @@ export function suggestFor(text) {
   const s = (text || "").toLowerCase();
   const pick = (ids, space, ask, reply1, reply2) => ({ people: ids, space, ask, reply1, reply2 });
   if (/outbound|sdr|caleb/.test(s)) return pick(["caleb", "heather"], "#sales-leadership", "Can we move one SDR back to Outbound for the last two weeks of the month?",
-    "Yes. I'll move Sam back Monday. @North what does that get us by Dec 31?",
+    "Yes. I’ll move Sam back Monday. @North what does that get us by Dec 31?",
     "Back at his old $7.5K a day from Nov 2, Sam adds about $440K by Dec 31. Following up the 11 lost demos as well gets Outbound back to pace, about $680K.");
   if (/renewal|nrr|smb|jordan|churn|grr/.test(s)) return pick(["jordan", "pd", "rick"], "#revenue", "Can we get QBRs on the calendar for the four quiet accounts before they renew?",
     "I can get QBRs booked with all four this week. @North which one renews first?",
@@ -38,16 +38,16 @@ export function suggestFor(text) {
     "61 demos booked for next week; 24 were booked in the last 48 hours, the group most likely to no-show.");
   if (/expansion|win rate/.test(s)) return pick(["heather", "pd"], "#sales-leadership", "Which expansion deals can we push over the line this month?",
     "@North which open expansion deals are past their close date?",
-    "Nine, worth $212K together. Northwind's second team ($48K) is the largest and has had no activity in 12 days.");
-  if (/felix|activation|handoff|ttv/.test(s)) return pick(["dustin", "pd"], "#revenue", "What's slowing customers down between activation and their tenth handoff?",
+    "Nine, worth $212K together. Northwind’s second team ($48K) is the largest and has had no activity in 12 days.");
+  if (/felix|activation|handoff|ttv/.test(s)) return pick(["dustin", "pd"], "#revenue", "What’s slowing customers down between activation and their tenth handoff?",
     "Most stall on contact import. @North how many accounts activated without importing contacts?",
-    "23 of this month's 82 activations haven't imported contacts. They average 31 days to ten handoffs, against 14 for the rest.");
+    "23 of this month’s 82 activations haven’t imported contacts. They average 31 days to ten handoffs, against 14 for the rest.");
   if (/40m|plan|year|total arr|scenario|lever|path/.test(s)) return pick(["heather", "rick", "caleb"], "#monday-sync", "Which of the three levers do we commit to this week?",
-    "Outbound first; it's the one we control. @North what's the plan if only Outbound recovers?",
+    "Outbound first; it’s the one we control. @North what’s the plan if only Outbound recovers?",
     "Outbound back to pace alone gets the year to about $39.62M, $410K short. The other two levers close the rest.");
   return pick(["heather"], "#sales-leadership", "What should we do about this before Monday?",
     "Taking a look. @North who owns the accounts behind this?",
-    "Mostly Caleb's and Jordan's books. I've sent each of them their list.");
+    "Mostly Caleb’s and Jordan’s books. I’ve sent each of them their list.");
 }
 export function namesIn(text) { const s = (text || "").toLowerCase(); return PEOPLE.filter((p) => new RegExp(`\\b${p.n.toLowerCase()}\\b`).test(s)).map((p) => p.id); }
 

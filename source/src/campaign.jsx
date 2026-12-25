@@ -15,7 +15,7 @@ export const useCampaignDash = () => { const [v, set] = useState(on); useEffect(
 
 const MAKE = /\b(dash|dashboard|board|view|page|report|build|make|tracker|live update|update)\b/i, CAMP = /\b(campaign|portal launch|launch)\b/i, OFF = /\b(remove|take|delete|hide|get rid of)\b/i;
 // a campaign she names that isn't in the data (only Lisa's Portal launch is) gets said plainly, and the one that is gets built
-const NAMED = /(?:of|for|on)\s+(?:the\s+|our\s+|my\s+)?([a-z0-9][\w' -]{1,40}?)\s+campaign/i, OURS = /^(latest|current|last|recent|new|newest|portal|portal launch|launch|lisa'?s)$/i;
+const NAMED = /(?:of|for|on)\s+(?:the\s+|our\s+|my\s+)?([a-z0-9][\w'’ -]{1,40}?)\s+campaign/i, OURS = /^(latest|current|last|recent|new|newest|portal|portal launch|launch|lisa['’]?s)$/i;
 onIntent((n) => {
   if (!CAMP.test(n) || !MAKE.test(n)) return null;
   if (OFF.test(n) && !/\bbuild\b/i.test(n)) { if (!on) return "There’s no campaign dash on your Dashboard."; setOn(false); return "Took the campaign dash off your Dashboard."; }

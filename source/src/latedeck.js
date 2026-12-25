@@ -11,7 +11,7 @@ export const late = S;
 export const useLate = () => { useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => S.v); return S; };
 
 export const LATE = "latedeck", GAP = 5; // the slide with the hole in it, counted from 0
-export const wantsLate = (t) => /\b(decks?|slides?|presentation)\b/i.test(t) && /\blate[- ]?stage\b|\bdeals?\b.*\b(close|sign|closing|signing)\b|\boctober(’s|'s)?\b.*\bdeals?\b/i.test(t);
+export const wantsLate = (t) => /\b(decks?|slides?|presentation)\b/i.test(t) && /\blate[- ]?stage\b|\bdeals?\b.*\b(close|sign|closing|signing)\b|\boctober(’s|['’]s)?\b.*\bdeals?\b/i.test(t);
 
 const K = (id) => OCT.find((d) => d.id === id), usd = (k) => `$${k}K`;
 // one slide a deal, and the slide is its ask: who does what by when, then what it's worth, where it stands and what's in the way.
@@ -44,14 +44,14 @@ export const arrive = (chat) => set({ made: true, chat, who: null, hinted: false
 // Once it's answered, only a plain change of mind counts ("actually, Caleb")
 export function readOwner(text, chat) {
   if (!S.made || !chat || chat !== S.chat) return null; const t = String(text).trim().toLowerCase().replace(/[’]/g, "'").replace(/[.!]+$/, ""), n = t.split(/\s+/).length;
-  if (S.who && !/^(actually|no\b|wait|instead|change|make it|give it to|let'?s (have|make|give))|\binstead$/.test(t)) return null;
+  if (S.who && !/^(actually|no\b|wait|instead|change|make it|give it to|let['’]?s (have|make|give))|\binstead$/.test(t)) return null;
   if (n > 9 || /^(tell|ask|message|remind|email|book|show|open|what|how|why|when|where)\b/.test(t)) return null;
   const say = (who) => { const was = S.who, me = who === "you", N = nameFor(who);
     return { who, fill: () => set({ who, hinted: false }), text: me ? `It’s yours. Slide ${GAP + 1} has your name on it${was ? " now" : ", and the deck is ready for Thursday"}.` : was ? `Changed. Slide ${GAP + 1} says ${N} now.` : `${N} has it. Slide ${GAP + 1} says so, and the deck is ready for Thursday.`,
       tell: me ? null : { button: `Tell ${N}`, q: `Tell ${N} to call Meridian’s owner by Friday`, ok: `Written to ${N}` } }; };
-  if (/^(i|i'll|i'd|me|mine|myself)\b|\bi'?(ll| will| can)\b|\b(to|for|on) me\b/.test(t)) return say("you");
+  if (/^(i|i['’]ll|i['’]d|me|mine|myself)\b|\bi['’]?(ll| will| can)\b|\b(to|for|on) me\b/.test(t)) return say("you");
   const p = Object.keys(PEOPLE).find((k) => new RegExp(`(^|[^a-z])@?${k}\\b`).test(t)); if (p) return say(p);
   const a = Object.keys(AG).find((k) => new RegExp(`(^|[^a-z])@?${k}\\b`).test(t)); if (a) return { text: `${a === "orin" ? "I" : AG[a]} can find the owner’s number, but a person should make this call. Who?` };
   if (S.hinted && /^(yes|yeah|yep|ok|okay|sure|do it|go ahead|sounds good|she|her)\b/.test(t)) return say("heather");
-  if (/you (pick|choose|decide|think)|not sure|no idea|don'?t know|idk|who would you|who should|recommend|your (call|pick)|whoever/.test(t)) { set({ hinted: true }); return { text: "Heather. She approved the other four contracts, and Meridian’s owner signs this one. Give it to her?" }; }
+  if (/you (pick|choose|decide|think)|not sure|no idea|don['’]?t know|idk|who would you|who should|recommend|your (call|pick)|whoever/.test(t)) { set({ hinted: true }); return { text: "Heather. She approved the other four contracts, and Meridian’s owner signs this one. Give it to her?" }; }
   return null; }

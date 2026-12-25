@@ -1143,7 +1143,7 @@ export function NewBusinessSpace({ M, ask, numbers, onAsk }) {
     <div className="nb">
       <div className="nb-head">
         <h1>New business</h1>
-        {here.length > 0 && <button type="button" className="nb-here" onClick={openTalk} title="Who's in the conversations and work here">
+        {here.length > 0 && <button type="button" className="nb-here" onClick={openTalk} title="Who’s in the conversations and work here">
           <Stack ids={here} size={22} face={(k, s) => (AGENTS[k] ? <AgentMark id={k} size={s} /> : <Pp k={k} size={s} />)} />
           {bits.length > 0 && <span>{bits[0]}{waiting.length ? <em> · {waiting.length} waiting on you</em> : null}</span>}</button>}
       </div>

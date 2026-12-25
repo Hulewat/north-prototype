@@ -7,7 +7,7 @@ const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eigh
 export function normalize(raw) {
   let t = ` ${String(raw || "").trim()} `;
   // filler and politeness at the front ("um okay so can you please…", "hey North,")
-  for (let i = 0; i < 4; i++) t = t.replace(/^\s*(um+|uh+|er+|okay|ok|so|alright|all right|hey|hi|yo|north|please|can you|could you|would you|will you|i want to|i'd like to|i want you to|let's|lets|go ahead and|just)\b[\s,.:!-]*/i, " ");
+  for (let i = 0; i < 4; i++) t = t.replace(/^\s*(um+|uh+|er+|okay|ok|so|alright|all right|hey|hi|yo|north|please|can you|could you|would you|will you|i want to|i['’]d like to|i want you to|let['’]s|lets|go ahead and|just)\b[\s,.:!-]*/i, " ");
   t = t.replace(/\b(please|for me|real quick|thanks|thank you)\b/gi, " ");
   // spoken numbers
   t = t.replace(/\b(forty[ -]five|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty)\b/gi, (m) => String(NUM[m.toLowerCase()]));
@@ -50,7 +50,7 @@ export const MEETINGS = [];
 // a meeting reaches other people, so nothing is booked straight from what was said: it goes to North as a question, which answers
 // with the meeting as a card to check and book (asks.jsx). From the chat itself it's already been read there, so it passes
 onIntent((n, raw) => {
-  if (parseMeeting(n) && !window.__northFromChat) { dispatchEvent(new CustomEvent("north:talk", { detail: { text: raw || n } })); return "Here's the meeting to check"; }
+  if (parseMeeting(n) && !window.__northFromChat) { dispatchEvent(new CustomEvent("north:talk", { detail: { text: raw || n } })); return "Here’s the meeting to check"; }
   return null;
 });
 onIntent((n) => {
