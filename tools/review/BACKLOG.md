@@ -9,11 +9,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Dec 24 overnight) The phone doesn't answer where a decision stands ("Is Sam moving back?" gets Outbound's chart; the desktop says it's waiting on you, in Your
-  Day): the voice-intents answers (goals.jsx onIntent) only run on the desktop.
-- (Dec 24 overnight) Two kinds of apostrophe: about 940 curly and 260 straight in the words people read (agents.jsx, chat.jsx, agents-concept.jsx answers).
-  One pass over the strings, never over what's matched against a typed question; then a lint: no straight apostrophe between two letters on any page.
-- (Dec 24 overnight) Leftover: the phone's job card and its sheet (mday.jsx JobTile, JobsSheet) and agents-log.jsx: check nothing opens them, then remove.
+- (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so.
+- (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
 - (Dec 24 overnight) north-turns --all, 204 opens and closes: 8 findings, all of the known kinds (one long first frame): a picked conversation snaps 7-8px
   (1024 once, 2560 twice) or starts late (2560 twice), its title stalls 153ms at 1024, Company Health 9px at 1440, and "a conversation › Ask North: composer
   snaps 386px" at 2560 for the second time (Dec 22 was the first): look at that one next. case-turns, case-motion, case-align at 1024 and 2560: clean.
@@ -114,11 +111,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- (Dec 24 overnight) Marketing's By channel: the ticks count demos and the money beside them is pipeline, so Paid Social's longer bar sits over $410K and Paid
-  Search's shorter one over $497K. Proposed: both are pipeline, and a channel's demos stay on its own page.
-- (Dec 24 overnight) GRR's 101% is teal on the Dashboard and Company Health, and navy on Customer Value (teams' tiles have no "ahead"). Proposed: ahead is teal on
-  the team pages too, as the goals' Ahead is.
-- (Dec 24 overnight) ARR movement's bars start at $20M (item under "Dec 23" below). Proposed: start at $0.
+Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
 Answered Dec 23 (closed): More's Teams lose their bare scores; the system Overview's Ask North tile is Chat, without K.
 Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine
 ideas from Dec 15 are dropped: no last-run line, no Skip it (Turn off covers it), and no joining two people's routines (a routine is
@@ -213,6 +206,11 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- Dec 25: what an iPhone types is understood (28 patterns only knew '; 244 lines of North's own words wore it), and one kind of apostrophe everywhere; the phone says where a decision stands,
+  from the decision itself (goals.jsx standing); a number asked by name, and what a number means, are answered; a note to someone is written to them; NRR's goal has no pace dot; Data to fix's
+  bars are true to their numbers; small tiles whole at 360 and 375; the routine's mark on the page's edge. Eleven files nothing used are gone (the agents' log and JobsSheet from Dec 24's list
+  among them) and 687 style rules nothing could wear (unused-css.js; every other rule proven the same, in order); engineering's list of behaviours covers what the product is built from, and
+  nothing else (behaviors.mjs). New: source.js, unused-css.js, lints 90 to 92, 83 widened.
 - Dec 24: the four things found filming the product. A deck, doc or video asked for is started by whoever makes them, desktop and phone (it was answered with a chart, and
   so was Work's own Create); Sam moving back is $440K everywhere, and $680K is all of Outbound back to pace, his 11 lost demos followed up too; Hand off all 8: the rows lift
   from where they are (mounting eight cards was one long frame that swallowed the lift); the hiring bars were measured frame by frame and do glide (the jump was the film's

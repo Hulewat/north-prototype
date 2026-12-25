@@ -111,7 +111,7 @@ Every rule, with its date, is in [`changes/RULES.md`](changes/RULES.md).
 
 Those came in after Dec 2. Between the handoffs, these were added: `agents-team.jsx`, `daterange.jsx`, `drop.jsx`, `marr.jsx`,
 `mchat.jsx`, `mday.jsx`, `medit.jsx`, `mhome.jsx`, `mmotion.js`, `mobile.jsx`, `mtune.js`, `mwork.jsx`, `roster.js`,
-`team-art.js` and `work.jsx`. Nothing has been deleted from `source/src` since Nov 18.
+`team-art.js` and `work.jsx`. On Dec 25 eleven files nothing used were taken out (`agents-log.jsx`, `agents-horizon.jsx`, `agents-entry.jsx`, `talk.jsx`, `team.jsx`, `team-data.js` and five sketches: `game`, `world`, `world-art`, `street`, `house`); git keeps them, and none was ever on a page you can open.
 
 ## Week by week
 
@@ -129,8 +129,9 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 22 | 34 | the quieter shell (#18): Chat, More's pop-out, search in the middle, groups that fold; Your Day down to what needs you; the drawer from below; the ranked list in order of money; v52: the sidebar folds in 0.3s and restyles far less (no bare `:has()`: the build refuses one), Your Day's list sits in the ask bar's box, 16px under it, and the hand-off card comes alive with soft clouds of its own blues when you point at it or North listens (`shell.html` `.ho-lt`, `motion-spec` `turn.side`, `say.sweep`); v53: a message's bubble is as wide as its words, desktop and phone (`snug.jsx`) |
 | Dec 23 | 43 | how North answers (#19); a call you can try (#20); bars that take a target per month (`tgt` as a list); the month calendar on its lines (`.mg-calc-v .mg-mo`: two things shared the name `.mg-mo`); Set aside says so in the toast, with Undo; one style per line on Company Health; the phone's chat bar on the keyboard; swapping a move shows only that move; charts you can drag on the phone without opening the menu; a clicked row lets go of its hover (`hover.js`) |
 | Dec 24 | 12 | work that comes back (#21); on the phone a move's list stays open while you try one scenario after another; small charts' tooltip stacked (`.tip-compact`); "Ask North" is the only wording; ARR's bars start at $0 everywhere, Paying accounts is a line; By channel and Pipeline by stage draw the money beside them; ahead is teal on the team pages too (`health.jsx` `inkFor`); the team pages' tiles stand on the page's edge; Company Health shows all seven numbers at 1024 (two were a pixel wide); every field you write in grows (`grow.jsx`); "make a deck of…" starts one, wherever you say it (`agents-concept.jsx` `makeAsk`); a name in the question wins (`chat.jsx` `namedAnswer`); a phone chart's tip stays on the screen |
+| Dec 25 | 9 | overnight: what you type on an iPhone is understood (both apostrophes, `lib.js` `curl`, `smartType`); a number asked by name and what a number means are answered (`chat.jsx` `numberSaid`, `meaning`); a note to someone is written to them (`asks.jsx` `noteOn`); the phone says where a decision stands; a level you hold has no pace dot; tick lists are true to their numbers; small tiles whole at 360 and 375; `behaviors/` now covers the calls you can try, and eleven unused files are gone |
 
 ## The checks
 
-Every correction a script can test became a check in [`tools/review/`](../tools/review/) (`lint.js` and `lint-dec23.js`, numbered to 88), each proven on the
+Every correction a script can test became a check in [`tools/review/`](../tools/review/) (`lint.js` and `lint-dec23.js`, numbered to 92), each proven on the
 build from before its fix. Run them against your build too: section 10 of the spec lists them, and most need no screenshots.

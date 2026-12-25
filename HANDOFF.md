@@ -489,6 +489,12 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   another's thing. Add nothing that wasn't asked for: no "live" dots, no blinking cursors, no labels explaining labels.
 - **Every number carries its context:** what it is (actual, so far, a forecast that says "lands at"), compared to what, over what
   period, and what around it connects to it.
+- **A note to someone** ("Draft a note to Jordan about Brightline", "Write Paul a note about the deck") is a message card to them, written from where that account or lane
+  stands ([`asks.jsx` · `noteOn`](source/src/asks.jsx)); in the product, from your data. With nothing to go on the card is empty and North asks what to say.
+- **Asked for a number by name,** North answers with it (`chat.jsx` `numberSaid`), and asked what one means, with its definition and where it stands (`meaning`).
+  "Is Sam moving back?" is answered from the decision itself on both surfaces (`goals.jsx` `standing`).
+- **Both apostrophes.** iPhones type the curly one. Every pattern that reads what people write takes ' and ’; typed text becomes the curly one as you type (`lib.js` `smartType`), a voice or a
+  paste as it's sent (`curl`), and searches match either.
 - **Say the verb, North brings the rest.** Anything you ask North to do fills its own gaps from context and asks only what it can't
   guess, inline. Anything that reaches other people shows a preview first; anything that only touches you just happens, with Undo.
 - **Take care of these** ([`needs-voice.js` · `planNow`](source/src/needs-voice.js), [`asks.jsx` · `PlanCard`](source/src/asks.jsx)):
@@ -674,6 +680,7 @@ them against your build too; most read the page and need no screenshots.
 | `heavy.js` | a title or name past two lines with the longest real content, at 1024, 2560 and the phone |
 | `tokens.js` | the CSS tokens and `lib.js C` disagreeing |
 | `doccheck.js` | this file disagreeing with the code: a colour, a timing, a link |
+| `source.js` | a straight apostrophe in words people read, a pattern that only knows one kind, a source file nothing uses (reads the source, 2 seconds) |
 
 ---
 

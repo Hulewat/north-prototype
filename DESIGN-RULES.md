@@ -415,6 +415,12 @@ where it lands. The handoff said how an answer looks and moves, never how it's w
 - **It never acts unasked.** Nothing goes on someone's list, to a person or into a system until they say so, and North doesn't hand its own work back to them.
 - **The same number everywhere.** One source per number across answers, the Dashboard and the sidebar. When sources disagree North picks one and doesn't show the working. Test records never count.
 - **Plain writing.** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold at most once.
+- **A number asked by its name gets that number** (overnight, Dec 25). "What's our NRR?" is answered with NRR, how it stands and what's driving it; "What does NRR mean?" with
+  what it is and where it stands, in two sentences. Never the first story that shares a word with it. lint 90.
+- **A note to someone is written to them** (overnight, Dec 25), from where the account or the team stands today, with one ask. With nothing to go on, North asks what to say; it
+  never sends "About Brightline." lint 92.
+- **What you type is understood however your keyboard writes it** (overnight, Dec 25). An iPhone turns ' into ’. Every pattern that reads what people write takes both, and North's own
+  words use the curly one everywhere (`lib.js` `curl`, `smartType`). `tools/review/source.js` reads the source for both.
 - **Under every answer, the same row:** the main button on the left, the icons on the right. No suggested questions, no words between the icons.
 
 ## Picking a chart (Seth, Dec 23: "can we save this kind of thinking for all the charts moving forward")
@@ -434,7 +440,8 @@ which question is in design-system/project/choose.json ("questions"); the system
 - **Every choice changes the picture.** If two settings draw the same chart, the chart is hiding what separates them (two AEs and three looked alike until the chart opened to make room for the 20 that weren't there). It opens, slides or counts to the new picture; it never repaints in place.
 - **Nothing made up passes as real.** Every figure is the product's own, or the card says sample data and the note to engineering names the figure to pull.
 - **Bars start at zero** (Dec 24). A bar's length is the number, so an axis from $20M draws $36M as twice $28M. When only the change matters and zero flattens it, draw a line (Paying accounts), or bars of the change itself (net new). lint 82.
-- **In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83.
+- **In a list, the bar and the number beside it are the same measure** (Dec 24). By channel is pipeline by channel, bars and money, longest first. A longer bar never carries the smaller number. lint 83. A bar is as long as its share of the biggest (a square root drew 47 of 312 as a third).
+- **A level you hold has no pace dot** (overnight, Dec 25). NRR at 100% is due every day, not 30% of the way by day 28. The dot is for goals that add up over the quarter.
 - **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour.
 - **On the phone, what you opened stays open until you close it** (Seth, Dec 24: "it shouldn't close unless you close it"). Picking a scenario changes the chart and leaves the choices there for the next one. lint 88.
 - **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.

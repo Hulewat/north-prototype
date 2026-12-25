@@ -64,6 +64,8 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
   Seth, Dec 17, "truncating more or shortening especially on responsiveness"; long content cut to its lines, never wrapping past
   them, at each) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
   tokens agree; the count of colours outside the system, which must not go up).
+- `node tools/review/source.js`: the source itself (2 seconds): one kind of apostrophe, patterns that take both, no file nothing uses.
+  `node tools/review/unused-css.js`: styles nothing can wear, 0 expected; `--write` takes them out (then compare every other rule, as Dec 25 did).
 - `node tools/review/doccheck.js`: the engineering spec (HANDOFF.md) agrees with the code, every colour, timing and link. A finding
   is the spec's to fix (the code is the truth), in the same branch, the same night (Seth, Dec 18: "is everything good to go for
   engineering as well?").
