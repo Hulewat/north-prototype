@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1199,7 +1199,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `chat.jsx` | 110 | 139 | Dec 25 |
 | `App.jsx` | 74 | 124 | Dec 25 |
 | `files.jsx` | 67 | 74 | Dec 25 |
-| `teams.jsx` **new** | 55 | 55 | Dec 25 |
+| `teams.jsx` **new** | 56 | 56 | Dec 25 |
 | `mchat.jsx` | 50 | 92 | Dec 25 |
 | `asks.jsx` **new** | 42 | 42 | Dec 25 |
 | `goals.jsx` | 39 | 65 | Dec 25 |
@@ -1222,8 +1222,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `visuals.jsx` | 16 | 18 | Dec 24 |
 | `field.jsx` | 15 | 20 | Dec 25 |
 | `work.jsx` | 13 | 33 | Dec 25 |
+| `mteam.jsx` **new** | 13 | 13 | Dec 25 |
 | `agents-team.jsx` | 12 | 34 | Dec 24 |
-| `mteam.jsx` **new** | 12 | 12 | Dec 24 |
 | `covers.jsx` | 11 | 14 | Dec 24 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
 | `arr.jsx` | 10 | 24 | Dec 25 |

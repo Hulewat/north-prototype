@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -98,7 +98,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Rule | Since | Last changed |
 |---|---|---|
 | **Navy** the primary action. | Dec 3 | Dec 3 · [`c13de1c`](https://github.com/Hulewat/north-prototype/commit/c13de1c3269519c97168bdf081b5997045370640) |
-| **Salmon** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area… | Dec 17 | Dec 17 · [`a5de634`](https://github.com/Hulewat/north-prototype/commit/a5de6343bce2f926475b13c4b7b48dd406bb763d) |
+| **Salmon** a target, or something live. Never to mark one row out from its neighbours: a list of one kind of thing is one colour… | Dec 25 | Dec 25 · [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a) |
 | **Berry (`--alert` #9b1b5a)** behind, late, at risk; the only red, and month-over-month down. | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) |
 | **Sea (`--teal` #098486)** ahead or hit; good news only, and month-over-month up. | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) |
 
@@ -459,6 +459,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 25 | [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a) | RevOps' Data to fix is one purple: salmon is only ever a target (Seth, Dec 25) | Color roles (data and status; words take the hierarchy's roles) | +1 −1 |
 | Dec 25 | [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) | Overnight refresh with films: every card, picture and film from tonight's build; five rule pictures that had gone old taken from where the thing lives now | A list beside a chart says how it relates, and adds up | +1 −1 |
 | Dec 25 | [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) | 687 style rules nothing could wear are gone, every other rule the same and in order; rules, spec, lessons and backlog for tonight | How North answers; Picking a chart | +8 −1 |
 | Dec 24 | [`9a8c922`](https://github.com/Hulewat/north-prototype/commit/9a8c922c2d3834674795a406fe2696687ae8c33f) | On the phone a move's list stays open while you try scenarios: a pick trades places with its row, the x closes it | Picking a chart | +1 −0 |
