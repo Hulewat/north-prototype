@@ -9,6 +9,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 25 ship) Seven of the K film's strips (img/films/kask/pointer-s*, scene-s1 to s3) had never been live in "North, taken apart": a publish sends what changed since the last one, so a file missed once stays missed. Sent with v57. Make the ship compare every live file with ours at the end (the Artifact listing's hashes against design-system/case), as this one did.
 - (Seth, Dec 25: "right now it's not an app") Settings' "What reaches you" has a Your phone switch ("What needs you, and mentions"), and Connected says "North on your phone". A web page can't promise that. Google Chat is the place that can reach people today. The call on the lock screen is parked until there's an app; a draft that lights its guess is dropped.
 - (Dec 25 overnight) "How's Sam doing?" says New Business is at 92% of pace (its New ARR); Company Health scores the same lane 84. Two true numbers for one lane: say which one it is, or give the lane's score everywhere a lane is asked about.
 - (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
