@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -366,7 +366,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Rule | Since | Last changed |
 |---|---|---|
 | Seth couldn't tell how "Moved NRR most this month" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts… | Dec 10 | Dec 10 · [`d645fe0`](https://github.com/Hulewat/north-prototype/commit/d645fe0c03c074d8b7865463c0ff76a98cd36eeb) |
-| The heading is a row: what the list explains on the left ("Sep → Oct", or "October" for a split of October), its total on the right, the same type. | Dec 10 | Dec 10 · [`d645fe0`](https://github.com/Hulewat/north-prototype/commit/d645fe0c03c074d8b7865463c0ff76a98cd36eeb) |
+| The heading is a row: what the list explains on the left ("What moved Sep to Oct", or "October" for a split of October), its total on the right, the… | Dec 25 | Dec 25 · [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) |
 | The rows are kinds of movement, the way a revenue team reads a bridge: new logos, expansion, downgrades, churn. They add up to the heading. Anything… | Dec 10 | Dec 10 · [`d645fe0`](https://github.com/Hulewat/north-prototype/commit/d645fe0c03c074d8b7865463c0ff76a98cd36eeb) |
 | A row is its name and its change, nothing between. Hovering a row changes one thing only: the chart shows October without it (in the chart's own… | Dec 10 | Dec 10 · [`6ac59dd`](https://github.com/Hulewat/north-prototype/commit/6ac59dd96be047dc4e8a6805a48b6c2c1bc92840) |
 | A row of accounts has a chevron and opens every account in it over the side panel, biggest first, headed in words ("9 accounts removed teams from… | Dec 10 | Dec 10 · [`6ac59dd`](https://github.com/Hulewat/north-prototype/commit/6ac59dd96be047dc4e8a6805a48b6c2c1bc92840) |
@@ -459,6 +459,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 25 | [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) | Overnight refresh with films: every card, picture and film from tonight's build; five rule pictures that had gone old taken from where the thing lives now | A list beside a chart says how it relates, and adds up | +1 −1 |
 | Dec 25 | [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) | 687 style rules nothing could wear are gone, every other rule the same and in order; rules, spec, lessons and backlog for tonight | How North answers; Picking a chart | +8 −1 |
 | Dec 24 | [`9a8c922`](https://github.com/Hulewat/north-prototype/commit/9a8c922c2d3834674795a406fe2696687ae8c33f) | On the phone a move's list stays open while you try scenarios: a pick trades places with its row, the x closes it | Picking a chart | +1 −0 |
 | Dec 24 | [`2988de3`](https://github.com/Hulewat/north-prototype/commit/2988de30ac255a85cbf8b427885417526eb19c53) | Work that comes back: the deck returns with one question, the plan returns two weeks on | How North answers | +4 −0 |

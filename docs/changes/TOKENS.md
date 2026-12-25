@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -223,7 +223,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-175 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+177 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -244,8 +244,8 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `keys.spread` | How many neighbours move (px reach) | `value 7, min 2, max 80, step 1` |
 | `keys.stiffness` | Key snap (stiffness) | `value 450, min 50, max 1200, step 10` |
 | `keys.damping` | Key settle (damping, low = bouncy) | `value 22, min 4, max 60, step 1` |
-| `turn.leave` | What's on screen fades out | `duration 0.18, ease [0.4,0,1,1]` |
-| `turn.arrive` | What's next fades in | `duration 0.24, ease [0.22,1,0.36,1]` |
+| `turn.leave` | What’s on screen fades out | `duration 0.18, ease [0.4,0,1,1]` |
+| `turn.arrive` | What’s next fades in | `duration 0.24, ease [0.22,1,0.36,1]` |
 | `turn.over` | A page over the conversation rises in | `duration 0.6, ease [0.22,1,0.36,1]` |
 | `turn.rise` | ...rises from, and sinks to (px below) | `value 80, min 0, max 200, step 1` |
 | `turn.fade` | ...is solid after (s) | `value 0.18, min 0.05, max 0.6, step 0.01` |
@@ -269,7 +269,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `hover.glide` | Highlight grows from cursor (sidebar, menus, lists) | `duration 0.5, ease [0.32,0.72,0,1]` |
 | `hover.spring` | Metric card text swap | `visualDuration 0.7, bounce 0.2` |
 | `hover.press` | Button press (mic, add) | `visualDuration 0.2, bounce 0.3` |
-| `hover.grace` | Charts: keep a bar's tooltip after leaving it (s) | `value 0.18, min 0, max 0.6, step 0.01` |
+| `hover.grace` | Charts: keep a bar’s tooltip after leaving it (s) | `value 0.18, min 0, max 0.6, step 0.01` |
 | `hover.askShimmer` | Ask North: shimmer cycle (s) | `value 6, min 2, max 12, step 0.1` |
 | `hover.nlPush` | North mark: spokes push out on hover (px) | `value 1.2, min 0, max 3, step 0.1` |
 | `hover.nlStagger` | North mark: spoke stagger (ms) | `value 40, min 0, max 120, step 5` |
@@ -325,7 +325,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `agents.cardIn` | Hover card grows from the cursor | `visualDuration 0.22, bounce 0.12` |
 | `agents.cardMove` | Hover card moves to the next character | `visualDuration 0.3, bounce 0.08` |
 | `agents.cardWait` | Hover card: wait before it leaves (ms) | `value 90, min 0, max 400, step 10` |
-| `agents.dimOthers` | Team strip: other teams' opacity | `value 0.55, min 0.2, max 1, step 0.05` |
+| `agents.dimOthers` | Team strip: other teams’ opacity | `value 0.55, min 0.2, max 1, step 0.05` |
 | `agents.lean` | Front row leans toward the pointer (deg) | `value 1.6, min 0, max 5, step 0.1` |
 | `meetings.evIn` | Meetings slide in | `duration 0.25, ease [0,1.05,0.48,0.95]` |
 | `meetings.evGap` | Meetings slide in: gap between (ms) | `value 27, min 0, max 80, step 1` |
@@ -342,7 +342,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `say.settle` | The plan: says where they went, after the last (s) | `value 0.7, min 0.2, max 1.5, step 0.05` |
 | `say.nextGap` | A page closing, then the next one opening (s) | `value 0.38, min 0.1, max 0.8, step 0.02` |
 | `say.kbWait` | Phone: opens once the keyboard is down, after (s) | `value 0.36, min 0.1, max 0.8, step 0.02` |
-| `say.report` | The report back, after the last hand-off (s; the prototype's stand-in for the work landing) | `value 8, min 3, max 20, step 0.5` |
+| `say.report` | The report back, after the last hand-off (s; the prototype’s stand-in for the work landing) | `value 8, min 3, max 20, step 0.5` |
 | `say.drift` | The hand-off card: its gradient drifting one way and back, slowly (s, one way) | `value 9, min 3, max 30, step 0.5` |
 | `say.sweep` | The hand-off card, pointed at or North listening: its clouds drifting, slower is calmer (s for 1400px) | `value 26, min 8, max 60, step 1` |
 | `chat.open` | Opens / moves / docks | `duration 0.34, ease [0.2,0.9,0.25,1]` |
@@ -387,15 +387,17 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `chat.aimBlur` | Point at a chart: glass blur (px) | `value 3, min 0, max 16, step 0.5` |
 | `chat.aimSheen` | Point at a chart: sheen strength | `value 0.8, min 0, max 1, step 0.01` |
 | `chat.aimGlint` | Point at a chart: glint at the cursor | `value 0.9, min 0, max 1, step 0.01` |
-| `chat.typeAnywhere` | Keys go into the open chat even when its field isn't focused | `value true` |
+| `chat.typeAnywhere` | Keys go into the open chat even when its field isn’t focused | `value true` |
 | `chat.obOn` | First run: teach as you go | `value true` |
-| `chat.obKeep` | First run: remember what's learned across reloads | `value false` |
+| `chat.obKeep` | First run: remember what’s learned across reloads | `value false` |
 | `chat.obDwell` | First run: rest on a chart this long before the ⌥ hint (ms) | `value 650, min 200, max 2000, step 50` |
 | `chat.obGap` | First run: quiet time between ⌥ hints (s) | `value 6, min 0, max 30, step 1` |
 | `chat.obCap` | First run: ⌥ hint shows at most (times) | `value 1, min 1, max 10, step 1` |
 | `chat.obWatchDelay` | First run: offer Watch after the answer settles (s) | `value 1.2, min 0, max 5, step 0.1` |
 | `chat.obSpacing` | First run: answers between offers | `value 2, min 1, max 5, step 1` |
 | `chat.obPeekMs` | First run: topics strip opens itself for (ms) | `value 3600, min 800, max 8000, step 100` |
+| `deck.name` | The name you say fills its slide | `duration 0.5, ease [0.32,0.72,0,1]` |
+| `deck.back` | The deck comes back after (s, the prototype’s stand-in for making it) | `value 7, min 2, max 30, step 0.5` |
 | `tryIt.count` | The headline counts to its new number (s) | `value 0.5, min 0, max 2, step 0.05` |
 | `tryIt.fade` | Words and tooltips fade in (s) | `value 0.24, min 0, max 1, step 0.02` |
 | `tryIt.out` | Words and tooltips fade out (s) | `value 0.12, min 0, max 1, step 0.02` |
@@ -407,6 +409,8 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 25 | `deck.back` The deck comes back after (s, the prototype’s stand-in for making it) | (new) | `value 7, min 2, max 30, step 0.5` | [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) |
+| Dec 25 | `deck.name` The name you say fills its slide | (new) | `duration 0.5, ease [0.32,0.72,0,1]` | [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) |
 | Dec 23 | `tryIt.open` A row opens | (new) | `duration 0.32, ease [0.32,0.72,0,1]` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
 | Dec 23 | `tryIt.slide` Marks slide and the chart opens wider | (new) | `duration 0.6, ease [0.32,0.72,0,1]` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
 | Dec 23 | `tryIt.out` Words and tooltips fade out (s) | (new) | `value 0.12, min 0, max 1, step 0.02` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |

@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 984 changes over 24 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 987 changes over 24 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Fri Dec 25, 2026](#fri-dec-25-2026) | 11 | 9 | 3 |
+| [Fri Dec 25, 2026](#fri-dec-25-2026) | 14 | 9 | 4 |
 | [Thu Dec 24, 2026](#thu-dec-24-2026) | 13 | 7 | 5 |
 | [Wed Dec 23, 2026](#wed-dec-23-2026) | 54 | 32 | 13 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
@@ -33,7 +33,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Fri Dec 25, 2026
 
-11 changes.
+14 changes.
 
 - [`3208c16`](https://github.com/Hulewat/north-prototype/commit/3208c16fb3c51c7cbe447e70077faea811c5b07c) **build** · Built from the merged source
 - [`1aa8af5`](https://github.com/Hulewat/north-prototype/commit/1aa8af57023a942b072cb4cf0991ca8c28d1254e) **product** · The phone says where a decision stands, from the decision itself, as the desktop does
@@ -46,6 +46,9 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`121ff66`](https://github.com/Hulewat/north-prototype/commit/121ff666bf56a16da5b088c3a99738210ef6fb6c) **product**, **spec**, **checks**, **docs**, **build** · North answers for the calendar, a person, a file and an owner by name, on both; a call you can try answers only when it's asked for; lint 93
 - [`69b69d9`](https://github.com/Hulewat/north-prototype/commit/69b69d980d11d029264c68fa9f968c7d438d33a8) **checks** · Backlog: the phone's number answers want their chart
 - [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008) **product**, **spec**, **checks**, **build** · On the phone too, a number asked by its name brings its own chart
+- [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) **rules**, **design system**, **checks**, **docs** · Overnight refresh with films: every card, picture and film from tonight's build; five rule pictures that had gone old taken from where the thing lives now
+- [`faddac7`](https://github.com/Hulewat/north-prototype/commit/faddac75a2cd7c90a75940a890287271891200e9) **checks** · north-turns measures what a drawn frame costs this machine first: weeks of 2560 snaps were the checker's, not North's
+- [`31fb528`](https://github.com/Hulewat/north-prototype/commit/31fb5285d213b71f62cf0bf494753eb96508a186) **checks** · Backlog: what needs Seth, and one lane with two numbers
 
 ## Thu Dec 24, 2026
 
