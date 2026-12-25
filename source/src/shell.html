@@ -7666,6 +7666,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* a team's tile says more under its number (ceiling $5.50M · $3.52M under): one line, the verdict whole at the right and the foot
    cut before it with an ellipsis; the tile opens to show it whole, so the foot has no tooltip of its own (Seth, Dec 17: "the long content
    needs truncate"; "nor can it have one on a clickable tile on a phone") */
+@media (max-width: 380px) { .mhm-keys { gap: 8px; } .mhm-key-s, .mhm-key-f { padding-left: 10px; padding-right: 10px; } .mhm-key-f { gap: 6px; } } /* a mini or an SE: "of $13.06M target" is whole there too (overnight, Dec 25) */
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
