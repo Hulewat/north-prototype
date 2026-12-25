@@ -694,7 +694,8 @@ const TEAM_GOAL_TILES = (() => {
   const PACE = 28 / 92, ST = { Behind: C.alert, Over: C.alert, Ahead: C.teal };
   const tg = (id, label, owner, value, f, foot, pct, desc, series, keyMonthly, ok) => ({ text: C.navy, fill: C.navyFill, owner, keepLinked: true, secondary: "Pin to Dashboard", movers: [],
     id, label, value, f, foot, pct, desc, lenses: [["monthly", "Monthly"]], openFoot: foot, openPct: `${Math.round(f * 100)}%`, series, keyMonthly, moves: [], ok,
-    mark: PACE, markFill: C.pace, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
+    // a level you hold (NRR, GRR) is due every day, not 30% of the way by today, so it has no pace dot: its target is the bar's end
+    mark: /^cvq-/.test(id) ? null : PACE, markFill: C.pace, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
   const KM = [["Month end", "sw"], ["Month to date", "mtd"], ["Monthly goal", "dot"]], src = " From the marketing dashboard (Inbound, Medium+ teams).";
   return {
     "mkq-ds": tg("mkq-ds", "Schedule 446 demos", "Lisa", "151", 151 / 446, "295 to go", "On pace", "Demos scheduled this quarter." + src, MK_TILES["mk-ds"].series, KM, "On pace: 151 of 446 by Oct 28, past the 30% the quarter needs by today."),

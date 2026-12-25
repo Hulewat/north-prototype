@@ -7902,7 +7902,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mag .agt-stage { min-height: 0; max-height: none; aspect-ratio: 1400 / 790; }
 .mag-team { display: flex; flex-direction: column; gap: 40px; }
 .mag .mtm-r > .agt-face { width: 32px; height: 32px; }
-.mag .mtm-r > .rt-mk { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--well); }
+.mag .mtm-r > .rt-mk { margin: 0; /* on the page's edge, as the faces above it */ width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--well); }
 .mag-add { margin-top: -6px; }
 /* a routine opened on the phone: desktop's routine page (routines.jsx RoutineSet) with its two columns stacked, the runs under what
    it does, at the phone's sizes (16 to read, controls medium) */
