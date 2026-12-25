@@ -29,7 +29,7 @@ import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStrea
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
-import { DotSphere, LetterLight, prepItem, openPrep, takeItems, useGoalsState } from "./goals.jsx";
+import { DotSphere, LetterLight, prepItem, openPrep, takeItems, useGoalsState, standing } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -1467,6 +1467,8 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // changed land under it (needs-voice.js planEdit; typed, only the plan takes a yes)
     if (!about && chat.kind !== "people") { window.__northFromChat = true; let r = null; try { r = sayToList(q0); } finally { window.__northFromChat = false; }
       if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, fresh: true, t: r }]); return; } }
+    // where a decision stands ("is Sam moving back?") is answered from the decision itself, as on the desktop (goals.jsx standing)
+    { const r = !about && chat.kind !== "people" ? standing(q0) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: "Sam back to Outbound" }, { id: id + 0.5, says: true, fresh: true, t: `${r}.` }]); return; } }
     // the deck's one question: what you type is read as its answer first (latedeck.js)
     { const r = !about && chat.kind !== "people" ? readOwner(q0, chat.id) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }]); if (r.fill) setTimeout(r.fill, 500);
         setTimeout(() => postLater(chat, { id: id + 0.5, agent: "orin", take: { t: r.text }, next: r.tell || null }), r.fill ? 1100 : 700); return; } }

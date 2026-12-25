@@ -142,13 +142,15 @@ const ASK_SAM = /\b(sam|i|am i|is sam)\b.*\b(mov\w*|go\w*|back)\b.*\boutbound\b|
 // asking whether to move him, or saying to, is the call you can try (chat.jsx trySam), not where the decision stands: "Should we move Sam back
 // to Outbound?" got "Not yet. It’s yours to decide" (overnight, Dec 24)
 const TRY_SAM = /\b(should|could|would|what if|try|test|simulate|worth)\b|^\s*(please\s+)?(move|put|bring|send)\b/i;
-onIntent((n, raw) => { const t = String(raw || n); if (!ASK_SAM.test(t) || TRY_SAM.test(t) || /^\s*why\b/i.test(t)) return null;
+// one answer for the desktop and the phone (mchat.jsx): the phone used to draw Outbound's chart instead (overnight, Dec 25)
+export const standing = (raw) => { const t = String(raw || ""); if (!ASK_SAM.test(t) || TRY_SAM.test(t) || /^\s*why\b/i.test(t)) return null;
   const d = decisionOf("riley-out"); if (!d) return null; const sam = getWho() === "sam";
   if (!d.own) return sam ? "Not decided yet. It’s waiting on Beyonce’s call" : "Not yet. It’s yours to decide, in Your Day";
   const o = d.run ? d.run.o : d.mv.rec;
   if (o.k === "b") return sam ? "No. Beyonce kept you on inbound; Orin is sending your 11 lost-demo follow-ups instead" : "No. You kept Sam on inbound; Orin is sending his 11 lost-demo follow-ups";
   return sam ? "Yes. Beyonce approved it: you’re back on Outbound from Monday. Caleb is moving your inbound demos, and Orin has the 14 open prospects from your old demo list"
-    : "Yes. You approved it, and Caleb has it: Sam is back on Outbound from Monday, and Orin hands him the 14 open prospects. Riley checks Outbound bookings in two weeks"; });
+    : "Yes. You approved it, and Caleb has it: Sam is back on Outbound from Monday, and Orin hands him the 14 open prospects. Riley checks Outbound bookings in two weeks"; };
+onIntent((n, raw) => standing(raw || n));
 // every move with options: its recommended option is the one-click button, the other is the quiet second choice
 GOAL_IDS.forEach((id) => GOAL_TILES[id].moves.forEach((mv) => { mv.why = mv.sit; if (!mv.opts) return;
   const r = mv.opts.find((o) => o.rec) || mv.opts[0], o2 = mv.opts.find((o) => o !== r); Object.assign(mv, { rec: r, other: o2, act: r.btn, alt: o2 && o2.btn }); }));
