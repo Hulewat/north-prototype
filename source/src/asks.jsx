@@ -6,6 +6,7 @@
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
 import { GrowField } from "./grow.jsx";
 import { keepDates } from "./lib.js";
+import { DEALS } from "./deals.js"; import { LANES } from "./health.jsx"; // what a note about them is written from
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
@@ -674,19 +675,39 @@ export function readTask(q, ctx = THIS) {
 export const PEOPLE_CONVS = [["q1", "Q1 webinar for brokerages", ["heather", "jordan"]], ["deck", "Q1 webinar deck", ["paul", "jordan"]]];
 export function readMessage(q, ctx = THIS) {
   const raw = String((q && q.text) || q || "").trim(); if (!raw || /\?$/.test(raw)) return null; const me = getWho();
-  const m = raw.match(/^(?:please\s+)?(?:tell|message|ping|text|let|write to|update)\s+((?:\w+)(?:(?:,\s*|\s+and\s+)\w+)*)\s+(?:know\s+)?(?:that\s+)?(.+)$/i); if (!m) return null;
+  // "draft a note to Jordan about Brightline", "write Paul a message about the deck": a note to someone, never the standing draft for Monday (overnight, Dec 25)
+  const PPL = "((?:\\w+)(?:(?:,\\s*|\\s+and\\s+)\\w+)*)", NOTE = "(?:(?:a |an |the )?(?:quick |short )?(?:note|message|email|line|text|something))", ON = "(?:\\s+(about|on|saying(?: that)?|that)\\s+(.+))?$", GO = "^(?:please\\s+|can you\\s+)?(?:draft|write|send|make|put together)\\s+(?:me\\s+)?";
+  const n = raw.replace(/[.!]+$/, "").match(new RegExp(`${GO}${NOTE}\\s+(?:to|for)\\s+${PPL}${ON}`, "i")) || raw.replace(/[.!]+$/, "").match(new RegExp(`${GO}${PPL}\\s+${NOTE}${ON}`, "i"));
+  const m = n ? [0, n[1], n[3] ? `${/^(about|on)$/i.test(n[2]) ? "about " : ""}${n[3]}` : "about "] : raw.match(/^(?:please\s+)?(?:tell|message|ping|text|let|write to|update)\s+((?:\w+)(?:(?:,\s*|\s+and\s+)\w+)*)\s+(?:know\s+)?(?:that\s+)?(.+)$/i); if (!m) return null;
   const to = m[1].toLowerCase().split(/,\s*|\s+and\s+/).filter((k) => NAMES[k] && k !== me); if (!to.length || /^to\s/i.test(m[2])) return null;
   let text = m[2].trim().replace(/[.!]*$/, "");
   // "it's approved" about the thing in front of you says what it is; "I" stays you, it goes out as you
   if (ctx && ctx.t) text = text.replace(/^(it['’]s|it is|this is|that['’]s|that is)\b/i, `${cap(ctx.t)} is`);
-  text = `${cap(text)}.`;
+  // only what it's about, not what to say: North writes it from what it knows of that, or leaves the words to you and asks for them ("About
+  // Brightline." went out as the whole message; overnight, Dec 25)
+  const ab = /^(?:about|on)\b\s*(.*)$/i.exec(text), subj = ab ? ab[1].trim() : null, from = ab ? noteOn(subj) : null;
+  text = ab ? (from ? from.t : "") : `${cap(text)}.`;
   const conv = PEOPLE_CONVS.find(([, , ppl]) => ppl.length === to.length && to.every((k) => ppl.includes(k)));
-  return { kind: "msg", to, text, conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: ctx && ctx.full ? ctx : null }; }
+  return { kind: "msg", to, text, conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: ctx && ctx.full ? ctx : null, ...(ab ? { about: subj || null, from: from ? from.n : null } : {}) }; }
+// where the thing stands today and one ask, in two or three plain sentences, as you'd write it to someone you work with
+const NOTE_ASK = { quiet: (c) => `${c} hasn’t replied in 6 days. Can you reach them today?`, signoff: () => "Their CEO hasn’t signed off yet. Can you get 15 minutes with them this week?", security: () => "Their legal team wants our security docs before they sign. Where are they?",
+  sponsor: () => "Their champion left, and nobody there owns it now. Do you know who runs operations?", procure: () => "It needs a vendor packet before it can sign. Can you send it this week?" };
+export function noteOn(subj) { const s = String(subj || "").toLowerCase(); if (!s) return null;
+  if (/\bbrightline\b/.test(s)) return { n: "Brightline", t: "Brightline went from 42 seats to 30, and they renew Nov 14. Can you call them this week and find out what changed?" };
+  // by its first word, unless another follows it that isn't its own ("Summit Key" isn't Summit Ridge Group)
+  const d = DEALS.find((x) => { const L = x.n.toLowerCase(), h = new RegExp(`\\b${L.split(/[\s&]+/)[0]}\\b(?:[\\s&]+(\\w+))?`).exec(s); return h && (!h[1] || L.includes(h[1])); }); if (d) { const th = d.threats[0], nm = d.n;
+    return { n: nm, t: `${nm} is $${d.arr}K and due to sign by ${d.close}. ${th && NOTE_ASK[th.k] ? NOTE_ASK[th.k](d.champ[0].split(" ")[0]) : "Is there anything you need from me to get it signed?"}` }; }
+  const l = LANES.find((x) => new RegExp(`\\b${x[0].toLowerCase().replace("&", "&")}\\b`).test(s)), r = l && l[3][0], g = r && /^(pace|target) (.+)$/.exec(r[4] || "");
+  if (l && g && r[2] != null && r[2] < 95) return { n: l[0], t: `${l[0]} is at ${r[1]} against a ${g[2]} ${g[1]} this month. What would it take to get it back on pace?` };
+  if (l && g && r[2] != null) return { n: l[0], t: `${l[0]} is at ${r[1]} against a ${g[2]} ${g[1]} this month. What’s working, and can we do more of it?` };
+  return null; }
 
 // everything North can be asked to do, read in one place: the first that fits wins (a task's "to" beats a message)
 export function readAct(q, ctx = THIS) { return readTask(q, ctx) || readMessage(q, ctx) || readMeeting(q, ctx); }
 export const actLine = (d) => {
   if (d.kind === "task") return d.who === "me" ? null : d.due.before ? "Here it is, due before you next see them. Change anything, then send it." : "Here it is. Change anything, then send it.";
+  if (d.kind === "msg" && d.from) return `Here’s a draft, from where ${d.from} stands today. Change anything, then send it.`;
+  if (d.kind === "msg" && d.about !== undefined && !d.text) return d.about ? `What do you want to tell ${list(d.to.map((k) => NAMES[k]))} about ${d.about}?` : `What do you want to tell ${list(d.to.map((k) => NAMES[k]))}?`;
   if (d.kind === "msg") return d.conv ? `Here it is, going to your conversation with ${list(d.to.map((k) => NAMES[k]))}. Change anything, then send it.` : "Here it is. Change anything, then send it.";
   return lineFor(d); };
 // a task only you will see just happens (it's yours to undo); one for someone else is checked first, like a message
@@ -712,7 +733,7 @@ export function SendCard({ init, sent: s0 = null, onSent, onSee, onClose }) {
         <div className="mtc-to">{to.map((k) => <Av key={k} k={k} size={28} />)}<b>{task ? `For ${names}` : `To ${names}`}</b></div>
         {lock ? <p className="mtc-body">{task ? d.what : d.text}</p>
           : task ? <GrowField className="mtc-t mtc-what" value={d.what} aria-label="The task" onChange={(e) => setD({ ...d, what: e.target.value })} />
-          : <textarea className="mtc-body mtc-ed" value={d.text} rows={3} aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
+          : <textarea className="mtc-body mtc-ed" value={d.text} rows={3} placeholder="Say it your way…" aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
         {task ? <>
           <button type="button" className="mtc-when" aria-expanded={pick} disabled={lock} onClick={() => setPick(!pick)}><b>Due {dueLabel(d.due, d.who)}</b>{d.due.why && !lock && <span>{d.due.why}</span>}</button>
           <AnimatePresence initial={false}>{pick && !lock && <motion.div key="pk" className="mtc-pick" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
