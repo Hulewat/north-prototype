@@ -120,7 +120,7 @@ const ANSWERS = {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
     text: "Four of seven lanes are behind and three of them are in Sales. Outbound is the one pulling hardest; New Business is close enough that one good week fixes it.",
-    card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we’d miss by year-end. Outbound is half of it.",
+    card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales’ $864K gap sits", sub: "79% of the $1.09M we’d miss by year-end. Outbound is half of it.",
       parts: [["Outbound", 443.6, SERIES[0], "Caleb"], ["Expansion", 280, SERIES[1], "Heather"], ["New Business", 140, SERIES[2], "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"], restCol: SERIES[3],
       more: {
         stats: [["Sales’ share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
@@ -466,12 +466,25 @@ const MEANS = [
   ["Total ARR", /\btotal arr\b|^\W*(what|how|define)\b.*\barr\b\W*(mean|stand for|measured|counted|calculated)?\W*$/i, "ARR is the yearly revenue every current customer is paying us today. It’s $35.75M, against a $40.03M plan."]];
 const MEANING = /\bdefin(e|ition)\b|\bwhat (does|do) .+ (mean|stand for|measure)\b|\bmeaning of\b|\bhow (do|does|did) (we|you|fello) (count|define|measure|calculate)\b|\bwhat counts as\b|^\s*what(['’]?s| is| are)\s+(an? )?(nrr|grr|ttv|arr|pace|net new arr|gross revenue retention|net revenue retention|time to value)\W*$/i;
 export function meaning(q) { const t = String(q || ""); if (!MEANING.test(t)) return null;
-  const f = t.toLowerCase().replace(/[–-]/g, " "), key = Object.keys(DESC).filter((k) => f.includes(k.toLowerCase().replace(/[–-]/g, " ").replace(/\s+/g, " "))).sort((x, y) => y.length - x.length)[0], m = key && !/^(NRR|GRR)$/.test(key) ? null : MEANS.find(([, re]) => re.test(t));
+  const low = (x) => x.toLowerCase().replace(/[–-]/g, " ").replace(/\s+/g, " "), f = low(t), key = Object.keys(DESC).filter((k) => f.includes(low(k))).sort((x, y) => y.length - x.length)[0], m = key && !/^(NRR|GRR)$/.test(key) ? null : MEANS.find(([, re]) => re.test(t));
   if (m) return { steps: [], text: m[2], card: null, topic: m[0], follow: [], noSum: true };
   return key ? { steps: [], text: `${key} is ${lc(DESC[key]).replace(/^(share|value) /, "the $1 ").replace(/^average /, "the average ")}`, card: null, topic: key, follow: [], noSum: true } : null; }
+// "What's our NRR?", "How's Felix ARR doing?", "How many paying accounts do we have?": the number itself, how it stands and what's driving it
+// (LEADS, the words its own tile gives), with its chart where the page can lend one. NRR used to come back as Jordan's 29 renewals too
+const NUMS = [["ch-net", "Net new ARR", "net new(?: arr)?"], ["ch-gtm", "ARR to GTM comp", "arr to gtm(?: comp)?|gtm (?:comp|efficiency)"], ["ch-avg", "Avg ARR per account", "(?:avg|average) arr(?: per account)?|arr per account"], ["ch-felix", "Felix ARR", "felix arr"],
+  ["ch-nrr", "NRR", "nrr|net revenue retention"], ["ch-grr", "GRR", "grr|gross revenue retention"], ["ch-pay", "Paying accounts", "paying (?:accounts|customers)"]]
+  .map(([id, t, n]) => [id, t, new RegExp(`^\\W*(?:(?:hey |ok )?north\\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are| many)|where(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\\s*(?:(?:our|the|my|fello['’]?s)\\s+)?(?:${n})(?:\\s+(?:doing|at|now|today|looking|like|this month|right|do we have|are there|have we got))*\\W*$`, "i")]);
+export function numberSaid(q) { const t = String(q || "").trim(), m = t && NUMS.find(([, , re]) => re.test(t));
+  if (!m) { // one of Company Health's own numbers, by its name ("What's our demo held rate?" got the win rate): what its square says
+    const w = t.toLowerCase().replace(/[?.!]+$/, "").replace(/^(?:(?:hey |ok )?north\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\s*(?:(?:our|the|my)\s+)?/, "").replace(/\s+(?:doing|at|now|today|looking|this month|right now)$/, "").replace(/^pipeline$/, "pipeline created");
+    const r = w.length > 5 && LANES.map((l) => [l[0], l[3].find((x) => x[0].toLowerCase() === w && x[1] !== "—")]).filter(([, x]) => x); if (!r || !r.length || /win rate|logos|expansion/.test(w)) return null; // those have a chart of their own
+    if (r.length > 1) { const one = ([ln, x]) => { const g = (x[4] || "").match(/^(pace|target|ceiling) (.+)$/); return `${x[1]} in ${ln}${g ? ` against a ${g[2]} ${g[1]}` : ""}`; }, L = r.map(one), N = r[0][1][0];
+      return { steps: [`Pulling ${N}`], text: `${N} is ${L.slice(0, -1).join(", ")}, and ${L[L.length - 1]}.`, card: null, topic: N, follow: [] }; }
+    const ex = explainFor({ title: r[0][1][0], lane: r[0][0], k: "chart", t: r[0][1][0] }); return { ...ex, explain: false, text: ex.text.split(/\n\n+/).slice(0, 2).join("\n\n"), card: null, topic: r[0][1][0] }; }
+  return { steps: [`Pulling ${m[1]}`, "Checking it against target", "Finding what moved it"], text: LEADS[m[0]].slice(0, 2).join("\n\n"), card: chatCardFor({ title: m[1] }, m[0]), topic: m[1], follow: [] }; }
 function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
-  { const mn = !quote && meaning(q); if (mn) return mn; }
+  { const mn = !quote && (meaning(q) || numberSaid(q)); if (mn) return mn; }
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
   if (wentWith() && /\bhow(’s|['’]s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back

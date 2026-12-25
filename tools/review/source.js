@@ -10,7 +10,8 @@ for (const f of files) { if (/orb-shaders|orbgl/.test(f)) continue; const src = 
   const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX), K = ts.SyntaxKind, at = (n) => `${f}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
   const visit = (n) => {
     if ([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.JsxText].includes(n.kind)) { const t = n.getText(), m = /.{0,24}[A-Za-z]\\?'(?=[A-Za-z]).{0,24}/.exec(t);
-      if (m && !/^.(the a an to of|what whats when)/.test(t) && !/^["'`][^\s]*["'`]$/.test(t)) out.push(`a straight apostrophe in words people read (’): ${at(n)} "${m[0].replace(/\s+/g, ' ').trim()}"`); }
+      if (m && !/^.(the a an to of|what whats when)/.test(t) && !/^["'`][^\s]*["'`]$/.test(t)) out.push(`a straight apostrophe in words people read (’): ${at(n)} "${m[0].replace(/\s+/g, ' ').trim()}"`);
+      const p = !/(^|[\s(])'\w/.test(t.slice(1)) && /.{0,24}[a-z]s' (?=[\w$]).{0,20}/.exec(t.slice(1)); if (p) out.push(`a straight apostrophe in words people read (’): ${at(n)} "${p[0].trim()}"`); }
     if (n.kind === K.RegularExpressionLiteral && f !== 'lib.js') { const t = n.getText(); /* lib.js curl is the one that turns them */ // with every ['’] and every class that holds both taken out, a ' left over is read by itself
       const rest = t.replace(/\[[^\]]*\]/g, (c) => (c.includes("'") && !c.includes('’') ? "'" : '')); if (/[a-z)?|(]'|'[a-z?]/.test(rest)) out.push(`a pattern that only knows the straight apostrophe (use ['’]): ${at(n)} ${t.slice(0, 70)}`); }
     ts.forEachChild(n, visit); }; visit(sf); }

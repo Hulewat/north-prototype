@@ -25,7 +25,7 @@ import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedec
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
 import { TryIt, TryMove, TrySay } from "./tryit.jsx";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, namedAnswer, meaning, UPDATES, greetFor, watchSeed } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, namedAnswer, meaning, numberSaid, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
@@ -1337,6 +1337,7 @@ function CardIn({ live, children }) {
 // what North says when nothing scripted fits: plain, from what the prototype holds
 const TEAM_SCORE = { Marketing: 100, Onboarding: 80, "Customer Value": 91, RevOps: null, "Product & Eng": 92 };
 const plain = (q) => {
+  if (/^\s*(hi|hey|hello|yo|sup|what['’]?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(q)) return "Hey. Ask about a number, a team or a deal."; // a hello gets one, as on desktop
   { const t = Object.keys(TEAM_SCORE).find((x) => new RegExp(`how is ${x.replace("&", "\\&")} doing`, "i").test(q));
     if (t) return TEAM_SCORE[t] == null ? `${t} doesn’t have a Company Health score yet.` : `${t} scores ${TEAM_SCORE[t]} on Company Health.`; }
   if (/everyone working|who.?s working|what.?s moving/i.test(q)) { const A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale);
@@ -1511,7 +1512,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
-    const p0 = (!about && (meaning(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const p0 = (!about && (meaning(q0) || numberSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;

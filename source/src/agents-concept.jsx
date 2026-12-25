@@ -728,7 +728,7 @@ const DO = /^(?:@?(orin|riley|calvin)[,:]?\s+(?:please\s+|can you\s+|could you\s
 // asked to make a thing with nobody named ("Make a deck of the late-stage deals for Thursday"; Work's own Create starts one with "Make a deck
 // about" and "Write a doc about"): whoever makes that kind of thing starts it. It used to be answered with a chart (found Dec 23).
 // A chart is North's own to draw (the phone's MAKE), and drafting a note stays a draft
-const MAKE_IT = /^(?:(?:please|can you|could you|will you|i need you to|i want you to)\s+)?((?:make|build|create|write|put together|design|draw|record|prep|prepare)\s+(?:me\s+|us\s+)?(?:(?:an?|the|my|our|another|some|two|three|\d+)\s+)?(?:[\w-]+\s+){0,3}?(?:decks?|slides?|presentation|docs?|document|memo|one[- ]pager|video|clip|visuals?|images?|graphics?)\b.*)$/i;
+const MAKE_IT = /^(?:(?:please|can you|could you|will you|i need you to|i want you to|let['’]?s|go ahead and|i['’]d like you to)\s+)?((?:make|build|create|write|put together|design|draw|record|prep|prepare)\s+(?:me\s+|us\s+)?(?:(?:an?|the|my|our|another|some|two|three|\d+)\s+)?(?:[\w-]+\s+){0,3}?(?:decks?|slides?|presentation|docs?|document|memo|one[- ]pager|video|clip|visuals?|images?|graphics?)\b.*)$/i;
 const ASK_AN = /^(?:please\s+)?(?:ask|have|get)\s+(?:an?|one of the|the)\s+agents?\s+(?:to\s+)?(.{4,})$/i;
 export function makeAsk(q) { const m = String(q || "").trim().replace(/[.?!]+$/, "").match(MAKE_IT) || String(q || "").trim().replace(/[.?!]+$/, "").match(ASK_AN); if (!m) return null;
   const task = cap(m[1].replace(/^(\S+)\s+(?:me|us)\s+/i, "$1 ").trim()), c = crewOf(task), art = /\b(video|clip|visuals?|images?|graphics?)\b/i.test(task), ag = art ? "marco" : c.ags[0], lane = art ? AG_LANE.marco : c.lane;
