@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
-import { DotSphere } from "./goals.jsx";
+import { DotSphere, waitingFrom } from "./goals.jsx";
 import { Dots } from "./longtext.jsx";
 import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx"; // the team pages' bar chart (teams.jsx TeamBars), for a ranking's money // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
 import { turnBusy, overDrawFrom } from "./turn.js";
@@ -1492,10 +1492,10 @@ function briefOf(q, jobs, scope) {
       + `${need.length ? ` ${need.length === 1 ? "One thing needs" : `${cap(n2w(need.length))} things need`} you: ${qt(need[0].t)}.` : ""}`
       + `${done.length ? ` Today I finished ${ing(done[0].t)}${done.length > 1 ? ` and ${n2w(done.length - 1)} more` : ""}.` : ""}`;
     return { ag: who, text, facts, jobs: pick(js) }; }
-  if (person) { const lanes = PEOPLE.filter(([n]) => n === person[0]).map((x) => LANE_N.indexOf(x[1])), js = L.filter((j) => lanes.includes(j.lane)), c = cnt(js), top = js.find((j) => j.st === "need") || js.find((j) => j.st === "run");
+  if (person) { const lanes = PEOPLE.filter(([n]) => n === person[0]).map((x) => LANE_N.indexOf(x[1])), js = L.filter((j) => lanes.includes(j.lane)), c = cnt(js), asks = waitingFrom(person[0]), top = js.find((j) => j.st === "need") || js.find((j) => j.st === "run"); // what they're waiting on you for comes first: "How's Heather doing?" said nothing was waiting while her hiring plan was (overnight, Dec 25)
     facts.push(`${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}`, ...lanes.map((li) => `${LANE_N[li]} is at ${laneSaid(li)}`), `${c.need} decisions waiting`, `${c.run} jobs running`, `${c.done} done today`);
     const text = `${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}, which is at ${lanes.map((li) => laneSaid(li)).join(" and ")}.`
-      + ` ${c.need ? `There ${c.need === 1 ? "is one call" : `are ${n2w(c.need)} calls`} waiting on you there` : "Nothing’s waiting on you there"}${c.run ? `, and ${n2w(c.run)} ${c.run === 1 ? "job is" : "jobs are"} moving` : ""}.`
+      + ` ${asks.length ? `${asks.length === 1 ? "One call is" : `${cap(n2w(asks.length))} calls are`} waiting on you: ${qt(asks[0].opts.find((o) => o.rec)?.l || asks[0].t)}` : c.need ? `There ${c.need === 1 ? "is one call" : `are ${n2w(c.need)} calls`} waiting on you there` : "Nothing’s waiting on you there"}${c.run ? `, and ${n2w(c.run)} ${c.run === 1 ? "job is" : "jobs are"} moving` : ""}.`
       + `${top ? ` The one to look at is ${qt(top.t)}.` : ""}`;
     // the numbers: each lane's first three, as they stand
     const nums = lanes.map((li) => [0, 1, 2].map((r) => KPI(li, r)).map(([k, v, p]) => `${k} ${v}${p ? ` (${p})` : ""}`).join(", "));

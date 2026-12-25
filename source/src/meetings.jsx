@@ -877,6 +877,17 @@ const clockOf = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${((
 export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + offset);
   return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
     past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [], mine: yourTasks(e, true), wk: e.m.weeks[0], m: e.m })) }; };
+// "What's my next meeting?", "When's board prep?": from the calendar, desktop and phone (overnight, Dec 25: neither could say)
+export function meetingSaid(raw) { const t = ` ${String(raw || "").toLowerCase().replace(/[’']/g, "").replace(/[?.!,]/g, " ")} `, on = (off, e) => `${off === 0 ? "today" : off === 1 ? "tomorrow" : ((d) => `${DAY[d.getDay()]}, ${md(d)}`)(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + off))} at ${e.at}`;
+  if (/ (book|schedule|set up|move|cancel|tell|ask|remind) /.test(t)) return null;
+  const first = (ok) => { for (let off = 0; off < 70; off++) { const e = dayAgenda(off).items.find((x) => !x.past && ok(x)); if (e) return [off, e]; } return null; };
+  // "What did I miss?", "Catch me up": the last meeting you were in and what it left with you, in the recap's own words
+  if (/ (what did i miss|catch me up|what happened yesterday|while i was (out|away|off)) /.test(t)) { const e = dayAgenda(-1).items.find((x) => x.wk && x.wk.recap); return e ? { topic: "Yesterday", text: `Yesterday’s big one was ${e.t}. ${e.wk.recap}` } : null; }
+  if (/ (next|upcoming|first) (meeting|call) | meetings? (do i have|left|today|tomorrow|coming up) | any (more )?meetings | (on|left on) my calendar /.test(t)) { const n = first(() => true), today = dayAgenda(0).items, done = today.filter((x) => x.past); if (!n) return null;
+    const [off, e] = n; return { topic: "Your meetings", text: `${off && done.length ? `You’re done for today. Next is ${e.t}, ` : `${e.t}, `}${on(off, e)}.` }; }
+  if (!/ (whens?|what time|what day) /.test(t)) return null;
+  const m = MEETINGS.find((x) => t.includes(` ${x.t.toLowerCase()} `)) || MEETINGS.find((x) => (ALIAS[x.k] || []).some((a) => t.includes(` ${a} `)) && / (meeting|sync|call|review|prep|standup|check in|1 1|one on one) /.test(t)); if (!m) return null;
+  const n = first((x) => x.m.k === m.k); return n ? { topic: m.t, text: `${m.t} is ${on(n[0], n[1])}.` } : null; }
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // Your Day's title: the day in two counts, what needs you and today's meetings ("Your Day: 5 tasks and 1 meeting"). n is the
 // count of what needs you (null when the seat has no such list)

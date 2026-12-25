@@ -579,7 +579,7 @@ const SX = [0.32, 0.72, 0, 1];
 const DOC = { cur: null }; // the file that's open now and its controls
 function useDocCtl(f, c) { useEffect(() => { DOC.cur = { f, doc: FILE_OF(f.k), ...c }; return () => { if (DOC.cur && DOC.cur.f.k === f.k) DOC.cur = null; }; }); }
 const WORDS = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|open|show|deck|doc|file|report|plan|slides?)$/.test(w));
-function fileNamed(q) { const ws = WORDS(q); if (!ws.length) return null; let best = null, bs = 0;
+export function fileNamed(q) { const ws = WORDS(q); if (!ws.length) return null; let best = null, bs = 0;
   for (const x of FILES) { const t = WORDS(`${x.t} ${x.kind} ${x.dept}`), s = ws.filter((w) => t.some((y) => y.startsWith(w) || w.startsWith(y))).length + (/deck/.test(q) && x.slides ? 0.5 : 0) + (/report/.test(q) && x.kind === "Report" ? 0.5 : 0);
     if (s > bs) { bs = s; best = x; } } return bs >= 1 ? best : null; }
 const said = (raw, n) => (String(raw).match(/(?:\b(?:to|say|says|that says)\b|:)\s*["“]?(.+?)["”]?\.?$/i) || [null, n])[1].trim();

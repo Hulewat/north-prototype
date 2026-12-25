@@ -493,6 +493,7 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   stands ([`asks.jsx` · `noteOn`](source/src/asks.jsx)); in the product, from your data. With nothing to go on the card is empty and North asks what to say.
 - **Asked for a number by name,** North answers with it (`chat.jsx` `numberSaid`), and asked what one means, with its definition and where it stands (`meaning`).
   "Is Sam moving back?" is answered from the decision itself on both surfaces (`goals.jsx` `standing`).
+  "What's my next meeting?", "When's board prep?" and "What did I miss?" come from the calendar (`meetings.jsx` `meetingSaid`); how a person is doing says what they're waiting on you for first.
 - **Both apostrophes.** iPhones type the curly one. Every pattern that reads what people write takes ' and ’; typed text becomes the curly one as you type (`lib.js` `smartType`), a voice or a
   paste as it's sent (`curl`), and searches match either.
 - **Say the verb, North brings the rest.** Anything you ask North to do fills its own gaps from context and asks only what it can't

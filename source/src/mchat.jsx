@@ -8,7 +8,7 @@ import { speak, hush } from "./voice.jsx";
 import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, titleOf, actLine, keepTask, dueLabel, CardEnter } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
-import { dayAgenda, NOW_MIN, meetingPrep } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, meetingPrep, meetingSaid } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { C, SERIES, figFor, keepDates, curl } from "./lib.js";
 import { T } from "./mtune.js";
@@ -20,7 +20,7 @@ import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { Toggle } from "./settings.jsx";
-import { showFile, DeckCard } from "./files.jsx";
+import { showFile, DeckCard, fileNamed } from "./files.jsx";
 import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedeck.js";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
@@ -1254,6 +1254,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
   if (m.report) return <NorthLine m={m}><ReportCard items={m.report} /></NorthLine>;
   if (m.meet) return <NorthLine m={m}>{m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null} onSent={(r) => { m.sent = r; if (m.meet.kind === "msg") m.conv = sendToPeople(m.meet.to, m.meet.text, m.meet.conv && m.meet.conv.key); }}
       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north-m:open-chat", { detail: m.conv })); else dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); }} /> : <MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} />}</NorthLine>;
+  if (m.file1) return <NorthLine m={m}><FileCard f={m.file1} /></NorthLine>;
   if (m.build) return <BuildLine m={m} onStep={onStep} />;
   if (m.says) return <NorthSays m={m} />;
   if (m.huddle) return <Huddle m={m} />;
@@ -1470,6 +1471,11 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, fresh: true, t: r }]); return; } }
     // where a decision stands ("is Sam moving back?") is answered from the decision itself, as on the desktop (goals.jsx standing)
     { const r = !about && chat.kind !== "people" ? standing(q0) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: "Sam back to Outbound" }, { id: id + 0.5, says: true, fresh: true, t: `${r}.` }]); return; } }
+    // "Show me the webinar deck": the file, to open (files.jsx fileNamed, as on the desktop); "How's Sam doing?": who they are, what they run and
+    // what they're waiting on you for (agents-concept.jsx). Neither was understood here (overnight, Dec 25)
+    if (!about && chat.kind !== "people") { const op = /^\s*(?:please\s+)?(?:open|show me|pull up|bring up|find|where(?:['’]?s| is))\s+(?:the |my |our )?(.*\b(?:deck|doc|report|packet|file|slides|one[- ]pager)\b.*)$/i.exec(q0.replace(/[?.!]+$/, "")), f = op && fileNamed(op[1]);
+      const per = !f && /\b(sam|heather|jordan|caleb|lisa|dustin|paul|rick)\b/i.test(q0) && /\b(doing|working on|up to|plate|on track|going)\b/i.test(q0) && !/\b(back|outbound|demo)\b/i.test(q0) && !agentsIn(q0).length && window.__northAgents && window.__northAgents.match ? window.__northAgents.match(q0, [], []) : null;
+      if (f || (per && per.ag === "north" && per.text)) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: f ? f.t : null }, f ? { id: id + 0.5, file1: { k: f.k, kind: f.slides ? "deck" : "report", t: f.t, d: [f.kind, f.dept].filter(Boolean).join(" · ") }, fresh: true, t: "Here it is." } : { id: id + 0.5, says: true, fresh: true, t: per.text }]); return; } }
     // the deck's one question: what you type is read as its answer first (latedeck.js)
     { const r = !about && chat.kind !== "people" ? readOwner(q0, chat.id) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }]); if (r.fill) setTimeout(r.fill, 500);
         setTimeout(() => postLater(chat, { id: id + 0.5, agent: "orin", take: { t: r.text }, next: r.tell || null }), r.fill ? 1100 : 700); return; } }
@@ -1512,7 +1518,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
-    const p0 = (!about && (meaning(q0) || numberSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const p0 = (!about && (meaning(q0) || numberSaid(q0) || meetingSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;

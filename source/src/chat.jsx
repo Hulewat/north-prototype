@@ -5,7 +5,7 @@
 // Answers stream in, then a chart card from the Orin chart set (Figma 733:325166) builds itself, with an action tray
 // and copy / export / share underneath.
 import { Stack } from "./stack.jsx";
-import { NOW_MIN, dayAgenda } from "./meetings.jsx";
+import { NOW_MIN, dayAgenda, meetingSaid } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
@@ -476,7 +476,7 @@ const NUMS = [["ch-net", "Net new ARR", "net new(?: arr)?"], ["ch-gtm", "ARR to 
   .map(([id, t, n]) => [id, t, new RegExp(`^\\W*(?:(?:hey |ok )?north\\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are| many)|where(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\\s*(?:(?:our|the|my|fello['’]?s)\\s+)?(?:${n})(?:\\s+(?:doing|at|now|today|looking|like|this month|right|do we have|are there|have we got))*\\W*$`, "i")]);
 export function numberSaid(q) { const t = String(q || "").trim(), m = t && NUMS.find(([, , re]) => re.test(t));
   if (!m) { // one of Company Health's own numbers, by its name ("What's our demo held rate?" got the win rate): what its square says
-    const w = t.toLowerCase().replace(/[?.!]+$/, "").replace(/^(?:(?:hey |ok )?north\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\s*(?:(?:our|the|my)\s+)?/, "").replace(/\s+(?:doing|at|now|today|looking|this month|right now)$/, "").replace(/^pipeline$/, "pipeline created");
+    const w = t.toLowerCase().replace(/[?.!]+$/, "").replace(/^(?:(?:hey |ok )?north\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\s*(?:(?:our|the|my)\s+)?/, "").replace(/\s+(?:doing|at|now|today|looking|this month|right now)$/, "").replace(/^pipeline$/, "pipeline created").replace(/^churn$/, "downgrade + churn");
     const r = w.length > 5 && LANES.map((l) => [l[0], l[3].find((x) => x[0].toLowerCase() === w && x[1] !== "—")]).filter(([, x]) => x); if (!r || !r.length || /win rate|logos|expansion/.test(w)) return null; // those have a chart of their own
     if (r.length > 1) { const one = ([ln, x]) => { const g = (x[4] || "").match(/^(pace|target|ceiling) (.+)$/); return `${x[1]} in ${ln}${g ? ` against a ${g[2]} ${g[1]}` : ""}`; }, L = r.map(one), N = r[0][1][0];
       return { steps: [`Pulling ${N}`], text: `${N} is ${L.slice(0, -1).join(", ")}, and ${L[L.length - 1]}.`, card: null, topic: N, follow: [] }; }
@@ -485,6 +485,8 @@ export function numberSaid(q) { const t = String(q || "").trim(), m = t && NUMS.
 function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
   { const mn = !quote && (meaning(q) || numberSaid(q)); if (mn) return mn; }
+  if (!quote && /\bwho (owns|runs|leads)\b|\bwho(['’]?s| is) (in charge of|responsible for|the owner)\b/.test(s)) { const la = localAnswer(q); if (la && /\bowns\b/.test(la.text)) return { steps: ["Checking who owns it"], follow: [], noSum: true, ...la, card: null, topic: la.topic || "Who owns what" }; } // "Who owns NRR?" got Jordan's renewals on the desktop
+  { const mt = !quote && meetingSaid(q); if (mt) return { steps: ["Reading your calendar"], card: null, follow: [], noSum: true, ...mt }; }
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
   if (wentWith() && /\bhow(’s|['’]s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back
@@ -526,6 +528,8 @@ export function namedAnswer(q) {
   const d = dealIn(q); if (d) return { text: dealSay(d), card: null, key: null, topic: d.n };
   const t = TEAM_RE.find(([, re]) => re.test(q)); return t && READ[t[0]] ? { text: READ[t[0]], card: null, key: null, topic: t[0] } : null; }
 export function localAnswer(q) {
+  // "who's behind?" is the lanes, on the phone too
+  if (/\bwho(['’]?s| is| are)\b.*\b(behind|off pace|ahead)\b/i.test(q)) return { text: ANSWERS.lanes.text, card: ANSWERS.lanes.card, key: "lanes", topic: ANSWERS.lanes.topic };
   const qs = new Set(words(q).map(stem)); if (!qs.size) return null;
   const score = (t) => { const ws = new Set(words(t).map(stem)); let n = 0; qs.forEach((w) => { if (ws.has(w)) n++; }); return n; };
   // "who owns / runs …": the owners line answers it, before any chart
@@ -533,9 +537,9 @@ export function localAnswer(q) {
     if (hit.length) { const by = {}; hit.forEach(([what, who]) => (by[who] = by[who] || []).push(what)); return { text: Object.entries(by).map(([who, w]) => `${who} owns ${w.join(" and ")}.`).join(" "), card: null, key: null, topic: null }; } }
   { const nm = namedAnswer(q); if (nm) return nm; }
   let best = null, bs = 0;
-  Object.entries(ANSWERS).forEach(([k, a]) => { if (!a || !a.text) return; const sc = score(`${a.topic || ""} ${a.topic || ""} ${a.card ? `${a.card.title} ${a.card.sub || ""}` : ""} ${a.text}`); if (sc > bs) { bs = sc; best = { k, a }; } });
+  Object.entries(ANSWERS).forEach(([k, a]) => { if (!a || !a.text || /^try/.test(k)) return; /* a call you can try is opened by asking for it, never by sharing a word ("How’s Sam doing?" got the plan two weeks on; overnight, Dec 25) */ const sc = score(`${a.topic || ""} ${a.topic || ""} ${a.card ? `${a.card.title} ${a.card.sub || ""}` : ""} ${a.text}`); if (sc > bs) { bs = sc; best = { k, a }; } });
   if (best && bs >= 2) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
-  const facts = northKB().split("\n").flatMap((l) => l.split(/(?<=[.;])\s+(?=[A-Z$])/)).map((t) => [score(t), t]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, t]) => t.replace(/^[A-Z][\w ]+: /, ""));
+  const facts = northKB().split("\n").flatMap((l) => l.split(/(?<=[.;])\s+(?=[A-Z$])/)).map((t) => [score(t), t]).filter(([n]) => n >= Math.min(2, qs.size)) /* one shared word out of several isn't an answer ("Cancel my 10am" got what cancels NRR out) */.sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, t]) => t.replace(/^[A-Z][\w ]+: /, ""));
   if (best && bs === 1 && !facts.length) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
   if (facts.length) return { text: facts.join(" "), card: null, key: null, topic: null };
   return null;
