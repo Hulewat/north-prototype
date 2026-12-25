@@ -110,11 +110,15 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
 - REVIEW.md: walk its rules against the pages changed in the last day. A reading of a few minutes, not the 10-minute screenshot
   review.
 
-## Ideas (up to three a night, never built into main)
+## Ideas (two a night at most, never built into main)
 Seth wants North to be better than the category, not just correct. Each night, take one signature moment or something changed
-that day and run the flow-audit skill's "Expand" lenses on it. Bring at most three ideas, each specific to North (it couldn't ship
+that day and run the flow-audit skill's "Expand" lenses on it. Bring at most two ideas, each specific to North (it couldn't ship
 in another product with the name swapped), each with one picture of where it goes and what the person would see and do. They go
 in the report under "Ideas" for a yes or no; a yes becomes a backlog item for the day.
+Seth, Dec 25: "I love this section, the idea section. I also like how you keep it small because the quality has been good." One good idea beats two. Before one goes in, ask what he'd ask:
+- Would this really be needed? Try the moment with what North does today; if that takes three seconds, drop it (a draft that lit its one guess: the note was two sentences).
+- Can North do it today? It's a web page, not an app: nothing that needs a lock screen, a push or a widget (the call on the lock screen: parked until there's an app).
+- Does its picture explain it with no words? If he has to ask what it is, it isn't ready.
 
 ## 4. Fix at the source
 For each finding:

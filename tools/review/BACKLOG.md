@@ -9,6 +9,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Seth, Dec 25: "right now it's not an app") Settings' "What reaches you" has a Your phone switch ("What needs you, and mentions"), and Connected says "North on your phone". A web page can't promise that. Google Chat is the place that can reach people today. The call on the lock screen is parked until there's an app; a draft that lights its guess is dropped.
 - (Dec 25 overnight) "How's Sam doing?" says New Business is at 92% of pace (its New ARR); Company Health scores the same lane 84. Two true numbers for one lane: say which one it is, or give the lane's score everywhere a lane is asked about.
 - (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
 - (Dec 25 overnight) north-turns' short glides at 1920 and 2560 (a picked conversation, Company Health, Ask North's bar): it was the checker's machine, not North. It has no graphics chip, so one
