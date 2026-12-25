@@ -9,7 +9,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so.
+- (Dec 25 overnight) "How's Sam doing?" says New Business is at 92% of pace (its New ARR); Company Health scores the same lane 84. Two true numbers for one lane: say which one it is, or give the lane's score everywhere a lane is asked about.
 - (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
 - (Dec 25 overnight) north-turns' short glides at 1920 and 2560 (a picked conversation, Company Health, Ask North's bar): it was the checker's machine, not North. It has no graphics chip, so one
   drawn frame at 2560 takes 100 to 180ms and a 240ms glide gets two of them; the page's own scripts are 60ms in all (traced). Painting the conversation ahead of its arrival made it 200ms later and
@@ -113,6 +113,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 25 overnight) RevOps' Data to fix draws "Channels with no spend entered" in salmon, the colour for a target or something live. It marks the one row that's real; nothing on the page says so. Make it purple like the rows above?
+- (Dec 25 overnight) Tonight's branch carries yesterday's three (the deck that comes back with one question, the plan two weeks on, the phone's list that stays open): "ship overnight" ships them together.
 Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
 Answered Dec 23 (closed): More's Teams lose their bare scores; the system Overview's Ask North tile is Chat, without K.
 Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine
