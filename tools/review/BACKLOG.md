@@ -9,6 +9,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- **First on Jan 3 (Seth, Dec 26: "your idea is fine but north can see all").** North can see everything the company has: spend, the books, HubSpot. So "I can't see" is never an answer. Where it says so today: marketing spend and
+  channel cost, cash and runway (`asked.js`), why a number moved (`chat.jsx`, "I can't see what caused it yet"), the phone's fallback "isn't in what I can see yet" (`mchat.jsx`), and RevOps' "Marketing can't see what its money buys"
+  (`teams.jsx`). Each one gets its answer, and Fello's real figures are needed for spend, cash and runway: ask Seth for them, never make them up. The idea itself is a yes in one shape: North writes to a person when the answer is theirs
+  to give (a call, a reason, how it's going), never because the data is missing. Then a check that no answer says "can't see".
 - Dec 26, overnight: with the chat open beside a page at 1024, the page gets too narrow and a button is cut (Company Health, an open number: "Add to Monday sync"). Cause: `@media (min-width: 961px) .content` keeps its 64px gutters and overrides the narrow container's 32px (shell.html, near line 8837). Fix it there, then look at every page beside an open chat at 1024.
 - (Dec 26 overnight) Paul is Product marketing where you message people and on Marketing's page, and the one who funds the hires in the meetings ("Paul can fund four now"). One person, two jobs: pick one, everywhere.
 - (Dec 26 overnight, found tapping every filter) Company Health's three filters change their words and nothing else: Last month, Large Team and Today all show the same 35 numbers, on both. ARR movement's own rule fits: offer only the
@@ -120,7 +124,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 
 ## Needs Seth
 - (Dec 26 overnight) Settings promises what a web page can't do: "What reaches you" has a Your phone switch, and Connected says "North on your phone, Your iPhone, signed in Oct 20". Proposed: take both out, and let Google Chat
-  carry what needs you ("What needs you, and mentions") until there's an app. (picture in the morning report)
+  carry what needs you ("What needs you, and mentions") until there's an app. (picture in the morning report; not answered with the Dec 26 ship, so it's left as it is: ask again Jan 3)
 Answered Dec 25 (closed, live in v58): at risk and behind are berry in Q4 renewals and the Q4 pipeline report.
 Answered Dec 25 (closed, live in v57): RevOps' Data to fix is all purple; the deck with one question, the plan two weeks on and the phone's open list ship.
 Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
