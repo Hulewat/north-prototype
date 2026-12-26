@@ -16,6 +16,7 @@ const KIT = () => {
   const R = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
   const norm = (s) => (s || "").replace(/\s+/g, " ").trim().replace(/[’‘]/g, "'");
   const leaf = (t) => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().width > 0).filter((e) => { const s = norm(e.textContent); return s === norm(t) || (s.startsWith(norm(t)) && s.length < t.length + 2); }).pop();
+  const inn = (w, t) => [...document.querySelectorAll(`${w} *`)].filter((e) => e.getBoundingClientRect().width > 0 && norm(e.textContent).startsWith(norm(t))).sort((a, b) => a.textContent.length - b.textContent.length)[0];
   const pre = (t) => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().width > 0 && norm(e.textContent).startsWith(norm(t))).sort((a, b) => a.textContent.length - b.textContent.length)[0];
   const row = (t, minW = 300) => { let e = leaf(t) || pre(t); while (e && e.parentElement && e.getBoundingClientRect().width < minW) e = e.parentElement; return e; };
   const up = (e, ok) => { while (e && e.parentElement && !ok(e)) e = e.parentElement; return e; }; // the nearest ancestor that passes
@@ -28,7 +29,7 @@ const KIT = () => {
     let st = document.getElementById("capx-st"); if (!st) { st = document.createElement("style"); st.id = "capx-st"; document.head.append(st); }
     st.textContent = "html.capx,html.capx body{background:transparent!important}html.capx *{visibility:hidden!important}html.capx [data-capx],html.capx [data-capx] *{visibility:visible!important}html.capx clipPath,html.capx clipPath *{visibility:visible!important}";
     return U([...document.querySelectorAll("[data-capx]")].map(R)); };
-  window.K = { R, leaf, pre, row, up, solid, U, pad, style, lift, $: (s) => document.querySelector(s), $$: (s) => [...document.querySelectorAll(s)] };
+  window.K = { R, leaf, pre, inn, row, up, solid, U, pad, style, lift, $: (s) => document.querySelector(s), $$: (s) => [...document.querySelectorAll(s)] };
 };
 
 // ---------- the rules. at: where; go: what to do there first; show: the element(s) the picture is (an expression run in the page with K);
@@ -79,7 +80,7 @@ const RULES = [
   { k: "say-the-verb-north-brings-the-rest:0", at: "your-day", go: ask("Book 30 minutes with Sam about this"), show: MTC, marks: `[K.R(K.pre("Today · 12")), K.R(K.row("Sam", 600))].map((x) => ({ ...K.pad(x, 5, 3), kind: "box" }))` },
   { k: "say-the-verb-north-brings-the-rest:1", at: "your-day", go: ask("Book 30 minutes"), show: MTC, marks: `[${mk(`K.pre("Who should be there")`, 5, 3)}]` },
   { k: "say-the-verb-north-brings-the-rest:2", at: "dept-sales", go: salesSend, show: SEND, marks: `[${mk(`K.leaf("Sam and Caleb")`, 5, 3)}]` },
-  { k: "say-the-verb-north-brings-the-rest:3", at: "your-day", go: async (p) => { await ask("Remind me to check Felix on Friday")(p); await p.waitForTimeout(1200); }, show: `[K.solid(K.pre("Remind me to check Felix on Friday")), K.pre("Added to your tasks")]`, marks: `[${mk(`K.pre("Added to your tasks")`, 5, 3)}]` },
+  { k: "say-the-verb-north-brings-the-rest:3", at: "your-day", go: async (p) => { await ask("Remind me to check Felix on Friday")(p); await p.waitForTimeout(1200); }, show: `[K.solid(K.inn(".chat-shell .chat-list", "Remind me to check Felix on Friday")), K.pre("Added to your tasks")]` /* the bubble, not the sidebar's row of the same words */, marks: `[${mk(`K.pre("Added to your tasks")`, 5, 3)}]` },
   { k: "say-the-verb-north-brings-the-rest:4", at: "your-day", go: async (p) => { await ask("Book 30 minutes with Sam about this")(p); await p.locator(".mtc-go").click(); await p.waitForTimeout(450); }, show: MTC, marks: `[{ ...K.R(K.$(".mtc-go")), kind: "box" }]` },
   { k: "desktop-is-not-the-phone-the-other-way-round-too:0", single: "desk-doc", noPair: "phone-in-modal" },
   { k: "desktop-is-not-the-phone-the-other-way-round-too:1", single: "desk-doc" },

@@ -299,8 +299,8 @@
  "say-the-verb-north-brings-the-rest:3": {
   "marks": [
    {
-    "x": 445,
-    "y": 174,
+    "x": -3,
+    "y": 86,
     "w": 770,
     "h": 30,
     "kind": "box"
@@ -308,8 +308,8 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 1440,
-  "h": 900
+  "w": 764,
+  "h": 115
  },
  "say-the-verb-north-brings-the-rest:4": {
   "marks": [
