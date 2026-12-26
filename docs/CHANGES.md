@@ -6,7 +6,7 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **994 changes** (merges aside): 218 up to the Dec 2 handoff and 777 since. 634 of them are in the
+Since Nov 18, main has taken **1005 changes** (merges aside): 217 up to the Dec 2 handoff and 788 since. 637 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
 **Dec 26, 2026**.
 
@@ -23,9 +23,9 @@ These four pages are written from git history by `tools/review/changes.mjs`, so 
 | Page | What's in it |
 |---|---|
 | [`changes/DAYS.md`](changes/DAYS.md) | Every change, day by day from Nov 18 to today. Each line says what the change touched (product, rules, spec, design system, checks), and each day says what was published. |
-| [`changes/RULES.md`](changes/RULES.md) | Every rule in DESIGN-RULES.md (229), with when it came in and when it last changed. Every change to the rules and to HANDOFF.md, with the sections it touched. |
+| [`changes/RULES.md`](changes/RULES.md) | Every rule in DESIGN-RULES.md (282), with when it came in and when it last changed. Every change to the rules and to HANDOFF.md, with the sections it touched. |
 | [`changes/COMPONENTS.md`](changes/COMPONENTS.md) | Every component the design system shows (43), where it lives in the code, and every change to it, with the Dec 2 handoff marked. Then every source file, ranked by how much it changed. |
-| [`changes/TOKENS.md`](changes/TOKENS.md) | Every token (103), with its value and each change (was → now). Every timing (153) and its changes. |
+| [`changes/TOKENS.md`](changes/TOKENS.md) | Every token (107), with its value and each change (was → now). Every timing (177) and its changes. |
 
 GitHub has no tags for this repo, so use these hashes:
 
