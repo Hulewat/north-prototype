@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`09318a2`](https://github.com/Hulewat/north-prototype/commit/09318a22710f6329e388e01bc875d237c72cbfb9). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`78ca6c8`](https://github.com/Hulewat/north-prototype/commit/78ca6c8d3e32c6075b1638e687daa9dc928c0e7f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -46,6 +46,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Content padding: 64 at 961 and up, where the page's content keeps 1247 at most and sits centred; 32 under 960. | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) |
 | The greeting's left edge (x265). Left-aligned blocks line up on it. | Dec 3 | Dec 3 · [`c13de1c`](https://github.com/Hulewat/north-prototype/commit/c13de1c3269519c97168bdf081b5997045370640) |
 | The gap below a pane matches the gap above it. | Dec 3 | Dec 3 · [`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2) |
+| A page moves up and down, never sideways (overnight, Dec 26): a band that runs to the panel's edge stops there (`--cx`, `--pg-r`, `--gut`), never… | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
 
 ### Hierarchy: the foundation
 
@@ -280,6 +281,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | A line under a field always leads to the fix (Seth: "Did you mean heather@gmail.com? Yeah I did, but I have no way of updating it"). When North can… | Dec 14 | Dec 14 · [`90326f6`](https://github.com/Hulewat/north-prototype/commit/90326f65160cdc864604bdc500671a11b907ecb7) |
 | A problem is one line under the box in `--alert`, said plainly ("That's already on the list."), and clears as you type. | Dec 14 | Dec 14 · [`6d5ac96`](https://github.com/Hulewat/north-prototype/commit/6d5ac965b5552607d77bbc95904711b9b348740f) |
 | A form inside a page grows in place where its result will land (the deal page's "Add someone at Coastline" opens under Their side and the person… | Dec 14 | Dec 14 · [`ad69f6c`](https://github.com/Hulewat/north-prototype/commit/ad69f6cd8990905474c79dfc513081b70f9cf458) |
+| **What you're about to send shows whole** (overnight, Dec 26). A message, a note or an email box is as tall as its words, on both, and Enter breaks a line… | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
 
 ### Overrides
 
@@ -333,6 +335,9 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **Plain writing** Paragraphs first. Headings only when there are three or more real parts, bullets only for things that are a list, bold… | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
 | **A number asked by its name gets that number** (overnight, Dec 25). "What's our NRR?" is answered with NRR, how it stands and what's driving it; "What does NRR mean?"… | Dec 25 | Dec 25 · [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) |
 | **A note to someone is written to them** (overnight, Dec 25), from where the account or the team stands today, with one ask. With nothing to go on, North asks… | Dec 25 | Dec 25 · [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) |
+| **It answers what you asked, about what you asked** (overnight, Dec 26). Sixty-odd things a CEO really asks ("What's closing this week?", "Who's my best rep?", "How do we… | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
+| **A question to North never lands in front of people** (overnight, Dec 26). With no conversation picked, asking starts one of its own. "Ask North why" on a page just opened… | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
+| **Two paragraphs look like two** (overnight, Dec 26). The gap between them is a line, on both. lint 95. | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
 | **What you type is understood however your keyboard writes it** (overnight, Dec 25). An iPhone turns ' into ’. Every pattern that reads what people write takes both, and North's own… | Dec 25 | Dec 25 · [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) |
 | **Under every answer, the same row** the main button on the left, the icons on the right. No suggested questions, no words between the icons. | Dec 23 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) |
 
@@ -359,6 +364,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **A level you hold has no pace dot** (overnight, Dec 25). NRR at 100% is due every day, not 30% of the way by day 28. The dot is for goals that add up over… | Dec 25 | Dec 25 · [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) |
 | **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour. | Dec 24 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) |
 | **On the phone, what you opened stays open until you close it** (Seth, Dec 24: "it shouldn't close unless you close it"). Picking a scenario changes the chart and leaves the choices… | Dec 24 | Dec 24 · [`9a8c922`](https://github.com/Hulewat/north-prototype/commit/9a8c922c2d3834674795a406fe2696687ae8c33f) |
+| **A chart is drawn at its card's width, never shrunk to fit it** (overnight, Dec 26). Four of the charts in answers were the desktop's 723-wide drawing squeezed into a phone, so their… | Dec 26 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) |
 | **The chart holds still** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
 
 ### A list beside a chart says how it relates, and adds up
@@ -459,6 +465,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 26 | [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge | Anchors; Fields; How North answers; Picking a chart | +12 −0 |
 | Dec 25 | [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a) | RevOps' Data to fix is one purple: salmon is only ever a target (Seth, Dec 25) | Color roles (data and status; words take the hierarchy's roles) | +1 −1 |
 | Dec 25 | [`2154f3a`](https://github.com/Hulewat/north-prototype/commit/2154f3a7dcf221d49ad8cc9718d14b5059a14e61) | Overnight refresh with films: every card, picture and film from tonight's build; five rule pictures that had gone old taken from where the thing lives now | A list beside a chart says how it relates, and adds up | +1 −1 |
 | Dec 25 | [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) | 687 style rules nothing could wear are gone, every other rule the same and in order; rules, spec, lessons and backlog for tonight | How North answers; Picking a chart | +8 −1 |
@@ -629,7 +636,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
 | 6. Pages (desktop) | Nov 18 | Dec 25 · [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
-| 8. The details | Nov 18 | Dec 23 · [`efde171`](https://github.com/Hulewat/north-prototype/commit/efde17163c0f96f2f87f7b2365da6f2a4519c1cf) | changed |
+| 8. The details | Nov 18 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 10. The rules as checks | Nov 18 | Dec 25 · [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) | changed |
 | 11. Checklist | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -638,6 +645,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 26 | [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge | 8. The details | +7 −0 |
 | Dec 25 | [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008) | On the phone too, a number asked by its name brings its own chart | 6. Pages (desktop) | +1 −0 |
 | Dec 25 | [`121ff66`](https://github.com/Hulewat/north-prototype/commit/121ff666bf56a16da5b088c3a99738210ef6fb6c) | North answers for the calendar, a person, a file and an owner by name, on both; a call you can try answers only when it's asked for; lint 93 | 6. Pages (desktop) | +1 −0 |
 | Dec 25 | [`ff4adf2`](https://github.com/Hulewat/north-prototype/commit/ff4adf2e35a65f02ec8c31f2d3d271b4b24c4264) | 687 style rules nothing could wear are gone, every other rule the same and in order; rules, spec, lessons and backlog for tonight | 6. Pages (desktop); 10. The rules as checks | +7 −0 |

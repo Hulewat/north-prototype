@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`09318a2`](https://github.com/Hulewat/north-prototype/commit/09318a22710f6329e388e01bc875d237c72cbfb9). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`78ca6c8`](https://github.com/Hulewat/north-prototype/commit/78ca6c8d3e32c6075b1638e687daa9dc928c0e7f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 994 changes over 24 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 999 changes over 25 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Fri Dec 25, 2026](#fri-dec-25-2026) | 21 | 11 | 5 |
+| [Sat Dec 26, 2026](#sat-dec-26-2026) | 3 | 3 | 1 |
+| [Fri Dec 25, 2026](#fri-dec-25-2026) | 23 | 11 | 5 |
 | [Thu Dec 24, 2026](#thu-dec-24-2026) | 13 | 7 | 5 |
 | [Wed Dec 23, 2026](#wed-dec-23-2026) | 54 | 32 | 13 |
 | [Tue Dec 22, 2026](#tue-dec-22-2026) | 39 | 24 | 12 |
@@ -31,9 +32,17 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Sat Dec 26, 2026
+
+3 changes.
+
+- [`449ec74`](https://github.com/Hulewat/north-prototype/commit/449ec74ec72ed70b31c4dd36f9d8273743ef2b9f) **product**, **checks** · Overnight Dec 26 (work in progress): North answers what a CEO asks, never posts your question to four people, charts at their real width, pages stay put
+- [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) **product**, **rules**, **spec**, **checks**, **docs**, **build** · Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge
+- [`78ca6c8`](https://github.com/Hulewat/north-prototype/commit/78ca6c8d3e32c6075b1638e687daa9dc928c0e7f) **product**, **checks**, **build** · Overnight Dec 26: the build, and North says I
+
 ## Fri Dec 25, 2026
 
-21 changes.
+23 changes.
 
 - [`3208c16`](https://github.com/Hulewat/north-prototype/commit/3208c16fb3c51c7cbe447e70077faea811c5b07c) **build** · Built from the merged source
 - [`1aa8af5`](https://github.com/Hulewat/north-prototype/commit/1aa8af57023a942b072cb4cf0991ca8c28d1254e) **product** · The phone says where a decision stands, from the decision itself, as the desktop does
@@ -56,6 +65,8 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`dbabba9`](https://github.com/Hulewat/north-prototype/commit/dbabba9b2fd973c6ca31cba6a19d6af8aa96f0fd) **design system** · Published: v57 / North, taken apart 166
 - [`397e5e4`](https://github.com/Hulewat/north-prototype/commit/397e5e44407b69c29a889bf6975ce7d2ad8a4be1) **checks** · Published: v57 / North, taken apart 167, and the K film's strips that were never live
 - [`09318a2`](https://github.com/Hulewat/north-prototype/commit/09318a22710f6329e388e01bc875d237c72cbfb9) **product**, **design system**, **checks**, **docs**, **build** · Behind and at risk are berry everywhere: Q4 renewals, and the Q4 pipeline report's rings (Seth, Dec 25); lint 94 holds it
+- [`f8ed52f`](https://github.com/Hulewat/north-prototype/commit/f8ed52f57d0988de7057b96af03e7f6ac180a2c6) **docs** · Change lists
+- [`36aa9a5`](https://github.com/Hulewat/north-prototype/commit/36aa9a5a9c26be4dc55e2e06bcafd9a329c00749) **design system** · Published: v58 / North, taken apart 168
 
 ## Thu Dec 24, 2026
 
