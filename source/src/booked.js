@@ -7,7 +7,7 @@ export const onBooked = (f) => { subs.add(f); return () => subs.delete(f); };
 export const bookedChanged = () => subs.forEach((f) => f());
 export const STEP_MS = 2600;
 export const workOf = (x) => { if (!x || !x.t0) return null; const ppl = x.names || [], n = Math.max(0, Math.floor((Date.now() - x.t0) / STEP_MS));
-  const steps = [ppl.length === 0 ? "Checking your calendar" : ppl.length === 1 ? `Checking ${ppl[0]}'s calendar` : ppl.length === 2 ? `Checking ${ppl[0]} and ${ppl[1]}'s calendars` : `Checking ${ppl.length} calendars`,
+  const steps = [ppl.length === 0 ? "Checking your calendar" : ppl.length === 1 ? `Checking ${ppl[0]}’s calendar` : ppl.length === 2 ? `Checking ${ppl[0]} and ${ppl[1]}’s calendars` : `Checking ${ppl.length} calendars`,
     ppl.length ? "Sending the invites" : "Holding the time", x.about ? `Writing the agenda from ${x.about}` : "Writing the agenda"];
   return n < steps.length ? steps[n] : null; };
 export const busy = () => BOOKED.some((x) => workOf(x)) || (typeof TASKS !== "undefined" && TASKS.some((x) => stepOf(x)));

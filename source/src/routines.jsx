@@ -519,7 +519,7 @@ export function RoutineSet({ id, full, cur, onRun }) {
             <div><dt>Starts</dt><dd>{cap(r.when)}</dd></div>
             {own && <div><dt>You see</dt><dd>{r.sees}</dd></div>}
             {r.shared && <motion.div initial={r.shared.since === "Just now" ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} transition={SETTLE}>
-              <dt>Shared</dt><dd>{own ? `With ${r.shared.team}${r.shared.since === "Just now" ? " just now" : ` since ${r.shared.since}`}. ${r.shared.users ? `${spread(r)}.` : "It reaches them as an offer, theirs to take."}` : `${ownerName(r)}'s, shared with ${r.shared.team} on ${r.shared.since}. ${spread(r)}.`}</dd></motion.div>}
+              <dt>Shared</dt><dd>{own ? `With ${r.shared.team}${r.shared.since === "Just now" ? " just now" : ` since ${r.shared.since}`}. ${r.shared.users ? `${spread(r)}.` : "It reaches them as an offer, theirs to take."}` : `${ownerName(r)}’s, shared with ${r.shared.team} on ${r.shared.since}. ${spread(r)}.`}</dd></motion.div>}
             <div><dt>Looks at</dt><dd>{!r.checks.length ? <span className="rx-none">Nothing yet. Edit to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
           </dl></>}
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></>

@@ -29,7 +29,7 @@ const AG = {
 };
 const IDS = ["riley", "orin", "fia", "calvin", "marco"];
 const REAL = [
-  { id: "brightwater", n: "Brightwater Realty", city: "", agents: 14, arr: 24, stage: 3, close: "Oct 22", touch: "Today", real: true, champ: ["", ""], threats: [] },
+  { id: "brightwater", n: "Brightwater Realty", city: "", agents: 41, arr: 24, stage: 3, close: "Oct 22", touch: "Today", real: true, champ: ["", ""], threats: [] },
   { id: "northgate", n: "Northgate Homes", city: "", agents: 20, arr: 16.2, stage: 3, close: "Oct 11", touch: "Yesterday", real: true, champ: ["", ""], threats: [] },
 ];
 // the buildings in the photograph (image px): where it is (an ellipse round it), its roof, its door on the courtyard

@@ -36,6 +36,8 @@ past us; tonight closes the kind, not the one instance he saw. tools/review/LESS
 
 ## 1c. The phone, as if Seth had just said "make it mobile view"
 Every night the whole phone is walked as if he'd just asked for it, so that the day he does, it is ready.
+- Tap everything once: `TAPS_SHOTS=<folder> node tools/review/taps.js phone` (about 20 minutes) and `desk` (about 16), then look at its pictures yourself, a dozen to a
+  sheet. It finds dead taps, covered controls and page errors; your eyes find the rest (Dec 26: "Ask North why" posting to four people).
 - Parity: for every desktop page and everything it opens (each tile, tab, lens, row, menu, filter, date range), the phone can do the
   same thing, built for the phone (DESIGN-RULES "Phone"). Something desktop can do and the phone can't is a finding, fixed if
   it's plumbing, "Needs Seth" if it's a design call.

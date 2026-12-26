@@ -4,7 +4,7 @@
 // about, who owns that, everyone's calendars), and asks only what it can't guess, inline. A meeting reaches other people, so it
 // shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
-import { GrowField } from "./grow.jsx";
+import { GrowField, LetterField } from "./grow.jsx";
 import { keepDates } from "./lib.js";
 import { DEALS } from "./deals.js"; import { LANES } from "./health.jsx"; // what a note about them is written from
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -673,8 +673,17 @@ export function readTask(q, ctx = THIS) {
 // ---- messages: "tell Lisa it's approved", "let Heather know the plan's signed". North writes it out in full from what you
 // said and what's in front of you, and sends it where you already talk with them (else a new conversation)
 export const PEOPLE_CONVS = [["q1", "Q1 webinar for brokerages", ["heather", "jordan"]], ["deck", "Q1 webinar deck", ["paul", "jordan"]]];
+// "ask Paul what our runway is", "remind Heather to send the plan", "check with Jordan if he can join Thursday": the question, put to them. It used to come
+// back as something North doesn't have (overnight, Dec 26)
+const ASKS = /^(?:(?:please|can you|could you)\s+)?(?:ask|remind|check with|find out from|nudge|chase)\s+((?:\w+)(?:(?:,\s*|\s+and\s+)\w+)*)\s+(to|for|if|whether|what|when|where|why|how|who|which|about|on)\b\s*(.*)$/i;
+const askThem = (w, rest, rem) => { const y = (t) => t.replace(/\b(he|she|they)(['’]s| is| are|['’]re)\b/gi, "you’re").replace(/\b(he|she|they) has\b/gi, "you have").replace(/\b(he|she|they)\b/gi, "you").replace(/\b(his|her|their)\b/gi, "your"), t = y(rest); w = w.toLowerCase();
+  if (w === "to") return rem ? `A reminder to ${t}.` : `Can you ${t}?`; if (w === "for") return `Can you send me ${t}?`;
+  const can = /^(?:if|whether)$/.test(w) && /^you (can|could|will)\s+(.+)$/i.exec(t); return can ? `Can you ${can[2]}?` : `Can you tell me ${w} ${t}?`; };
 export function readMessage(q, ctx = THIS) {
-  const raw = String((q && q.text) || q || "").trim(); if (!raw || /\?$/.test(raw)) return null; const me = getWho();
+  const raw = String((q && q.text) || q || "").trim(); if (!raw) return null; const me = getWho();
+  { const a = ASKS.exec(raw.replace(/[.!?]+$/, "")), ok = a && a[1].toLowerCase().split(/,\s*|\s+and\s+/).filter((k) => NAMES[k] && k !== me); if (a && ok.length && (a[3] || "").trim()) { if (/^(about|on)$/i.test(a[2])) return readMessage(`Draft a note to ${a[1]} about ${a[3]}`, ctx);
+      const conv = PEOPLE_CONVS.find(([, , ppl]) => ppl.length === ok.length && ok.every((k) => ppl.includes(k))); return { kind: "msg", to: ok, text: askThem(a[2], a[3], /remind/i.test(raw)), conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: null }; } }
+  if (/\?$/.test(raw)) return null;
   // "draft a note to Jordan about Brightline", "write Paul a message about the deck": a note to someone, never the standing draft for Monday (overnight, Dec 25)
   const PPL = "((?:\\w+)(?:(?:,\\s*|\\s+and\\s+)\\w+)*)", NOTE = "(?:(?:a |an |the )?(?:quick |short )?(?:note|message|email|line|text|something))", ON = "(?:\\s+(about|on|saying(?: that)?|that)\\s+(.+))?$", GO = "^(?:please\\s+|can you\\s+)?(?:draft|write|send|make|put together)\\s+(?:me\\s+)?";
   const n = raw.replace(/[.!]+$/, "").match(new RegExp(`${GO}${NOTE}\\s+(?:to|for)\\s+${PPL}${ON}`, "i")) || raw.replace(/[.!]+$/, "").match(new RegExp(`${GO}${PPL}\\s+${NOTE}${ON}`, "i"));
@@ -755,7 +764,7 @@ export function SendCard({ init, sent: s0 = null, onSent, onSee, onClose }) {
         <div className="mtc-to">{to.map((k) => <Av key={k} k={k} size={28} />)}<b>{task ? `For ${names}` : `To ${names}`}</b></div>
         {lock ? <p className="mtc-body">{task ? d.what : d.text}</p>
           : task ? <GrowField className="mtc-t mtc-what" value={d.what} aria-label="The task" onChange={(e) => setD({ ...d, what: e.target.value })} />
-          : <textarea className="mtc-body mtc-ed" value={d.text} rows={3} placeholder="Say it your way…" aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
+          : <LetterField className="mtc-body mtc-ed" value={d.text} rows={3} placeholder="Say it your way…" aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
         {task ? <>
           <button type="button" className="mtc-when" aria-expanded={pick} disabled={lock} onClick={() => setPick(!pick)}><b>Due {dueLabel(d.due, d.who)}</b>{d.due.why && !lock && <span>{d.due.why}</span>}</button>
           <AnimatePresence initial={false}>{pick && !lock && <motion.div key="pk" className="mtc-pick" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>

@@ -26,6 +26,7 @@ import { C, figFor } from "./lib.js";
 import { MotionCtx } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { useHierarchy } from "./hz.js";
+import { LetterField } from "./grow.jsx";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], SHOW = 5;
 export const TEAMS_M = ["Sales", "Marketing", "Onboarding", "Customer Value", "RevOps", "Product & Eng"];
@@ -113,7 +114,7 @@ function Deck({ i }) {
             <span className="mtm-rt"><b>{nm(s.k)}</b><small>{s.means}</small></span><em className={!s.seen && !told ? "is-hot" : ""}>{s.seen || (told ? "Told" : "Not seen")}</em></div></li>)}</ul>
           <AnimatePresence initial={false}>{draft != null && <motion.div key="d" className="mtm-send" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.36, ease: EASE }}>
             <div className="mtm-send-in"><p className="mtm-to"><span>To</span><Face k="sam" size={20} /><Face k="caleb" size={20} /><b>Sam and Caleb</b></p>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} aria-label="Message to the team" />
+              <LetterField value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} aria-label="Message to the team" />
               <div className="mtm-btns"><button type="button" className="mtm-go" onClick={() => { setDraft(null); setTold(true); dispatchEvent(new CustomEvent("north:toast", { detail: "Sent to Sam and Caleb" })); }}>Send</button>
                 <button type="button" className="mtm-not" onClick={() => setDraft(null)}>Not now</button></div></div></motion.div>}</AnimatePresence>
         </div>

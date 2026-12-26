@@ -9,10 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 26 overnight) Questions still answered with the nearest thing, or nothing: "Who are our biggest customers?" (there's no list of customers by size to answer from), "How many brokerages use Felix?", "How's hiring going?" (only the AEs), "Draft an agenda for my 1:1 with Sam" (gets Monday's draft), "How much will we close in Q4?". Give each an answer or an honest line, and add it to `BANK`.
+- (Dec 26 overnight) taps.js finds a control's dead tap, not a wrong one: it can't tell that a question went to the wrong place. Read its pictures (`TAPS_SHOTS`) by eye; a night of only running it would have missed the worst find.
 - (Dec 25 ship) Seven of the K film's strips (img/films/kask/pointer-s*, scene-s1 to s3) had never been live in "North, taken apart": a publish sends what changed since the last one, so a file missed once stays missed. Sent with v57. Make the ship compare every live file with ours at the end (the Artifact listing's hashes against design-system/case), as this one did.
-- (Seth, Dec 25: "right now it's not an app") Settings' "What reaches you" has a Your phone switch ("What needs you, and mentions"), and Connected says "North on your phone". A web page can't promise that. Google Chat is the place that can reach people today. The call on the lock screen is parked until there's an app; a draft that lights its guess is dropped.
-- (Dec 25 overnight) "How's Sam doing?" says New Business is at 92% of pace (its New ARR); Company Health scores the same lane 84. Two true numbers for one lane: say which one it is, or give the lane's score everywhere a lane is asked about.
-- (Dec 25 overnight) Notes to people are written from accounts and lanes only. A file ("about the webinar deck") or a meeting gets an empty card and a question. Write those from the file's own state.
 - (Dec 25 overnight) north-turns' short glides at 1920 and 2560 (a picked conversation, Company Health, Ask North's bar): it was the checker's machine, not North. It has no graphics chip, so one
   drawn frame at 2560 takes 100 to 180ms and a 240ms glide gets two of them; the page's own scripts are 60ms in all (traced). Painting the conversation ahead of its arrival made it 200ms later and
   changed nothing (tried, reverted). The check measures that cost at each width now and says what it can't judge. The older items below about 2560 (6 to 8px snaps, late starts, long first frames) are
@@ -115,6 +114,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 26 overnight) Settings promises what a web page can't do: "What reaches you" has a Your phone switch, and Connected says "North on your phone, Your iPhone, signed in Oct 20". Proposed: take both out, and let Google Chat
+  carry what needs you ("What needs you, and mentions") until there's an app. (picture in the morning report)
 Answered Dec 25 (closed, live in v58): at risk and behind are berry in Q4 renewals and the Q4 pipeline report.
 Answered Dec 25 (closed, live in v57): RevOps' Data to fix is all purple; the deck with one question, the plan two weeks on and the phone's open list ship.
 Answered Dec 24 (closed, live in v56): ARR's bars start at $0; By channel is one measure; ahead is teal on the team pages.
@@ -212,6 +213,10 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- Dec 26: a question to North never joins the last conversation in the list (it was posting to four people); all 35 "Ask North why" and about 75 real questions answered about what was asked, on both
+  (asked.js); a meeting moved or cancelled by asking; a note about a file or a meeting; "How's Sam doing?" gives the lane's score everywhere; four charts at their card's width on the phone and in the side
+  chat (labels were 4.4px); the ARR chart whole in the side chat; no page slides sideways; the + adds a file on every desktop ask bar, and Work keeps what you uploaded; rows under What moved answered one
+  by one; a 15-minute meeting whole; the phone's toast always at the foot; two paragraphs look like two. New: taps.js, lints 95 to 101.
 - Dec 25: what an iPhone types is understood (28 patterns only knew '; 244 lines of North's own words wore it), and one kind of apostrophe everywhere; the phone says where a decision stands,
   from the decision itself (goals.jsx standing); a number asked by name, and what a number means, are answered; a note to someone is written to them; NRR's goal has no pace dot; Data to fix's
   bars are true to their numbers; small tiles whole at 360 and 375; the routine's mark on the page's edge. Eleven files nothing used are gone (the agents' log and JobsSheet from Dec 24's list

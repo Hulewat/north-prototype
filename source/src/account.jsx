@@ -16,6 +16,7 @@ import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { Stack } from "./stack.jsx";
 import { TipBody } from "./visuals.jsx";
 import { C as TK } from "./lib.js";
+import { LetterField } from "./grow.jsx";
 
 const PEOPLE_N = { sam: "Sam", heather: "Heather", jordan: "Jordan", dustin: "Dustin", lisa: "Lisa", paul: "Paul" };
 export const nameOf = (k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE_N[k] || k);
@@ -348,7 +349,7 @@ export function AccountView({ room, renderFile }) {
         <AnimatePresence initial={false}>{did === "draft" && <motion.div key="dr" className="ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}>
           <div className="ar-draft-in">
             <p className="ar-draft-h"><span>To {d.champ[0]} · from you</span><em>Only you see this draft</em></p>
-            <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Note to ${d.champ[0]}`} />
+            <LetterField value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Note to ${d.champ[0]}`} />
             <div className="ar-draft-a">
               <motion.button className="ar-go" whileTap={{ scale: 0.97 }} onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send once ${before.who ? nameOf(before.who) : d.n.split(" ")[0]} ${before.done || "signs off"}` : "Send"}</motion.button>
               <button type="button" className="ar-q" onClick={() => { setDid(null); setTxt(NOTE); }}>Discard</button>

@@ -5,6 +5,15 @@
 // A name, a search and a number are one line: those stay an input. The chat bars have their own (App.jsx, chat.jsx, medit.jsx)
 import React, { forwardRef, useLayoutEffect, useRef } from "react";
 
+// LetterField: a message or an email you're about to send. All of it shows, always: it's as tall as its words (never under `rows`), and Enter breaks a line.
+// Six boxes were a fixed three or four lines, so the note to the whole team ended mid-line at "from today" (overnight, Dec 26)
+export function LetterField({ rows = 3, value, ...rest }) {
+  const ref = useRef(null), fit = () => { const t = ref.current; if (!t) return; t.style.height = "auto"; t.style.height = `${t.scrollHeight + t.offsetHeight - t.clientHeight}px`; };
+  useLayoutEffect(fit, [value]);
+  useLayoutEffect(() => { const t = ref.current; let w = t.offsetWidth; const ro = new ResizeObserver(() => { if (t.offsetWidth !== w) { w = t.offsetWidth; fit(); } }); ro.observe(t); return () => ro.disconnect(); }, []);
+  return <textarea ref={ref} rows={rows} value={value} {...rest} style={{ overflow: "hidden", ...rest.style }} />;
+}
+
 export const GrowField = forwardRef(function GrowField({ value, onChange, onKeyDown, className = "", ...rest }, out) {
   const ref = useRef(null), set = (el) => { ref.current = el; if (typeof out === "function") out(el); else if (out) out.current = el; };
   useLayoutEffect(() => { const t = ref.current; if (!t) return; t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }, [value]);

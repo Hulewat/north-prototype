@@ -250,7 +250,7 @@ function Project({ p, D, setPs, big }) {
         <div className="pj-t">
           <h4>{p.t}</h4>
           <span className="pj-sub"><span className="pj-orbs">{[p.owner, ...helpers].map((id) => <Orb key={id} id={id} size={16} live={!p.done} />)}</span>
-            {AG[p.owner].n}'s project{helpers.length ? <> · with {helpers.map((h) => AG[h].n).join(" and ")}</> : null} · {p.due}</span>
+            {AG[p.owner].n}’s project{helpers.length ? <> · with {helpers.map((h) => AG[h].n).join(" and ")}</> : null} · {p.due}</span>
         </div>
         <div className="pj-prog">
           <span className="pj-n">{p.done ? "Ready for you" : <><b>{doneN}</b> of {p.steps.length} done</>}</span>
@@ -810,7 +810,7 @@ function naMatch(q, msgs = [], all = msgs) {
       shared.forEach((j) => facts.push(nth ? `${AG[agN].n} owns or works on "${j.t}" (${stOf(j)})` : `${AG[agN].n} works with ${O} on "${j.t}" (${stOf(j)})`)); }
     if (mine[0]) { parts.push(`${shared.length ? "Separately, I’m" : "On my side, I’m"} ${low(ing(mine[0].t))}.`); facts.push(`${AG[agN].n} is on "${mine[0].t}" (${stOf(mine[0])})`); }
     if (!parts.length) { const top = jobs.filter((j) => j.ag === agN && j.st === "run").sort((x, y) => y.prog - x.prog)[0];
-      parts.push(`Nothing on ${nth ? "that" : `${O}’s`} list touches mine${top ? `. I’m ${low(ing(top.t))}` : ""}.`); facts.push(`${AG[agN].n} has no jobs in the same lanes as ${O}'s list`); if (top) facts.push(`${AG[agN].n} is on "${top.t}" (${stOf(top)})`); }
+      parts.push(`Nothing on ${nth ? "that" : `${O}’s`} list touches mine${top ? `. I’m ${low(ing(top.t))}` : ""}.`); facts.push(`${AG[agN].n} has no jobs in the same lanes as ${O}’s list`); if (top) facts.push(`${AG[agN].n} is on "${top.t}" (${stOf(top)})`); }
     if (need) { parts.push(`I’d clear ${qt(need.t)} first, ${needs.length === 1 ? "it’s the only thing waiting on you" : "it’s waiting on you"}.`); facts.push(`waiting on the user: "${need.t}"`); }
     const rows = [...shared, ...mine, ...(need ? [need] : [])].filter((j, i, A) => A.findIndex((x) => x.id === j.id) === i); // each job once
     return { ag: agN, stay: true, text: parts.join(" "), facts, jobs: rows.slice(0, 5) };
@@ -2791,7 +2791,7 @@ function JobView({ c, D, onBack }) {
               <button className="btn-pri" disabled={!fb.trim()}>Send</button>
             </div>
             <AnimatePresence mode="popLayout" initial={false}><motion.p key={mode} className="jv-fb-note" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25 }}>
-              {mode === "rule" ? `${a.n} follows this on every job from now on. It joins ${a.n}'s rules, where you can edit or remove it.` : `${a.n} redoes this job with it. Nothing changes for future jobs.`}
+              {mode === "rule" ? `${a.n} follows this on every job from now on. It joins ${a.n}’s rules, where you can edit or remove it.` : `${a.n} redoes this job with it. Nothing changes for future jobs.`}
             </motion.p></AnimatePresence>
           </motion.div>
         </div>
@@ -2808,7 +2808,7 @@ function JobView({ c, D, onBack }) {
           <motion.div className="jv-blk" {...tr(4)}>
             <h5>{c.rulesUsed ? `Rules ${a.n} followed` : `${a.n}’s rules`}</h5>
             {c.rulesUsed && <ul className="rl">{c.rulesUsed.map((r) => <li key={r}>{r}</li>)}</ul>}
-            <button className="nd-open">All {a.rules} of {a.n}'s rules{ARW}</button>
+            <button className="nd-open">All {a.rules} of {a.n}’s rules{ARW}</button>
           </motion.div>
           <motion.div className="jv-blk" {...tr(5)}>
             <h5>People</h5>
@@ -2816,7 +2816,7 @@ function JobView({ c, D, onBack }) {
             <div className="th">{(c.thread || []).map((m, i) => <div key={i} className="th-m"><Ava p={m} /><div><b>{m.who}</b> <span className="at">{m.at}</span> {m.msg}<small>{m.when}</small></div></div>)}</div>
             <div className="th-in">Reply, or @ someone…</div>
           </motion.div>
-          <motion.div className="jv-trust" {...tr(6)}><span>{a.n}'s track record</span><b>{a.ok}</b></motion.div>
+          <motion.div className="jv-trust" {...tr(6)}><span>{a.n}’s track record</span><b>{a.ok}</b></motion.div>
         </aside>
       </div>
     </motion.div>

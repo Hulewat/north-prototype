@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 const GROUPS = [
   ["shell", "Shell: layout, sidebar, top bar, page frame", ["App.jsx", "hover.js", "lib.js", "seat.js", "marks.jsx", "stack.jsx", "actions.jsx", "tune.jsx", "motion-spec.js", "daterange.jsx", "drop.jsx", "turn.js", "hz.js", "longtext.jsx", "grow.jsx", "snug.jsx", "forms.jsx", "gauge.jsx", "heavy.js"]],
   ["home", "Home: Needs you, In progress, goals, tiles", ["goals.jsx", "home-work.jsx", "campaign.jsx"]],
-  ["chat", "Ask North: chat, Watching, voice, messages", ["chat.jsx", "gchat.jsx", "voice.jsx", "voice-intents.js", "team-talk.js", "asks.jsx", "booked.js", "tryit.jsx", "latedeck.js", "needs-voice.js"]],
+  ["chat", "Ask North: chat, Watching, voice, messages", ["chat.jsx", "gchat.jsx", "voice.jsx", "voice-intents.js", "team-talk.js", "asks.jsx", "booked.js", "tryit.jsx", "latedeck.js", "needs-voice.js", "asked.js", "ups.js"]],
   ["agents", "Agents", ["agents.jsx", "agents-team.jsx", "team-roster.js", "roster.js", "agents-concept.jsx", "crew.js", "agents-concept.css", "agents-embed.css", "agents-log.css", "agents-horizon.css"]],
   ["charts", "Charts", ["open-charts.jsx", "visuals.jsx"]],
   ["pages", "Company health, ARR, metrics, teams", ["health.jsx", "arr.jsx", "metric.jsx", "dept.jsx", "arr-data.js"]],

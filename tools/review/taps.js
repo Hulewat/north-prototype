@@ -22,9 +22,9 @@ const SEEN = () => { const t = []; const w = document.createTreeWalker(document.
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);
 
 async function open(c, hash) { const p = await c.newPage(); p.__e = []; p.on('pageerror', (e) => p.__e.push(e.message.split('\n')[0].slice(0, 120))); await p.goto(URL + hash); await p.waitForTimeout(PHONE ? 2300 : 2600); return p; }
-async function tap(p, t) { const l = p.locator(t.sel).nth(t.i); await l.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }), null, { timeout: 3000 }); await p.waitForTimeout(450);
+async function tap(p, t, ready) { const l = p.locator(t.sel).nth(t.i); await l.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }), null, { timeout: 3000 }); await p.waitForTimeout(450);
   const at = await l.evaluate((e) => { const r = e.getBoundingClientRect(), pts = [[.5, .5], [.25, .5], [.75, .5], [.5, .25], [.12, .5], [.5, .92]]; for (const [a, b] of pts) { const x = r.left + r.width * a, y = r.top + r.height * b, h = document.elementFromPoint(x, y); if (h && (e.contains(h) || h.contains(e))) return { x, y }; } const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { cover: h ? `${h.tagName.toLowerCase()}.${[...(h.classList || [])].slice(0, 2).join('.')}` : 'off the screen' }; }, null, { timeout: 3000 });
-  if (at.cover) return at; if (PHONE) await p.touchscreen.tap(at.x, at.y); else await p.mouse.click(at.x, at.y); return at; }
+  if (at.cover) return at; if (ready) await ready(); /* what's there just before, once it's scrolled to: a scroll isn't an answer to a click (Your Day's dead + passed) */ if (PHONE) await p.touchscreen.tap(at.x, at.y); else await p.mouse.click(at.x, at.y); return at; }
 
 (async () => { const t0 = Date.now(), b = await chromium.launch(), seen = new Set(), bad = [], done = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const mk = () => b.newContext(PHONE ? { ...devices['iPhone 14'], viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 } : { viewport: { width: 1440, height: 900 } });
@@ -32,11 +32,12 @@ async function tap(p, t) { const l = p.locator(t.sel).nth(t.i); await l.evaluate
   const work = async () => { for (;;) { const s = queue.shift(); if (!s) { if (!live) return; await new Promise((r) => setTimeout(r, 400)); continue; } live++; let c;
     const where = `${s.name}${s.path.map((x) => ` › ${x.lab || x.kind}`).join('')}`;
     try { c = await mk(); let p = await open(c, s.hash); let ok = true;
-      if (s.path.length) { const steps = s.path; for (const x of steps.slice(0, -1)) { await tap(p, x); await p.waitForTimeout(1500); } const last = steps[steps.length - 1], a = await p.evaluate(SEEN), shot = await p.screenshot(); let picked = false; p.on('filechooser', () => { picked = true; }); const at = await tap(p, last);
+      if (s.path.length) { const steps = s.path; for (const x of steps.slice(0, -1)) { await tap(p, x); await p.waitForTimeout(1500); } const last = steps[steps.length - 1]; let a, shot, picked = false; p.on('filechooser', () => { picked = true; }); const at = await tap(p, last, async () => { a = await p.evaluate(SEEN); shot = await p.screenshot(); });
         if (at.cover) { bad.push(`${where}: covered by ${at.cover} (${last.kind})`); ok = false; } else { const quick = await p.waitForTimeout(500).then(() => p.screenshot()); await p.waitForTimeout(1200); const z = await p.evaluate(SEEN), after = await p.screenshot(); done.push(where);
           const same = a.t === z.t && a.u === z.u && Math.abs(a.n - z.n) < 3; if (same && !picked && !(await differs(p, shot, after)) && !(await differs(p, shot, quick))) bad.push(`${where}: nothing you can see changes (${last.kind})`);
           if (SHOTS) fs.writeFileSync(path.join(SHOTS, `${PHONE ? 'p' : 'd'}-${slug(where)}.png`), after); if (same) ok = false; } }
       p.__e.forEach((m) => bad.push(`${where}: page error: ${m}`));
+      if (s.path.length) (await p.evaluate(() => [...document.querySelectorAll('textarea')].filter((t) => { const r = t.getBoundingClientRect(); return t.value.trim() && r.width > 60 && r.bottom > 0 && r.top < innerHeight && t.scrollHeight > t.clientHeight + 4 && getComputedStyle(t).visibility !== 'hidden'; }).map((t) => (t.getAttribute('aria-label') || t.value).slice(0, 40)))).forEach((x) => bad.push(`${where}: words cut off in a field (${x})`));
       if (ok && s.path.length < DEPTH) for (const k of await p.evaluate(KINDS)) { if (seen.has(k.kind)) continue; seen.add(k.kind); queue.push({ ...s, path: [...s.path, k] }); }
       if (process.env.TAPS_PROGRESS) process.stderr.write(`${done.length} · ${queue.length} left · ${where}\n`);
     } catch (e) { bad.push(`${where}: couldn't: ${String(e.message).split('\n')[0].slice(0, 110)}`); } finally { if (c) await c.close().catch(() => {}); live--; } } };

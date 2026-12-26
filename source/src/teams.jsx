@@ -3,7 +3,7 @@
 // team. Sales lives by one deck everyone sells from, kept current, and by practice. Marketing by what's going out. Onboarding by
 // each new customer's first week. Customer Value by renewals. RevOps by the data everything runs on. Product & Eng by what
 // other teams are waiting on.
-import { GrowField } from "./grow.jsx";
+import { GrowField, LetterField } from "./grow.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, figFor } from "./lib.js";
@@ -89,7 +89,7 @@ function SalesDeck() {
           {/* the one move: tell the team. What goes out is shown before it goes */}
           <AnimatePresence initial={false} mode="wait">{draft != null ? <motion.div key="d" className="tm-send" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.15 } }} transition={{ duration: 0.35, ease: EASE }}>
               <p className="tm-send-to"><span>To</span><Face k="sam" size={20} /><Face k="caleb" size={20} /><b>Sam and Caleb</b></p>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the team" />
+              <LetterField value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the team" />
               <div className="tm-send-b"><button type="button" className="tm-btn" onClick={() => { setDraft(null); setTold(true); toast("Sent to Sam and Caleb"); }}>Send</button>
                 <button type="button" className="tm-btn is-out" onClick={() => setDraft(null)}>Not now</button></div>
             </motion.div>
@@ -613,7 +613,7 @@ function Contact({ n, role, last, note, champ, me, onLog, ag, d, cc }) {
     <AnimatePresence initial={false}>{open && <motion.div key="e" className="dp-ct-b ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
       <div className="ar-draft-in">
         <p className="ar-draft-h"><span>{writing ? <LetterLight text={`${AGENTS[ag] ? AGENTS[ag].n : "North"} is drafting it`} /> : <>To {n} · {c[0]}</>}</span></p>
-        {!writing && <><textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${n}`} />
+        {!writing && <><LetterField value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${n}`} />
           <div className="ar-draft-a"><button type="button" className="rt-b is-pri" onClick={() => { setOpen(false); setDone("Emailed today"); onLog(`Email to ${first}`); }}>Send</button><button type="button" className="rt-b is-out" onClick={() => setOpen(false)}>Discard</button></div></>}
       </div>
     </motion.div>}</AnimatePresence>
@@ -694,7 +694,7 @@ function DealPage({ room }) {
           {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${to.split(" ")[0]} from ${me ? "you" : "Sam"}` : `Goes to ${to.split(" ")[0]} from ${me ? "you" : "Sam"} ${after}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
           : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
               <p className="ar-draft-h"><span>To {to}</span></p>
-              <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
+              <LetterField value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
               <div className="ar-draft-a"><button type="button" className="rt-b is-pri" onClick={() => { setDid(waits ? "queued" : "sent"); if (!waits) log(`Email to ${to.split(" ")[0]}`); }}>{waits ? `Send ${after}` : "Send"}</button>
                 <button type="button" className="rt-b is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
           : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button></>}

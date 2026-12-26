@@ -20,6 +20,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - Content padding: 64 at 961 and up, where the page's content keeps 1247 at most and sits centred; 32 under 960.
 - The greeting's left edge (x265). Left-aligned blocks line up on it.
 - The gap below a pane matches the gap above it.
+- A page moves up and down, never sideways (overnight, Dec 26): a band that runs to the panel's edge stops there (`--cx`, `--pg-r`, `--gut`), never `-100vw`, which made every
+  page a screen wider than itself. Only a wide table scrolls sideways, in its own box. lint 99.
 
 ## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
 North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
@@ -375,6 +377,7 @@ Before a page is done, ask of every number on it:
   Their side and the person becomes a row there), opened by a text move styled like its neighbours, with the navy move first
   and Cancel beside it. Fields two by two when they're short (Name | Role, Email | Phone). Esc closes the open menu, then the
   form, never the page under it: the form carries `data-own-esc` (teams.jsx AddThem, files.jsx useDocKeys).
+- **What you're about to send shows whole** (overnight, Dec 26). A message, a note or an email box is as tall as its words, on both, and Enter breaks a line (`grow.jsx` `LetterField`). You never send a line you couldn't see. lint 102.
 
 ## Overrides
 None.
@@ -419,6 +422,12 @@ where it lands. The handoff said how an answer looks and moves, never how it's w
   what it is and where it stands, in two sentences. Never the first story that shares a word with it. lint 90.
 - **A note to someone is written to them** (overnight, Dec 25), from where the account or the team stands today, with one ask. With nothing to go on, North asks what to say; it
   never sends "About Brightline." lint 92.
+- **It answers what you asked, about what you asked** (overnight, Dec 26). Sixty-odd things a CEO really asks ("What's closing this week?", "Who's my best rep?", "How do we
+  compare to last year?") and all 35 numbers' own "Ask North why" are answered from the page that holds them ([`asked.js`](source/src/asked.js), `chat.jsx` `numberSaid`), the same on
+  the desktop and the phone. What North can't see (the books, how someone feels) it says it can't, in one line, with the nearest thing it can. lint 96, 98.
+- **A question to North never lands in front of people** (overnight, Dec 26). With no conversation picked, asking starts one of its own. "Ask North why" on a page just opened used to
+  post to the last conversation in the list, four people's, and Heather answered. Someone's in a conversation only when you name them. lint 98.
+- **Two paragraphs look like two** (overnight, Dec 26). The gap between them is a line, on both. lint 95.
 - **What you type is understood however your keyboard writes it** (overnight, Dec 25). An iPhone turns ' into ’. Every pattern that reads what people write takes both, and North's own
   words use the curly one everywhere (`lib.js` `curl`, `smartType`). `tools/review/source.js` reads the source for both.
 - **Under every answer, the same row:** the main button on the left, the icons on the right. No suggested questions, no words between the icons.
@@ -444,6 +453,9 @@ which question is in design-system/project/choose.json ("questions"); the system
 - **A level you hold has no pace dot** (overnight, Dec 25). NRR at 100% is due every day, not 30% of the way by day 28. The dot is for goals that add up over the quarter.
 - **Ahead is teal wherever a score or a % shows it** (Dec 24): the Dashboard, a team's page, the phone. Over 100% of pace is ahead; at 100% it's on, in the words' colour.
 - **On the phone, what you opened stays open until you close it** (Seth, Dec 24: "it shouldn't close unless you close it"). Picking a scenario changes the chart and leaves the choices there for the next one. lint 88.
+- **A chart is drawn at its card's width, never shrunk to fit it** (overnight, Dec 26). Four of the charts in answers were the desktop's 723-wide drawing squeezed into a phone, so their
+  labels came out 4.4px ("OCT 6", "Target 85"), and the side chat's ARR cut "$40M" to "40M". Words in a chart are 11px at any width; when they don't fit, some go ("31", not
+  "OCT 31"), they never get smaller or land on each other ([`visuals.jsx`](source/src/visuals.jsx) `RealW`). lint 100.
 - **The chart holds still.** What you change moves the bars, never the page (`north:unstick`). What North makes of it sits under the buttons, with its mark.
 
 ## A list beside a chart says how it relates, and adds up

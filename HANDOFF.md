@@ -610,6 +610,12 @@ time. The ones most often missed:
   Search, in More and on ⌘F, opens in the middle of the page over your conversations, newest first, and narrows as you type by name,
   people and what was said; arrows and Enter open one, Esc or a click outside puts it away
   ([`chat.jsx`](source/src/chat.jsx) `ChatsRail`, `FindChats`).
+- **Nothing picked, nothing assumed** (Dec 26): on a page just opened, Ask North (a chart's, a number's, the K) starts a conversation of its own, empty, holding what you're asking about.
+  It never joins the last one in the list ([`chat.jsx`](source/src/chat.jsx) `shown`).
+- **The + adds a file** (Dec 26), on every ask bar, desktop and phone: the system's picker, then the file is in Work, and the toast says so with Open
+  ([`ups.js`](source/src/ups.js) `attachFile`, `addUps`). A toast's action is Undo or that one word.
+- **What people ask, answered from the page that holds it** (Dec 26): deals closing, reps, pipeline, channels, demos, last year, a file's gist, what a meeting decided
+  ([`asked.js`](source/src/asked.js) `asked`, one source for both chats). In production these are queries; the list of questions to pass is `BANK` in `tools/review/lint-dec23.js`.
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px
   up in a full chat, 12px docked.
 - **The text stops before the bar:** 120px under the last message (`chat.tail`).
@@ -620,6 +626,7 @@ time. The ones most often missed:
 
 - **Answers stream** at `chat.wordMs` per two words, after thinking steps of `chat.think` each; charts in an answer draw in over
   `chat.draw`.
+  In a card under 470 wide (the phone, the side chat) a chart is drawn at that width, its words 11px, never scaled down ([`visuals.jsx`](source/src/visuals.jsx) `RealW`).
 
 **Your Day**
 - **What needs you opens in place into its brief:** the card grows from the line's height to the brief's, measured, as one move; the

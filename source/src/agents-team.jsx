@@ -263,7 +263,7 @@ function OrgChart({ onTeam }) {
             </motion.button>
             <motion.i className="oc-v oc-v-out" {...draw(at(ROW_Y.out, i), 0.2)} />
             {/* the box builds cell by cell as the wave comes down it: each cell's outline fades in and its agent stands up */}
-            <ul className="oc-box" aria-label={`${t.n}'s agents`}>
+            <ul className="oc-box" aria-label={`${t.n}’s agents`}>
               {subs.map((f, j) => { const key = t.k + f.n + j, o = { key, f, t, h: AG_H[f.k] || AG_H0 }, d = at(ROW_Y.box + j * ROW_Y.cell, i);
                 return (
                 <motion.li key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, ease: "linear", delay: d }}>

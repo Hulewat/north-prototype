@@ -168,8 +168,8 @@ const ANSWERS = {
         rows: [["Brightwater Realty", "Oct 22", "$24.0K", "Sam", "Onboarding"], ["Copper & Pine", "Oct 18", "$18.4K", "Leo", "Live"], ["Northgate Homes", "Oct 11", "$16.2K", "Sam", "At risk"], ["Harbor Lane", "Oct 9", "$12.9K", "Ava", "Live"], ["Summit Key", "Oct 3", "$11.6K", "Leo", "Onboarding"]],
         note: "Accounts, close dates, ARR and reps are October’s Outbound closes. Where each stands and its next step are sample data for this prototype." },
       detail: {
-        "Brightwater Realty": { draft: "Here’s a note for Sam:\n\n“Brightwater kicks off Thursday. Six of their 14 agents are in so far, all from the team lead’s office, so it’s worth getting the other offices invited before the call.”",  sub: "New logo · closed Oct 22 by Sam", stats: [["ARR", "$24.0K", "new logo"], ["Where it stands", "Onboarding", "kickoff booked"], ["Agents live", "6 of 14", "logged in so far"], ["Next step", "Kickoff", "Thursday"]],
-          note: "Kickoff is Thursday. Six of their 14 agents have logged in, all from the team lead’s office.",
+        "Brightwater Realty": { draft: "Here’s a note for Sam:\n\n“Brightwater kicks off Thursday. Six of their 41 agents are in so far, all from the team lead’s office, so it’s worth getting the other offices invited before the call.”",  sub: "New logo · closed Oct 22 by Sam", stats: [["ARR", "$24.0K", "new logo"], ["Where it stands", "Onboarding", "kickoff booked"], ["Agents live", "6 of 14", "logged in so far"], ["Next step", "Kickoff", "Thursday"]],
+          note: "Kickoff is Thursday. Six of their 41 agents have logged in, all from the team lead’s office.",
           tray: { title: "Prep Sam for Thursday’s kickoff", sub: "North drafts the note for Sam", button: "Draft the note", q: "Draft a kickoff prep note for Sam on Brightwater Realty" } },
         "Copper & Pine": { draft: "Here’s an invite for Leo to send:\n\n“Quick check-in on Nov 18? Eleven of your 12 agents are using it every week, and we’d love to hear what’s working and what you want next.”",  sub: "Reactivated · closed Oct 18 by Leo", stats: [["ARR", "$18.4K", "reactivated"], ["Where it stands", "Live", "using it weekly"], ["Agents live", "11 of 12", "this week"], ["Next step", "Check-in", "Nov 18"]],
           note: "Back and active. Eleven of their 12 agents used it this week, more than before they left.",
@@ -2823,7 +2823,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
         subChats.current[cid] = to; postTo(cid, { role: "user", text: said, topic }); setChat(cid); setCont(null); setVal(""); if (stRef.current === "bar") lift();
         const k = postTo(cid, { role: "sub", to, typing: true, topic });
         (async () => { const t0 = Date.now(), sm = sampleRef.current; let reply = "";
-          if (sm) { try { const r = await sm(`You are ${to.n}, one of the AI agents on ${to.lead}'s ${to.team} team inside North, Fello’s operating dashboard (Fello is a real estate AI platform). Your job: ${to.d}. ${to.lead} leads your team.
+          if (sm) { try { const r = await sm(`You are ${to.n}, one of the AI agents on ${to.lead}’s ${to.team} team inside North, Fello’s operating dashboard (Fello is a real estate AI platform). Your job: ${to.d}. ${to.lead} leads your team.
 Reply to the person who just wrote to you (a leader at Fello), as ${to.n}, in the first person. 1 to 3 short sentences, under 50 words, plain words, no lists or markdown. If the message is unclear or looks like a typo, say so kindly and ask what they need from you. Never invent numbers, dates, customers or people; if you’d need data, say what you’d pull and offer to do it.
 
 ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === cid && !m.typing && m.text).slice(-6).map((m) => `${m.role === "user" ? "Them" : "You"}: ${m.text}`).join(" | ")}\n` : ""}They wrote: ${said}`, { modelTier: "quick" }); reply = (r && r.text || "").trim(); } catch (e) {} }
