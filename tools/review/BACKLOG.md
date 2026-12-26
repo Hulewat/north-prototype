@@ -9,6 +9,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- Dec 26, overnight: with the chat open beside a page at 1024, the page gets too narrow and a button is cut (Company Health, an open number: "Add to Monday sync"). Cause: `@media (min-width: 961px) .content` keeps its 64px gutters and overrides the narrow container's 32px (shell.html, near line 8837). Fix it there, then look at every page beside an open chat at 1024.
 - (Dec 26 overnight) Paul is Product marketing where you message people and on Marketing's page, and the one who funds the hires in the meetings ("Paul can fund four now"). One person, two jobs: pick one, everywhere.
 - (Dec 26 overnight, found tapping every filter) Company Health's three filters change their words and nothing else: Last month, Large Team and Today all show the same 35 numbers, on both. ARR movement's own rule fits: offer only the
   windows the history fills (May to October, which every number's page already draws), and show that month's numbers and scores; team size and accounts wait for real data, so they go until then or say so.
@@ -217,7 +218,7 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
-- Dec 26: a question to North never joins the last conversation in the list (it was posting to four people); all 35 "Ask North why" and about 75 real questions answered about what was asked, on both
+- Dec 26: a question to North never joins the last conversation in the list (it was posting to four people); all 35 "Ask North why" and 71 real questions answered about what was asked, on both
   (asked.js); a meeting moved or cancelled by asking; a note about a file or a meeting; "How's Sam doing?" gives the lane's score everywhere; four charts at their card's width on the phone and in the side
   chat (labels were 4.4px); the ARR chart whole in the side chat; no page slides sideways; the + adds a file on every desktop ask bar, and Work keeps what you uploaded; rows under What moved answered one
   by one; what you're about to send shows whole; "Ask Paul…", "Remind Heather…" are messages; Brightwater has 41 agents everywhere; a 15-minute meeting whole; the phone's toast always at the foot; two paragraphs look like two. The system: Stacked column opens at its size, and the reminder rule's picture shows the conversation. New: taps.js, lints 95 to 102.
