@@ -9,9 +9,9 @@ import { keepDates } from "./lib.js";
 import { DEALS } from "./deals.js"; import { LANES } from "./health.jsx"; // what a note about them is written from
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
-import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt, meetingSaid, meetingIn } from "./meetings.jsx";
 import { DONE as CALLS, useDone, DECISIONS } from "./mchat.jsx";
-import { pickOpt } from "./files.jsx"; // a slide picked by voice // the calls you've made (read at render: mchat.jsx imports this file)
+import { pickOpt, fileNamed } from "./files.jsx"; // a slide picked by voice // the calls you've made (read at render: mchat.jsx imports this file)
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
@@ -685,14 +685,29 @@ export function readMessage(q, ctx = THIS) {
   if (ctx && ctx.t) text = text.replace(/^(it['’]s|it is|this is|that['’]s|that is)\b/i, `${cap(ctx.t)} is`);
   // only what it's about, not what to say: North writes it from what it knows of that, or leaves the words to you and asks for them ("About
   // Brightline." went out as the whole message; overnight, Dec 25)
-  const ab = /^(?:about|on)\b\s*(.*)$/i.exec(text), subj = ab ? ab[1].trim() : null, from = ab ? noteOn(subj) : null;
+  const ab = /^(?:about|on)\b\s*(.*)$/i.exec(text), subj = ab ? ab[1].trim() : null, from = ab ? noteOn(subj, to.length === 1 ? to[0] : null) : null;
   text = ab ? (from ? from.t : "") : `${cap(text)}.`;
   const conv = PEOPLE_CONVS.find(([, , ppl]) => ppl.length === to.length && to.every((k) => ppl.includes(k)));
   return { kind: "msg", to, text, conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: ctx && ctx.full ? ctx : null, ...(ab ? { about: subj || null, from: from ? from.n : null } : {}) }; }
 // where the thing stands today and one ask, in two or three plain sentences, as you'd write it to someone you work with
 const NOTE_ASK = { quiet: (c) => `${c} hasn’t replied in 6 days. Can you reach them today?`, signoff: () => "Their CEO hasn’t signed off yet. Can you get 15 minutes with them this week?", security: () => "Their legal team wants our security docs before they sign. Where are they?",
   sponsor: () => "Their champion left, and nobody there owns it now. Do you know who runs operations?", procure: () => "It needs a vendor packet before it can sign. Can you send it this week?" };
-export function noteOn(subj) { const s = String(subj || "").toLowerCase(); if (!s) return null;
+// a file or a meeting, said the way you'd say it to someone ("The security packet for Coastline Brokers"; overnight, Dec 26: "a note to Paul about
+// the webinar deck" came back as an empty card)
+const FILE_W = /\b(deck|slides?|doc|plan|report|video|cut|template|packet|playbook|talk|story|agenda|proposal)s?\b/, MEET_W = /\b(meeting|sync|weekly|standup|prep|review|call|check-in|1:1|qbr)\b/;
+const fileSaid = (x) => { if (x.nm) return x.nm; const [a, b] = x.t.split(" · "), low = (w) => (/^[A-Z][a-z]/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
+  return /^Your /.test(a) ? `My ${a.slice(5)}` : !b ? `The ${low(a)}` : /^[a-z]/.test(b) ? `The ${a} ${b}` : `The ${low(a)} for ${b}`; };
+const fileNote = (x, to) => { const n = fileSaid(x), st = x.st || "", now = (x.flow || []).find((f) => f[2] === "now"), mine = to && x.by === to, q = n.replace(/^(The|My)/, (w) => w.toLowerCase());
+  if (now) return now[0] === to ? `${n} is waiting on your ${now[1].toLowerCase()}. Can you get to it today?` : `${n} is waiting on ${NAMES[now[0]] || "a"}’s ${now[1].toLowerCase()}. Can you help move it along?`;
+  if (/your sign-off/.test(st)) return mine ? `I’m about to sign off ${q}. Is there anything I should know before I do?` : `${n} is with me to sign off. Can you read it first and tell me if anything looks off?`;
+  if (/^Rough cut/.test(st)) return `${n} is a rough cut. Can you watch it and tell me what you’d change?`;
+  const part = /^(\d+ of \d+ slides) drafted/.exec(st); if (part) return mine ? `${n} has ${part[1]} drafted. Do you need anything from me to finish the rest?` : `${n} has ${part[1]} drafted. Can you look at what’s there and leave your comments on it?`;
+  if (/draft|agenda|open/i.test(st)) return mine ? `How close is ${q}? It’s still a draft, and I’d like to read it this week.` : `${n} is still a draft. Can you read it and leave your comments on it this week?`;
+  return mine ? `I read ${q}. Can we take ten minutes to talk through what stands out?` : `${n} is ready. Can you read it and tell me what stands out to you?`; };
+export function noteOn(subj, to) { const s = String(subj || "").toLowerCase(); if (!s) return null;
+  if (FILE_W.test(s)) { const own = s.replace(new RegExp(FILE_W.source, "g"), " ").match(/[a-z0-9]{2,}/g) || [], x = own.length ? fileNamed(s) : null;
+    if (x && !x.hidden && x.kind !== "Transcript" && x.kind !== "Account" && own.some((w) => !/^(the|my|our|your|that|this|new)$/.test(w) && x.t.toLowerCase().includes(w))) return { n: fileSaid(x).replace(/^The/, "the").replace(/^My/, "your"), t: fileNote(x, to) }; }
+  if (MEET_W.test(s)) { const m = meetingSaid(`when is ${s} meeting`); if (m) return { n: m.topic, t: `${m.text} Is there anything you want to cover?` }; }
   if (/\bbrightline\b/.test(s)) return { n: "Brightline", t: "Brightline went from 42 seats to 30, and they renew Nov 14. Can you call them this week and find out what changed?" };
   // by its first word, unless another follows it that isn't its own ("Summit Key" isn't Summit Ridge Group)
   const d = DEALS.find((x) => { const L = x.n.toLowerCase(), h = new RegExp(`\\b${L.split(/[\s&]+/)[0]}\\b(?:[\\s&]+(\\w+))?`).exec(s); return h && (!h[1] || L.includes(h[1])); }); if (d) { const th = d.threats[0], nm = d.n;
@@ -703,9 +718,16 @@ export function noteOn(subj) { const s = String(subj || "").toLowerCase(); if (!
   return null; }
 
 // everything North can be asked to do, read in one place: the first that fits wins (a task's "to" beats a message)
-export function readAct(q, ctx = THIS) { return readTask(q, ctx) || readMessage(q, ctx) || readMeeting(q, ctx); }
+// "Move the forecast call to 3pm", "Cancel my 10am": it's other people's time too, so North writes to whoever's in it, ready to send, and says when the
+// meeting is so you know it has the right one ("Move Friday's QBR to 3pm" got Sam's move back to Outbound; overnight, Dec 26)
+export function readMove(q) { const raw = String((q && q.text) || q || "").trim().replace(/[.!?]+$/, ""), m = /^(?:please\s+|can you\s+|could you\s+)?(move|push|shift|reschedule|cancel|skip|call off)\s+(?:my |the |our )?(.+)$/i.exec(raw); if (!m) return null;
+  const cancel = /cancel|skip|call off/i.test(m[1]), sp = cancel ? [m[2]] : m[2].split(/\s+(?:to|until|till|back to|by)\s+(?!the (?:deck|list))/i), hit = meetingIn(sp[0]); if (!hit) return null; const [off, e] = hit, me = getWho(), who = ((e.wk && e.wk.who) || (e.m && e.m.weeks && e.m.weeks[0] && e.m.weeks[0].who) || []).filter((k) => NAMES[k] && k !== me && k !== "seth");
+  if (!who.length) return null; const day = dayName(off), when = `${/^(Today|Tomorrow)$/.test(day) ? day.toLowerCase() : `on ${atOff(off).toLocaleDateString("en-US", { weekday: "long" })}`} at ${e.at}`, one = /1:1/.test(e.t) ? "our 1:1" : /^Monday/.test(e.t) ? `the ${e.t}` : `the ${e.t[0].toLowerCase()}${e.t.slice(1)}`, to = sp[1] ? sp[1].replace(/(\d)\s*(am|pm)\b/gi, (_, d, x) => `${d} ${x.toUpperCase()}`).replace(/\b(monday|tuesday|wednesday|thursday|friday)\b/gi, (x) => x[0].toUpperCase() + x.slice(1).toLowerCase()) : null;
+  return { kind: "msg", to: who, conv: null, ctx: null, about: e.t, from: null, move: { t: one[0].toUpperCase() + one.slice(1), when }, text: cancel ? `I need to cancel ${one} ${when}. Send me anything that can’t wait and I’ll answer it today.` : `Can we move ${one} ${when} to ${to || "another time this week"}? Tell me if that doesn’t work for you.` }; }
+export function readAct(q, ctx = THIS) { return readMove(q) || readTask(q, ctx) || readMessage(q, ctx) || readMeeting(q, ctx); }
 export const actLine = (d) => {
   if (d.kind === "task") return d.who === "me" ? null : d.due.before ? "Here it is, due before you next see them. Change anything, then send it." : "Here it is. Change anything, then send it.";
+  if (d.kind === "msg" && d.move) return `${d.move.t} is ${d.move.when}. This goes to ${list(d.to.map((k) => NAMES[k]))}. Change anything, then send it.`;
   if (d.kind === "msg" && d.from) return `Here’s a draft, from where ${d.from} stands today. Change anything, then send it.`;
   if (d.kind === "msg" && d.about !== undefined && !d.text) return d.about ? `What do you want to tell ${list(d.to.map((k) => NAMES[k]))} about ${d.about}?` : `What do you want to tell ${list(d.to.map((k) => NAMES[k]))}?`;
   if (d.kind === "msg") return d.conv ? `Here it is, going to your conversation with ${list(d.to.map((k) => NAMES[k]))}. Change anything, then send it.` : "Here it is. Change anything, then send it.";

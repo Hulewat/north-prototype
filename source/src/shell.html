@@ -190,11 +190,13 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .pop-row em { color: var(--coral); font-style: normal; font-weight: 500; }
 
 .scroll { container: pg / inline-size; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;   }
-.content { position: relative; max-width: 1194px; padding: 50px 43px 40px 32px; display: flex; flex-direction: column; }
+.content { --pg-r: 43px; position: relative; max-width: 1194px; padding: 50px 43px 40px 32px; display: flex; flex-direction: column; }
 /* Figma "Rectangle 3": #ccdae1 @50% at the top → var(--white) at the bottom, with a stacked inner shadow that seats it above the cards */
-.content::before { content: ""; position: absolute; left: -40px; right: -100vw; top: 0; height: 232px; pointer-events: none;
+/* each band stops where the page does: right: -100vw made every page 1,440px wider than itself, so dragging a selection past the edge slid the whole page
+   sideways off to nothing. The seat shadow’s own edge (spread -8) is outside the band, so none of it shows at the right (overnight, Dec 26) */
+.content::before { content: ""; position: absolute; left: -40px; right: calc(0px - var(--cx) - var(--gut, 0px)); top: 0; height: 232px; pointer-events: none;
   background: linear-gradient(180deg, rgba(217,224,230,.65), var(--white));
-  box-shadow: inset 0 -3px 6px rgba(0,0,0,.04), inset 0 -10px 10px rgba(0,0,0,.03), inset 0 -23px 14px rgba(0,0,0,.02), inset 0 -40px 16px rgba(0,0,0,.01); }
+  box-shadow: inset 0 -11px 6px -8px rgba(0,0,0,.04), inset 0 -18px 10px -8px rgba(0,0,0,.03), inset 0 -31px 14px -8px rgba(0,0,0,.02), inset 0 -48px 16px -8px rgba(0,0,0,.01); }
 .content > * { position: relative; }
 .hello h1 { margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -0.005em; line-height: 33px; }
 .hello p { margin: 14px 0 0 5px; font-size: 16px; line-height: 20px; color: var(--ink); }
@@ -342,7 +344,7 @@ svg text { font-family: var(--font); }
 @media (max-width: 960px) {
   /* the narrow desktop is the desktop with its sidebar folded to the rail (chat.jsx syncRail), not a phone: the page keeps its
      panel and its own scroll; only its gutters close to 32 */
-  .content { padding-left: 32px; padding-right: 32px; }
+  .content { --pg-r: 32px; padding-left: 32px; padding-right: 32px; }
   /* the rail is this width's sidebar: there's no room to open it beside the page, so its button slides the whole sidebar out over
      the page and the page stays where it is, as Linear does in a narrow window (Seth, Dec 19: "yes like linear"; chat.jsx sideOver).
      The column keeps the rail's 64; the sidebar unfolds past it on the window's own paper, lifted like the floating chat */
@@ -1715,13 +1717,12 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .cc-viz { margin-top: 14px; }
 .cc-viz .viz svg, .cc-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
 .cc.is-viz .cc-graph { padding-bottom: 18px; }
+.nmc-desk .cc-viz.is-real { padding-bottom: 8px; } /* the axis words keep off the card’s foot */
 /* drawn for a 723-wide board; at chat width the small labels would land ~4px. In a narrow card they're set to ~20 units (≈9px) */
 @container cc (max-width: 470px) {
-  .cc-viz svg text:is([font-size="10"], [font-size="11"], [font-size="12"], [font-size="13"]) { font-size: 20px; }
-  .cc-viz.is-arr svg text[font-size="11.5"] { font-size: 24px; }
+  .cc-viz:not(.is-real) svg text:is([font-size="10"], [font-size="11"], [font-size="12"], [font-size="13"]) { font-size: 20px; }
 }
-.cc-full.is-narrow:not(.is-big) .cc-viz svg text:is([font-size="10"], [font-size="11"], [font-size="12"], [font-size="13"]) { font-size: 20px; }
-.cc-full.is-narrow:not(.is-big) .cc-viz.is-arr svg text[font-size="11.5"] { font-size: 24px; }
+.cc-full.is-narrow:not(.is-big) .cc-viz:not(.is-real) svg text:is([font-size="10"], [font-size="11"], [font-size="12"], [font-size="13"]) { font-size: 20px; }
 .cc-full .cc-viz svg text { transition: font-size var(--morph-d, .45s) var(--morph-e, ease); }
 /* Home, closed tiles: one navy set. A pinned chat chart's preview goes to the same quiet grey as the other tiles' previews */
 .mtile:not(.is-open) .cc-embed.is-mini { filter: grayscale(1) contrast(.55) brightness(1.32); transition: filter .3s; }
@@ -2382,7 +2383,7 @@ button.gc-go:disabled { opacity: .35; }
 .cc-lines-head span { font-size: 13px; color: var(--navy); margin-right: 14px; }
 .cc-lines-head i { font-style: normal; font-size: 24px; line-height: 28px; letter-spacing: -0.02em; color: var(--coral); }
 .cc-lines-head em { font-style: normal; font-size: 13px; color: var(--coral); }
-@container cc (max-width: 470px) { .cc-lines-head b { font-size: 36px; line-height: 40px; } .cc-lines-head i { font-size: 20px; } }
+@container cc (max-width: 470px) { .cc-lines-head { display: grid; grid-template-columns: max-content 1fr; } /* a number keeps its words: "$1.01M" ended one line and "pace by now" started the next */ .cc-lines-head b { font-size: 36px; line-height: 40px; } .cc-lines-head i { font-size: 20px; } }
 
 /* ---- tuning layer (tune.jsx): dials hidden unless switched on with D; panel stops above the timeline; tune-an-element */
 .dials-off .dialkit-root { display: none !important; }
@@ -2409,7 +2410,7 @@ button.gc-go:disabled { opacity: .35; }
 .topbar.is-home.is-flat, .topbar.is-home.is-flat > * { pointer-events: none; } .topbar.is-home.is-flat button, .topbar.is-home.is-flat input, .topbar.is-home.is-flat .composer { pointer-events: auto; }
 .home-page { position: relative; }
 .home-page > .hello, .home-page > .home-ask { position: relative; z-index: 1; }
-.hw-wrap { position: absolute; left: -32px; right: -100vw; top: -132px; height: var(--band-h, 300px); z-index: 0; pointer-events: none; overflow: hidden; transition: height .45s cubic-bezier(.22,1,.36,1); }
+.hw-wrap { position: absolute; left: -32px; right: calc(0px - var(--pg-r) - var(--cx) - var(--gut, 0px)); top: -132px; height: var(--band-h, 300px); z-index: 0; pointer-events: none; overflow: hidden; transition: height .45s cubic-bezier(.22,1,.36,1); }
 .chat-open .hw-wrap { opacity: 0; transition: opacity .3s; }
 .hw { position: absolute; inset: 0; font-family: "Geist Mono", ui-monospace, monospace; font-size: var(--hw-size, 9.5px); line-height: 12px; letter-spacing: .06em; color: var(--navy);
   -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
@@ -6418,9 +6419,9 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 /* leadership's header holds; the page slides up over it */
 .content:has(.lead-head)::before { display: none; }
 .lead-head { position: sticky; top: var(--hs-top, 50px); z-index: 0; }
-.lead-head::before { content: ""; position: absolute; left: -40px; right: -100vw; top: -400px; bottom: 0; pointer-events: none; z-index: -1;
+.lead-head::before { content: ""; position: absolute; left: -40px; right: calc(0px - var(--pg-r) - var(--cx) - var(--gut, 0px)); top: -400px; bottom: 0; pointer-events: none; z-index: -1;
   background: linear-gradient(180deg, rgba(217,224,230,.65), var(--white));
-  box-shadow: inset 0 -3px 6px rgba(0,0,0,.04), inset 0 -10px 10px rgba(0,0,0,.03), inset 0 -23px 14px rgba(0,0,0,.02), inset 0 -40px 16px rgba(0,0,0,.01); }
+  box-shadow: inset 0 -11px 6px -8px rgba(0,0,0,.04), inset 0 -18px 10px -8px rgba(0,0,0,.03), inset 0 -31px 14px -8px rgba(0,0,0,.02), inset 0 -48px 16px -8px rgba(0,0,0,.01); }
 .lead-head .hw-wrap { height: calc(100% + 132px - var(--nd-h, 0px)); }
 .lead-body { position: relative; z-index: 2; margin: 0 -43px 0 -32px; padding: 0 43px 0 32px; border-radius: 16px 16px 0 0; background: var(--white);
   box-shadow: 0 -1px 0 rgba(9,53,85,.06), 0 -18px 40px -12px rgba(9,53,85,.10); }
@@ -7031,7 +7032,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-you { min-width: 0; }
 .nmc-you p { margin: 0; max-width: 82%; min-width: 0; overflow-wrap: anywhere; padding: 10px 14px; border-radius: 12px; background: rgba(9,53,85,.05); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nmc-north { display: flex; flex-direction: column; gap: 24px; }
-.nmc-ans { margin: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; color: var(--ink); }
+.nmc-ans { margin: 0; white-space: pre-line; text-wrap: pretty; /* its paragraphs, as the desktop's .ch-text keeps them */ overflow-wrap: anywhere; font-size: 15px; line-height: 24px; color: var(--ink); }
 .nmc-work { display: flex; align-items: center; gap: 10px; height: 24px; font-size: 15px; color: var(--grey); }
 .nmc-take { display: flex; align-items: flex-start; gap: 10px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; }
 .nmc-take span { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.4); }
@@ -8834,7 +8835,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .dash-head { padding-left: 20px; }
 /* desktop: 64 on both sides of every page (was 32 left, 43 right: lopsided and tight to the sidebar). The cap grows by the
    same 53 so a wide window keeps the same content width */
-@media (min-width: 961px) { .content { padding-left: 64px; padding-right: 64px; max-width: 1247px; } }
+@media (min-width: 961px) { .content { --pg-r: 64px; padding-left: 64px; padding-right: 64px; max-width: 1247px; } }
 /* a wide monitor: the page keeps its one width (1247, so 1119 of content) and sits centred in the panel, not on its left with the
    rest of the monitor empty (Seth, Dec 18, asked "what should we do?" for 2560: one content width per page, centred). --cx is the
    margin each side; it's registered so it computes once, on .content against the scroll box, and reaches every band that bleeds
@@ -8844,7 +8845,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
    the top bar does (the scroll box would otherwise be a scrollbar narrower than the bar above it). */
 @property --cx { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @media (min-width: 961px) { .scroll > .content { --cx: max(0px, calc((100cqw - 1247px) / 2)); margin-left: var(--cx); } }
-@media (min-width: 1500px) { .scroll { scrollbar-gutter: stable both-edges; } }
+@media (min-width: 1500px) { .scroll { scrollbar-gutter: stable both-edges; --gut: 16px; } } /* --gut: the bands paint on under the scrollbar’s strip at the right, as they do at the left */
 .content::before { left: calc(-40px - var(--cx)); }
 .hw-wrap { left: calc(-32px - var(--cx)); }
 .lead-head::before { left: calc(-40px - var(--cx)); }

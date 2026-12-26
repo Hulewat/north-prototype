@@ -68,7 +68,7 @@ export const FILES = [
     flow: [["jordan", "Written", "done"], ["sam", "Share with Priya alongside the packet", "next"]],
     body: [["h", "Week one, once they sign"], ["sec", [["Day 1", "Kickoff with Priya Shah (COO) and their team leads", "Jordan"], ["Day 2", "Connect HubSpot so Felix sees their listings", "Jordan"], ["Day 3", "Felix setup call, the same one Brightwater had", "Customer Value"], ["Day 5", "First check-in", "Jordan"]]],
       ["h", "Why it’s ready now"], ["p", "So Priya can see what the first week looks like before she signs. It answers the question buyers ask right before legal does."]] },
-  { k: "webdeck", chat: "t-web", dept: "Marketing", t: "Q1 webinar for brokerages", kind: "Deck", by: "paul", when: "Today", st: "Draft",
+  { k: "webdeck", chat: "t-web", dept: "Marketing", t: "Q1 webinar for brokerages", nm: "The Q1 webinar deck", kind: "Deck", by: "paul", when: "Today", st: "Draft",
     slides: [
       { k: "w1", layout: "cover", over: "Fello · Q1 webinar", t: "How brokerages use Felix on their listings", sub: "Draft · for review" },
       { k: "w2", layout: "statement", t: "The hook", sub: "Brokerages keep asking how other teams use Felix on listings. This is the answer, from teams who do it." },
@@ -126,7 +126,7 @@ export const FILES = [
       { k: "s3", layout: "list", t: "What changed for us", items: ["Brightwater went live on Portal; Felix builds every listing page", "Agents hand the work to whoever owns it"], note: "Sample figures." },
       { k: "s4", layout: "statement", t: "What we’d tell you", sub: "Start with the decision, not the chart." },
     ] },
-  { k: "workshop", dept: "Marketing", t: "Brokerage leaders workshop", kind: "Doc", by: "lisa", when: "Today", st: "Agenda",
+  { k: "workshop", dept: "Marketing", t: "Brokerage leaders workshop", nm: "The plan for the brokerage leaders workshop", kind: "Doc", by: "lisa", when: "Today", st: "Agenda",
     body: [["h", "November 24 · Agenda"], ["sec", [["9:00", "Welcome, and why we built Portal", "Beyonce"], ["9:30", "Brightwater Realty: every listing built on Portal", "Brightwater, with Lisa’s video"], ["10:15", "Working session: your first 30 days on Portal", "Customer Value"], ["11:00", "What’s next for Portal", "Dustin"]]],
       ["h", "Who’s coming"], ["p", "Leaders from 14 brokerages, 9 of them customers. Sample list."]] },
   { k: "pipeline", dept: "Sales", t: "Q4 pipeline", kind: "Report", by: "riley", when: "Today", st: "4 charts",
@@ -150,7 +150,7 @@ export const FILES = [
   { k: "felixhealth", dept: "Product & Eng", t: "Felix health, October so far", kind: "Report", by: "dustin", when: "Today", st: "Done",
     body: [["p", "Where Product & Eng stands this month, from Company Health."], kv([["Felix handoffs per 1K", "9.61", "101% of pace (9.55)"], ["Daily active users", "1,577", "target 1,700"], ["Active accounts", "28.5%", "target 30%"], ["Fello health", "68", "target 73"], ["Felix health", "70", "target 78"]])] },
   // what each team keeps for everyone: the rules and playbooks other teams work from
-  { k: "defs", dept: "RevOps", t: "What we count, and how", kind: "Doc", by: "riley", when: "Monday", st: "The company’s definitions",
+  { k: "defs", dept: "RevOps", t: "What we count, and how", nm: "“What we count, and how”", kind: "Doc", by: "riley", when: "Monday", st: "The company’s definitions",
     body: [["p", "One meaning for every number North shows. When two places disagree, this decides."],
       ["sec", [["Demo scheduled", "A first demo booked with a Medium+ team, counted in the month it was booked", "Marketing"], ["Demo held", "That demo happened, counted in the month it happened", "Marketing"],
         ["Pipeline", "The opportunity value created when a held demo becomes a deal", "Sales"], ["Marketing revenue", "Closed revenue from deals whose first touch was inbound", "Marketing"],
@@ -165,7 +165,7 @@ export const FILES = [
     slides: [{ k: "q1", layout: "cover", over: "Fello · Quarterly review", t: "Your quarter with Fello", sub: "What Felix did for your agents" },
       { k: "q2", layout: "list", t: "What Felix did", items: ["Leads handed to your agents, and how many booked", "Listings live on Portal", "Agents using Felix every week"] },
       { k: "q3", layout: "list", t: "What’s next", items: ["Seats for next year", "Portal on every listing", "Next quarter’s goal, in one number"] }] },
-  { k: "hubspot", dept: "RevOps", t: "What’s waiting on the HubSpot sync", kind: "Doc", by: "orin", when: "Today", st: "Open",
+  { k: "hubspot", dept: "RevOps", t: "What’s waiting on the HubSpot sync", nm: "The list of what’s waiting on the HubSpot sync", kind: "Doc", by: "orin", when: "Today", st: "Open",
     body: [["p", "Work that can’t move until the HubSpot sync lands."], ["li", ["Orin: why new logos are behind pace", "Onboarding plans that need Coastline’s listings connected"]]] },
 ];
 // ---- transcripts: a meeting's full record. Never read from the top; you land on the minute a recap line came from.

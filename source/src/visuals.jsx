@@ -10,6 +10,10 @@ const SWEEP = bezier([0.5, 0, 0.2, 1]);
 
 export const MotionCtx = createContext(null);
 export const W = 723, H = 207;
+// a narrow card (the phone's, the side chat's) draws these at its real width, never the 723 board shrunk to fit: its labels came out 4.4px on the phone
+// ("OCT 6", "Target 85"), and one landed on the dot beside it (overnight, Dec 26). RealW holds that width; 0 is the board
+export const RealW = createContext(0);
+const useReal = () => { const r = useContext(RealW); return { W: r || W, n: r > 0 }; };
 
 export const mixHex = (a, b, t) => {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
@@ -85,7 +89,7 @@ export function TipBody({ id, eyebrow, title, sub, rows, act }) {
 
 // ---------- shared frame: SVG + pointer → viewBox coords + HTML tooltip
 export function VisualFrame({ label, pick, children }) {
-  const ref = useRef(null);
+  const ref = useRef(null), { W } = useReal();
   const [hover, setHover] = useGraceHover(180);
   const cur = useRef(null); cur.current = hover;
   const M = useContext(MotionCtx);
@@ -123,14 +127,14 @@ export function VisualFrame({ label, pick, children }) {
   );
 }
 
-export const tipAlign = (x) => (x > W * 0.7 ? "right" : x < W * 0.3 ? "left" : "center");
+export const tipAlign = (x, w = W) => (x > w * 0.7 ? "right" : x < w * 0.3 ? "left" : "center");
 export const Big = ({ x, y, fill, children, size = 48, anchor = "start" }) => (
   <text x={x} y={y} fill={fill} fontSize={size} fontWeight={400} letterSpacing="-0.03em" textAnchor={anchor}
    >{children}</text>
 );
-export const Small = ({ x, y, fill = C.axis, w = 500, size = 10, anchor = "start", children, opacity = 1 }) => (
-  <text x={x} y={y} fill={fill} fontSize={size} fontWeight={w} textAnchor={anchor} opacity={opacity}>{children}</text>
-);
+export const Small = ({ x, y, fill = C.axis, w = 500, size = 10, anchor = "start", children, opacity = 1 }) => { const { n } = useReal(); return (
+  <text x={x} y={y} fill={fill} fontSize={n ? Math.max(11, size) : size} fontWeight={w} textAnchor={anchor} opacity={opacity}>{children}</text>
+); };
 
 // =============== 1 · Booked ARR — ticks v2
 export function BookedTicks({ p }) {
@@ -285,9 +289,9 @@ export function WinRings({ p }) {
 
 // =============== 3 · New logos — area, pace line, dotted projection
 export function LogosArea({ p }) {
-  const { E } = useContext(MotionCtx);
+  const { E } = useContext(MotionCtx), { W, n } = useReal(), span = n ? W - 16 : 700;
   const base = 178, top = 78;
-  const X = (d) => 8 + ((d - 1) / 30) * 700, Y = (v) => base - ((base - top) * v) / 85;
+  const X = (d) => 8 + ((d - 1) / 30) * span, Y = (v) => base - ((base - top) * v) / 85;
   const pts = [[1, 0], [6, 11], [13, 24], [20, 40], [27, 55]];
   const at = (d) => { for (let i = 1; i < pts.length; i++) if (d <= pts[i][0]) { const [d0, v0] = pts[i - 1], [d1, v1] = pts[i]; return lerp(v0, v1, (d - d0) / (d1 - d0)); } return 55; };
   const proj = (55 / 27) * 31;
@@ -301,11 +305,11 @@ export function LogosArea({ p }) {
   const area = `M${X(1)} ${base}` + pts.map(([d, v]) => `L${X(d)} ${Y(v)}`).join("") + `L${X(27)} ${base}Z`;
   const paceNow = (85 * 26) / 30;
   const pick = (x, y) => {
-    const d = clamp(Math.round(1 + ((x - 8) / 700) * 30), 1, 31);
+    const d = clamp(Math.round(1 + ((x - 8) / span) * 30), 1, 31);
     const pace = (85 * (d - 1)) / 30;
     const vv = d <= 27 ? at(d) : 55 + ((proj - 55) * (d - 27)) / 4;
     if (x < 0 || y < Math.min(Y(vv), Y(pace)) - 16 || y > base + 4) return null; // on the area or its lines, not the space above
-    if (d <= 27) { const v = at(d); return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: tipAlign(X(d)), title: `Oct ${d}`, rows: [{ c: C.navyFill, k: "Signed", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } }; }
+    if (d <= 27) { const v = at(d); return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: tipAlign(X(d), W), title: `Oct ${d}`, rows: [{ c: C.navyFill, k: "Signed", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } }; }
     const v = 55 + ((proj - 55) * (d - 27)) / 4;
     return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: "right", title: `Oct ${d}`, rows: [{ c: C.pace, k: "Projected", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } };
   };
@@ -343,13 +347,13 @@ export function LogosArea({ p }) {
           <line x1={X(27)} y1={Y(55)} x2={lerp(X(27), X(31), projP)} y2={lerp(Y(55), Y(proj), projP)} stroke={C.pace} strokeWidth={1.5} strokeDasharray="2 3" strokeLinecap="round" />
           <g opacity={projP}>
             <circle cx={X(31)} cy={Y(proj)} r={3} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={711} y={121} fill={C.target} w={600} size={11} anchor="end">{`${Math.round(proj)} projected`}</Small>
+            <Small x={n ? W : 711} y={121} fill={C.target} w={600} size={11} anchor="end">{n ? Math.round(proj) : `${Math.round(proj)} projected`}</Small>{/* narrow: the number alone, the words over the card say what it is */}
           </g>
           <g opacity={tgtP}>
             <circle cx={X(31)} cy={Y(85)} r={3.5 * clamp(tgtP * 1.4)} fill={C.target} />
-            <Small x={712} y={68} fill={C.target} w={600} size={11} anchor="end">Target 85</Small>
+            <Small x={n ? W : 712} y={68} fill={C.target} w={600} size={11} anchor="end">Target 85</Small>
           </g>
-          {[[6, "OCT 6"], [13, "OCT 13"], [20, "OCT 20"], [27, "OCT 27"], [31, "OCT 31"]].map(([d, t]) => (
+          {[[6, "OCT 6"], [13, "OCT 13"], [20, "OCT 20"], [27, "OCT 27"], [31, n ? "31" : "OCT 31"]].map(([d, t]) => (
             <Small key={d} x={d === 31 ? W : X(d)} y={198} anchor={d === 31 ? "end" : "middle"} fill={d === 27 ? C.pace : C.axis} w={d === 27 ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
           ))}
           {h && (
@@ -368,8 +372,8 @@ export function LogosArea({ p }) {
 // the ruler: one value against its target on a scale; the gap between them lights up. Held-demo win rate is the default.
 const DEMO_RULER = { you: 19.9, target: 23.5, lo: 0, hi: 30, ticks: [0, 10, 20, 30], pre: "", suf: "%", dec: 1, label: "Held demo win rate against target" };
 export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
-  const { E, spread } = useContext(MotionCtx);
-  const N = 181, lo = cfg.lo, hi = cfg.hi, per = (hi - lo) / (N - 1), ty = 145, th = 40;
+  const { E, spread } = useContext(MotionCtx), { W, n } = useReal();
+  const N = n ? Math.floor((W - 1) / 4) + 1 : 181, lo = cfg.lo, hi = cfg.hi, per = (hi - lo) / (N - 1), ty = 145, th = 40;
   const X = (v) => ((v - lo) / per) * 4, f = (v) => `${cfg.pre}${v.toFixed(cfg.dec)}${cfg.suf}`, tk = (v) => `${cfg.pre}${+v.toFixed(2)}${cfg.suf}`;
   const meterP = E(win(p, 0.05, 0.6));
   const gapP = win(p, 0.55, 0.85);
@@ -383,7 +387,7 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
     if (y < ty - 20 || y > ty + th + 4) return null; // on the ruler only
     const v = clamp(lo + (x / W) * (hi - lo), lo, hi);
     const d = cfg.target - v, unit = cfg.suf === "%" ? " pts" : "";
-    return { v, tip: { x, y: ty - 26, align: tipAlign(x), title: f(v), rows: [d > 0 ? { c: cfg.lowerBetter ? C.teal : C.target, k: `${cfg.pre}${Math.abs(d).toFixed(cfg.dec)}${unit || cfg.suf} below target` } : { c: cfg.lowerBetter ? C.target : C.teal, k: `${cfg.pre}${(-d).toFixed(cfg.dec)}${unit || cfg.suf} above target` }] } };
+    return { v, tip: { x, y: ty - 26, align: tipAlign(x, W), title: f(v), rows: [d > 0 ? { c: cfg.lowerBetter ? C.teal : C.target, k: `${cfg.pre}${Math.abs(d).toFixed(cfg.dec)}${unit || cfg.suf} below target` } : { c: cfg.lowerBetter ? C.target : C.teal, k: `${cfg.pre}${(-d).toFixed(cfg.dec)}${unit || cfg.suf} above target` }] } };
   };
   return (
     <VisualFrame label={cfg.label} pick={(x, y) => { const r = pick(x, y); setKc(r ? x : null); return r; }}>
@@ -397,14 +401,14 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
               const vv = lo + v;
               if (vv <= youV + 1e-6) return null;
               const gi = vv >= gA && vv <= gB ? stag(gapP, Math.round((vv - gA) / per), Math.max(1, Math.round((gB - gA) / per)), spread) : 0;
-              const up = lift * keys[i];
+              const up = lift * (keys[i] || 0);
               return <rect key={i} x={x} y={ty - up} width={1} height={th + up} fill={gi > 0 ? mixHex(C.line, gapCol, gi) : C.line} />;
             })}
           </g>
           <g filter="url(#grain)">
             {Array.from({ length: N }, (_, i) => {
               const v = i * per;
-              const up = lift * keys[i];
+              const up = lift * (keys[i] || 0);
               return lo + v <= youV + 1e-6 ? <rect key={i} x={i * 4} y={ty - up} width={2} height={th + up} fill={C.purple} /> : null;
             })}
           </g>
@@ -415,7 +419,7 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
           <g opacity={tgtP} transform={`translate(0 ${-8 * (1 - E(tgtP))})`}>
             <line x1={X(cfg.target)} y1={129} x2={X(cfg.target)} y2={185} stroke={C.target} strokeWidth={1.5} />
             <circle cx={X(cfg.target)} cy={129} r={3.5} fill={C.target} />
-            <Small x={X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={137} fill={C.target} w={600} size={11} anchor={cfg.you > cfg.target ? "end" : "start"}>{`Target ${f(cfg.target)}`}</Small>
+            <Small x={n ? (cfg.you > cfg.target ? 0 : W) : X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={n ? 117 : 137} fill={C.target} w={600} size={11} anchor={(cfg.you > cfg.target) === n ? "start" : "end"}>{`Target ${f(cfg.target)}`}</Small>
           </g>
           {cfg.ticks.map((v) => <Small key={v} x={v === hi ? W : X(v)} y={202} anchor={v === lo ? "start" : v === hi ? "end" : "middle"} fill={C.mute} opacity={win(p, 0, 0.3)}>{tk(v)}</Small>)}
         </>
@@ -428,10 +432,10 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
 const EXP_LINES = { book: [[1, 0], [6, 0.095], [13, 0.26], [20, 0.48], [27, 0.734]], goal: [[1, 0], [31, 1.174]], max: 1.2, ticks: [0, 0.4, 0.8, 1.2], today: 27,
   big: [734.0, "K", 1, "booked"], sub: [1.01, "M", 2, "pace by now"], target: "$1.17M target", rowsK: ["Booked", "Pace"], label: "Expansion ARR booked against pace" };
 export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = false }) {
-  const { E } = useContext(MotionCtx);
+  const { E } = useContext(MotionCtx), { W, n } = useReal();
   // bare: the numbers sit above the chart (in the card), the chart takes the full width and height
   // narrow (docked chat): the two numbers become one quiet line above, and the chart takes the full width
-  const x0 = bare || narrow ? 52 : 296, x1 = 719, top = narrow && !bare ? 48 : 22, base = 172, max = cfg.max, T = cfg.today;
+  const x0 = bare || narrow ? 52 : 296, x1 = n ? W - 4 : 719, top = narrow && !bare ? 48 : 22, base = 172, max = cfg.max, T = cfg.today;
   const X = (d) => x0 + ((d - 1) / 30) * (x1 - x0), Y = (v) => base - ((base - top) * v) / max;
   const goal = cfg.goal, book = cfg.book, bEnd = book[book.length - 1][1], gEnd = goal[goal.length - 1][1];
   const money = (v) => (v === 0 ? "$0" : v >= 1 ? `$${+v.toFixed(2)}M` : `$${Math.round(v * 1000)}K`);
@@ -452,7 +456,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
     if (y < lineY - 16 || y > base + 4) return null; // on the lines or the fill under them, not the space above
     const rows = [{ c: C.pace, k: cfg.rowsK[1], v: money(pv) }];
     if (d <= T) { const bv = at(book, d); rows.unshift({ c: C.navy, k: cfg.rowsK[0], v: money(bv) }); rows.push({ k: "Gap", v: money(Math.abs(pv - bv)) }); }
-    return { d, tip: { x: X(d), y: Y(pv) - 14, align: tipAlign(X(d)), title: d === T ? `Today · Oct ${T}` : `Oct ${d}`, rows } };
+    return { d, tip: { x: X(d), y: Y(pv) - 14, align: tipAlign(X(d), W), title: d === T ? `Today · Oct ${T}` : `Oct ${d}`, rows } };
   };
   return (
     <VisualFrame label={cfg.label} pick={pick}>
@@ -500,9 +504,9 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
           {(() => { const s = clamp((dSweep - T) * 1.2); return <circle cx={X(T)} cy={Y(bEnd)} r={4.5 * s} fill={C.navy} stroke={C.paper} strokeWidth={1.5} />; })()}
           <g opacity={clamp((dSweep - 30.2) * 2)}>
             <circle cx={X(31)} cy={Y(gEnd)} r={3.5} fill={C.target} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={708} y={19} fill={C.target} w={600} size={11} anchor="end">{cfg.target}</Small>
+            <Small x={n ? W : 708} y={n ? 12 : 19} fill={C.target} w={600} size={11} anchor="end">{cfg.target}</Small>
           </g>
-          {(narrow ? [[1, "Oct 1"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]] : [[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]]).filter(([d, t]) => t === "Today" || d === 1 || Math.abs(d - T) > 3).map(([d, t]) => (
+          {(narrow ? [[1, "Oct 1"], [15, "Oct 15"], [T, "Today"], [31, n ? "31" : "Oct 31"]] : [[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]]).filter(([d, t]) => t === "Today" || d === 1 || Math.abs(d - T) > 3).map(([d, t]) => (
             <Small key={d + t} x={d === 1 ? x0 : d === 31 ? x1 : X(d)} y={190} anchor={d === 1 ? "start" : d === 31 ? "end" : "middle"} fill={d === T ? C.navy : C.axis} w={d === T ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
           ))}
           {h && (
@@ -525,9 +529,9 @@ const TTV_RANGE = { now: 20.9, goal: 15, max: 30, nowL: "Current: 20.9d", goalL:
   axis: (d) => (d === 0 ? "0 days" : d === 30 ? "30 days" : d), label: "Days to 10 handoffs against target",
   tips: { goal: ["Target · 15 days", "Days to 10 handoffs"], now: ["Current · 20.9 days", "Average across accounts"], gap: ["+5.9 days", "39% over target"] } };
 export function Range({ p, d = TTV_RANGE }) {
-  const { E, spread } = useContext(MotionCtx) || { E: (t) => t, spread: 0.5 };
+  const { E, spread } = useContext(MotionCtx) || { E: (t) => t, spread: 0.5 }, { W, n } = useReal();
   // k: drawn narrow (a phone), the small labels grow back to a readable size; the gap's words, which can't fit the thin band then, go
-  const { now, goal, max } = d, base = 185, X = (v) => (v / max) * 715 + 4, step = max / 30, k = d.k || 1;
+  const { now, goal, max } = d, base = 185, X = (v) => (v / max) * (W - 8) + 4, step = max / 30, k = d.k || 1;
   // axis lays down → both lollipops rise together at the middle of the gap → they split apart to the target and now,
   // and the gap opens between them: the band and its words grow with the split
   const axisP = win(p, 0, 0.28);
@@ -549,8 +553,8 @@ export function Range({ p, d = TTV_RANGE }) {
         <>
           {/* bare: the numbers are already said in words over it (a finished job's panel), so the chart doesn't say them again */}
           {!d.bare && <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
-            <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={d.nowC}>{d.nowL}</text>
-            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.target}>{d.goalL}</text>
+            <text x={0} y={n ? 26 : 34} fontSize={n ? 28 : 40} letterSpacing="-0.03em" fill={d.nowC}>{d.nowL}</text>
+            <text x={1} y={n ? 60 : 80} fontSize={n ? 28 : 40} letterSpacing="-0.03em" fill={C.target}>{d.goalL}</text>
           </g>}
           <line x1={0} y1={base + 0.25} x2={W * axisP} y2={base + 0.25} stroke={C.edge} strokeWidth={0.5} />
           {Array.from({ length: 31 }, (_, i) => {

@@ -878,6 +878,16 @@ export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(
   return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
     past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [], mine: yourTasks(e, true), wk: e.m.weeks[0], m: e.m })) }; };
 // "What's my next meeting?", "When's board prep?": from the calendar, desktop and phone (overnight, Dec 25: neither could say)
+// a meeting you name by its title, its day or its time ("my 10am", "Friday's forecast call", "tomorrow's 1:1 with Paul"): [days from today, the meeting]
+export function meetingIn(raw) { const t = ` ${String(raw || "").toLowerCase().replace(/[’']s\b/g, "").replace(/[’'?.!,]/g, "").replace(/\s+/g, " ")} `, DOW = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], wd = DOW.findIndex((d) => new RegExp(` ${d} (?!sync)`).test(t));
+  const only = / today | this (morning|afternoon) /.test(t) ? 0 : / tomorrow /.test(t) ? 1 : wd >= 0 ? (wd - TODAY.getDay() + 7) % 7 : null, tm = t.match(/ (?:at )?(\d{1,2})(?::(\d{2}))? ?(am|pm|o ?clock)? /), has = tm && (tm[3] || / at \d/.test(t)) && !/ 1:1 /.test(tm[0]);
+  let at = null; if (has) { let h = +tm[1]; if (tm[3] === "pm" && h < 12) h += 12; if (tm[3] !== "am" && h < 8) h += 12; at = h * 60 + +(tm[2] || 0); }
+  const m = MEETINGS.find((x) => t.includes(` ${x.t.toLowerCase()} `)) || MEETINGS.find((x) => (ALIAS[x.k] || []).some((a) => t.includes(` ${a} `)) && / (meeting|sync|call|review|prep|standup|weekly|check-?in|1:1|one on one) /.test(t)); if (!m && at == null) return null;
+  for (let off = only ?? 0; off <= (only ?? 21); off++) { const e = dayAgenda(off).items.find((x) => !x.past && (m ? x.m && x.m.k === m.k : true) && (at == null || x.start === at)); if (e) return [off, e]; } return null; }
+// "What did we decide on Monday?": the decisions of that meeting, the last time it met. No meeting named: the last one that decided something
+export function decidedIn(raw) { const t = ` ${String(raw || "").toLowerCase().replace(/[’'?.!,]/g, "").replace(/\s+/g, " ")} `; if (!/ (what (did|have) (we|they|you|i) (all )?(decide|decided|agree|agreed)|what was (decided|agreed)|whats been decided|decisions? (from|in|at|on|we made)) /.test(t)) return null;
+  const m = MEETINGS.find((x) => t.includes(` ${x.t.toLowerCase()} `)) || MEETINGS.find((x) => (ALIAS[x.k] || []).some((a) => t.includes(` ${a} `))) || (/ (monday|yesterday|leadership) /.test(t) || !/ (in|at|on|from) (the )?\w+/.test(t) ? MEETINGS[0] : null); if (!m) return null;
+  const wk = m.weeks.find((x) => x.decided && x.decided.length); if (!wk) return null; const n = wk.decided.length; return { topic: m.t, text: `${n === 1 ? "One thing" : n === 2 ? "Two things" : "Three things"}, in ${m.t} on ${wk.d}: ${wk.decided.map((x) => x.replace(/\.$/, "")).join(". ")}.` }; }
 export function meetingSaid(raw) { const t = ` ${String(raw || "").toLowerCase().replace(/[’']/g, "").replace(/[?.!,]/g, " ")} `, on = (off, e) => `${off === 0 ? "today" : off === 1 ? "tomorrow" : ((d) => `${DAY[d.getDay()]}, ${md(d)}`)(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + off))} at ${e.at}`;
   if (/ (book|schedule|set up|move|cancel|tell|ask|remind) /.test(t)) return null;
   const first = (ok) => { for (let off = 0; off < 70; off++) { const e = dayAgenda(off).items.find((x) => !x.past && ok(x)); if (e) return [off, e]; } return null; };
@@ -886,6 +896,7 @@ export function meetingSaid(raw) { const t = ` ${String(raw || "").toLowerCase()
   if (/ (next|upcoming|first) (meeting|call) | meetings? (do i have|left|today|tomorrow|coming up) | any (more )?meetings | (on|left on) my calendar /.test(t)) { const n = first(() => true), today = dayAgenda(0).items, done = today.filter((x) => x.past); if (!n) return null;
     const [off, e] = n; return { topic: "Your meetings", text: `${off && done.length ? `You’re done for today. Next is ${e.t}, ` : `${e.t}, `}${on(off, e)}.` }; }
   if (!/ (whens?|what time|what day) /.test(t)) return null;
+  if (/ board (meeting|meet) | the board (meets?|meeting) /.test(t)) { const p = first((x) => x.m && x.m.k === "board"); return { topic: "The board meeting", text: `The board meets Thursday, December 3.${p ? ` Your prep for it is ${on(p[0], p[1])}.` : ""}` }; }
   const m = MEETINGS.find((x) => t.includes(` ${x.t.toLowerCase()} `)) || MEETINGS.find((x) => (ALIAS[x.k] || []).some((a) => t.includes(` ${a} `)) && / (meeting|sync|call|review|prep|standup|check in|1 1|one on one) /.test(t)); if (!m) return null;
   const n = first((x) => x.m.k === m.k); return n ? { topic: m.t, text: `${m.t} is ${on(n[0], n[1])}.` } : null; }
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();

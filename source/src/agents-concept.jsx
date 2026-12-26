@@ -10,7 +10,8 @@ import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
-import { DotSphere, waitingFrom } from "./goals.jsx";
+import { FOCUS } from "./asked.js";
+import { DotSphere, waitingFrom, openCalls } from "./goals.jsx";
 import { Dots } from "./longtext.jsx";
 import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx"; // the team pages' bar chart (teams.jsx TeamBars), for a ranking's money // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
 import { turnBusy, overDrawFrom } from "./turn.js";
@@ -816,7 +817,7 @@ function naMatch(q, msgs = [], all = msgs) {
   }
   // 4. asking about the agents' work or your own: answered from the jobs
   const workQ = isAsk(q) && (agN && /\b(working on|work|doing|your plate|plate|breakdown|busy|up to|status|got going|have going|done today)\b/i.test(q) /* whole words: "month" isn't "on", "pacing" isn't "going" */
-    || /\b(i|me|my)\b/i.test(q) && /(need to do|on me|waiting on me|should i|my plate|to ?do)/i.test(q)
+    || !agN && FOCUS.test(q) || /\b(i|me|my)\b/i.test(q) && /(need to do|on me|waiting on me|should i|my plate|to ?do)/i.test(q)
     || PEOPLE.some(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q)) && /(got going|working on|on (his|her|their) plate|up to|doing|done today|numbers|tracking|status|how(['’]?s| is| are))/i.test(q));
   if (workQ) { const b = briefOf(q, jobs, "all"), person = PEOPLE.find(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q));
     const chat = agN ? `${AG[agN].n}’s work` : person ? `${person[0]}’s work` : "What needs you";
@@ -1048,6 +1049,10 @@ const FLOOR_ORDER = { done: 0, need: 1, run: 2, wait: 3, queue: 4 };
 const LANE_KPI = [[0, "Booked ARR"], [0, "Booked ARR"], [0, "New ARR"], [2, "TTV: 10 handoffs"], [0, "GRR"], [0, "Expansion ARR"], [1, "Daily active users"]];
 // a team's standing in words: "23% of pace", "93% of target", "5.9d over"
 const laneSaid = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]], ref = row[4].split(" ")[0]; return /%$/.test(row[3]) ? `${row[3]} of ${ref}` : row[3]; };
+// how a lane stands in a sentence: its Company Health score and the number holding it back, both by name, so an answer in chat and the page
+// never give one lane two numbers ("How's Sam doing?" said 92% of pace beside the page's 84; overnight, Dec 26)
+const laneHow = (li) => { const rows = HLANES[li][3].filter((r) => r[2] != null && /%$/.test(r[3])), low = rows.reduce((a, r) => (r[2] < a[2] ? r : a), rows[0]);
+  return `scores ${HLANES[li][2]} on Company Health${!low ? "" : low[2] < 95 ? `, held back by ${low[0]} at ${low[3]} of ${low[4].split(" ")[0]}` : ", with every number at its pace or past it"}`; };
 const kpiOf = (i) => { const [r, n] = LANE_KPI[i], row = HLANES[i][3][r]; return { n, v: row[1], s: row[3], p: row[2] }; };
 // a lane's number as a progress bar, in the same language as Home's goals and the heatmap: value, where it stands, how full,
 // and the pace mark where there is one. All of it from Company Health.
@@ -1461,7 +1466,7 @@ const PEOPLE = Object.entries(OWNERS).flatMap(([lane, o]) => o.split(/\s*\/\s*/)
 // number is real); the model only puts them in the speaker's voice. Without the model, the same facts in a written voice.
 const n2w = (n) => (["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n));
 // a task said in a sentence: "Write the Monday sync doc" becomes "writing the Monday sync doc"
-const ING = { Approve: "approving", Write: "writing", Start: "starting", Find: "finding", Sum: "summing", Explain: "explaining", Check: "checking", Rank: "ranking", Review: "reviewing", Make: "making", Forecast: "forecasting", Line: "lining", Break: "breaking", Group: "grouping", "Re-route": "re-routing", Build: "building", Create: "creating", Put: "putting", Prep: "prepping", Prepare: "preparing", Design: "designing", Draw: "drawing", Record: "recording" };
+const ING = { Keep: "keeping", Define: "defining", Send: "sending", Draft: "drafting", Compare: "comparing", Update: "updating", Approve: "approving", Write: "writing", Start: "starting", Find: "finding", Sum: "summing", Explain: "explaining", Check: "checking", Rank: "ranking", Review: "reviewing", Make: "making", Forecast: "forecasting", Line: "lining", Break: "breaking", Group: "grouping", "Re-route": "re-routing", Build: "building", Create: "creating", Put: "putting", Prep: "prepping", Prepare: "preparing", Design: "designing", Draw: "drawing", Record: "recording" };
 const ing = (t) => { const w = t.split(" ")[0]; return ING[w] ? ING[w] + t.slice(w.length) : lower1(t); };
 const qt = (t) => `“${t.replace(/\?$/, "")}”`;
 function briefOf(q, jobs, scope) {
@@ -1475,12 +1480,14 @@ function briefOf(q, jobs, scope) {
   const pick = (js) => [...js].sort((a, b) => ORDER_L[a.st] - ORDER_L[b.st] || b.prog - a.prog).slice(0, 5);
   const facts = [];
   // what do I need to do
-  if (!who && /\b(i|me|my|mine)\b/.test(ql) && /(need|do|to ?do|on me|waiting|should|plate|owe)/.test(ql)) {
+  if (!who && (FOCUS.test(q) || /\b(i|me|my|mine)\b/.test(ql) && /(need|do|to ?do|on me|waiting|should|plate|owe)/.test(ql))) {
     const all = jobs.filter((j) => !j.arch), need = all.filter((j) => j.st === "need"), mine = all.filter((j) => j.mine && j.st !== "need");
     const run = mine.filter((j) => j.st === "run").sort((a, b) => b.prog - a.prog), stuck = mine.filter((j) => j.st === "wait").length, later = mine.filter((j) => j.st === "queue").length;
     const top = need.find((j) => WORTH[j.need]) || need[0], worth = top && WORTH[top.need];
     facts.push(`${need.length} decisions wait on the user`, top && `most valuable: "${top.t}"${worth ? ` (${worth})` : ""}`, `${run.length} of the user’s jobs running`, `${stuck} waiting on data`, `${later} queued`);
-    const text = (need.length ? `You’ve got ${n2w(need.length)} ${need.length === 1 ? "call" : "calls"} to make. I’d start with ${qt(top.t)}${worth ? `: it’s ${lower1(worth).replace(/\.$/, "")}` : ""}.` : "Nothing’s waiting on you right now.")
+    // the calls in Your Day's own count and order, as the phone says them: this said three (the agents' own list) where the page and the phone say four (overnight, Dec 26)
+    const calls = openCalls(), c0 = calls[0]; facts.push(`${calls.length} calls wait on the user on Your Day`);
+    const text = (c0 ? `${cap(n2w(calls.length))} ${calls.length === 1 ? "call is" : "calls are"} waiting on you. I’d start with ${qt((c0.opts.find((o) => o.rec) || c0.opts[0]).l)}: ${lower1(c0.t)}${c0.stake ? `. ${c0.stake.replace(/ \(sample\)/, "").replace(/\.$/, "")}` : ""}.` : need.length ? `You’ve got ${n2w(need.length)} ${need.length === 1 ? "thing" : "things"} to OK. I’d start with ${qt(top.t)}${worth ? `: it’s ${lower1(worth).replace(/\.$/, "")}` : ""}.` : "Nothing’s waiting on you right now.")
       + ` ${run.length ? `${cap(n2w(run.length))} of your jobs ${run.length === 1 ? "is" : "are"} moving${stuck ? `, and ${n2w(stuck)} ${stuck === 1 ? "is" : "are"} waiting on data` : " and nothing’s stuck"}` : "None of your jobs are running"}${later ? `. ${cap(n2w(later))} more start after that.` : "."}`;
     return { ag: "north", text, facts, jobs: [...need, ...run].slice(0, 6), subs: true };
   }
@@ -1493,8 +1500,8 @@ function briefOf(q, jobs, scope) {
       + `${done.length ? ` Today I finished ${ing(done[0].t)}${done.length > 1 ? ` and ${n2w(done.length - 1)} more` : ""}.` : ""}`;
     return { ag: who, text, facts, jobs: pick(js) }; }
   if (person) { const lanes = PEOPLE.filter(([n]) => n === person[0]).map((x) => LANE_N.indexOf(x[1])), js = L.filter((j) => lanes.includes(j.lane)), c = cnt(js), asks = waitingFrom(person[0]), top = js.find((j) => j.st === "need") || js.find((j) => j.st === "run"); // what they're waiting on you for comes first: "How's Heather doing?" said nothing was waiting while her hiring plan was (overnight, Dec 25)
-    facts.push(`${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}`, ...lanes.map((li) => `${LANE_N[li]} is at ${laneSaid(li)}`), `${c.need} decisions waiting`, `${c.run} jobs running`, `${c.done} done today`);
-    const text = `${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}, which is at ${lanes.map((li) => laneSaid(li)).join(" and ")}.`
+    facts.push(`${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}`, ...lanes.map((li) => `${LANE_N[li]} ${laneHow(li)}`), `${c.need} decisions waiting`, `${c.run} jobs running`, `${c.done} done today`);
+    const text = `${person[0]} runs ${lanes.map((li) => LANE_N[li]).join(" and ")}. ${lanes.length > 1 ? lanes.map((li) => `${LANE_N[li]} ${laneHow(li)}`).join(". ") : `It ${laneHow(lanes[0])}`}.`
       + ` ${asks.length ? `${asks.length === 1 ? "One call is" : `${cap(n2w(asks.length))} calls are`} waiting on you: ${qt(asks[0].opts.find((o) => o.rec)?.l || asks[0].t)}` : c.need ? `There ${c.need === 1 ? "is one call" : `are ${n2w(c.need)} calls`} waiting on you there` : "Nothing’s waiting on you there"}${c.run ? `, and ${n2w(c.run)} ${c.run === 1 ? "job is" : "jobs are"} moving` : ""}.`
       + `${top ? ` The one to look at is ${qt(top.t)}.` : ""}`;
     // the numbers: each lane's first three, as they stand
@@ -1505,8 +1512,8 @@ function briefOf(q, jobs, scope) {
     return { ag: "north", text: `I don’t see ${named} on anything in North today. The work I can see is for ${ppl.slice(0, -1).join(", ")} and ${ppl[ppl.length - 1]}.`, facts: [`no work for ${named}`], jobs: [] }; }
   const lane = LANE_N.findIndex((n) => ql.includes(n.toLowerCase()));
   if (lane >= 0) { const js = L.filter((j) => j.lane === lane), c = cnt(js), top = js.find((j) => j.st === "need") || js.find((j) => j.st === "run");
-    facts.push(`${LANE_N[lane]} is at ${laneSaid(lane)}`, `${c.need} decisions`, `${c.run} running`, `${c.done} done`);
-    return { ag: "north", text: `${LANE_N[lane]} is at ${laneSaid(lane)}. ${c.run ? `We’ve got ${n2w(c.run)} ${c.run === 1 ? "job" : "jobs"} on it` : "Nothing’s running there"}${c.need ? `, and ${n2w(c.need)} ${c.need === 1 ? "needs" : "need"} you` : ""}.${top ? ` Start with ${qt(top.t)}.` : ""}`, facts, jobs: pick(js) }; }
+    facts.push(`${LANE_N[lane]} ${laneHow(lane)}`, `${c.need} decisions`, `${c.run} running`, `${c.done} done`);
+    return { ag: "north", text: `${LANE_N[lane]} ${laneHow(lane)}. ${c.run ? `We’ve got ${n2w(c.run)} ${c.run === 1 ? "job" : "jobs"} on it` : "Nothing’s running there"}${c.need ? `, and ${n2w(c.need)} ${c.need === 1 ? "needs" : "need"} you` : ""}.${top ? ` Start with ${qt(top.t)}.` : ""}`, facts, jobs: pick(js) }; }
   const c = cnt(L), need = L.filter((j) => j.st === "need"), top = need.find((j) => WORTH[j.need]) || need[0];
   facts.push(`${c.need} decisions wait on the user`, top && `most valuable: "${top.t}"`, `${c.run} running`, `${c.next} up next`, `${c.done} done today`);
   return { ag: "north", text: `Quick version: ${c.need ? `${n2w(c.need)} ${c.need === 1 ? "thing needs" : "things need"} you` : "nothing needs you"}, ${n2w(c.run)} ${c.run === 1 ? "job is" : "jobs are"} moving, and ${n2w(c.done)} finished today.${top ? ` If you only do one thing, make it ${qt(top.t)}.` : ""}`, facts, jobs: pick(L) };

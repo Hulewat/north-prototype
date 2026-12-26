@@ -12,9 +12,9 @@ import { Snug } from "./snug.jsx";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
 import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, curl } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
-import { BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
+import { RealW, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
-import { ArrChart, LANES, OWNERS, DESC, status as laneStatus } from "./health.jsx";
+import { ArrChart, LANES, OWNERS, DESC, status as laneStatus, askFor, metricFor } from "./health.jsx";
 import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summaryOf, caretXY } from "./gchat.jsx";
 import { HomeWork } from "./home-work.jsx";
 import { getWho, useWho, seatOf } from "./seat.js";
@@ -28,6 +28,8 @@ import { TEAM_CUT } from "./team-art.js";
 import { Face } from "./agents-team.jsx";
 import { ROOM_OF_THREAD, ROOMS, dealIn, dealSay, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
 import { READ } from "./teams.jsx";
+import { attachFile } from "./ups.js";
+import { asked, askedKey, FOCUS } from "./asked.js"; // what a CEO asks that isn't a number's name
 import { THREATS as DEAL_THREATS } from "./deals.js";
 import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./voice.jsx";
 import { onIntent } from "./voice-intents.js";
@@ -133,7 +135,7 @@ const ANSWERS = {
   nrr: {
     topic: "NRR dip in SMB",
     steps: ["Reopening the SMB renewals thread", "Checking Jordan’s book through Dec 31", "Matching renewals to last touch"],
-    text: "Picking this back up: Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month, 6 have a QBR booked, and 4 haven’t had any contact in 60 days. Those 4 look like the three that churned in September.",
+    text: "Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month, 6 have a QBR booked, and 4 haven’t had any contact in 60 days. Those 4 look like the three that churned in September.",
     card: { pin: "chat:nrr", kind: "ticks", title: "SMB renewals due by Dec 31", sub: "Jordan’s book · touched, booked, and gone quiet.", big: "38%", chip: ["down", "4 quiet for 60 days"],
       more: {
         stats: [["Renewals due", "29", "by Dec 31"], ["ARR up for renewal", "$612K", "Jordan’s SMB book"], ["Quiet for 60 days", "4", "$160K ARR"], ["QBRs booked", "6", "of 29"]],
@@ -472,9 +474,17 @@ export function meaning(q) { const t = String(q || ""); if (!MEANING.test(t)) re
 // "What's our NRR?", "How's Felix ARR doing?", "How many paying accounts do we have?": the number itself, how it stands and what's driving it
 // (LEADS, the words its own tile gives), with its chart where the page can lend one. NRR used to come back as Jordan's 29 renewals too
 const NUMS = [["ch-net", "Net new ARR", "net new(?: arr)?"], ["ch-gtm", "ARR to GTM comp", "arr to gtm(?: comp)?|gtm (?:comp|efficiency)"], ["ch-avg", "Avg ARR per account", "(?:avg|average) arr(?: per account)?|arr per account"], ["ch-felix", "Felix ARR", "felix arr"],
-  ["ch-nrr", "NRR", "nrr|net revenue retention"], ["ch-grr", "GRR", "grr|gross revenue retention"], ["ch-pay", "Paying accounts", "paying (?:accounts|customers)"]]
+  ["ch-nrr", "NRR", "nrr|net revenue retention"], ["ch-grr", "GRR", "grr|gross revenue retention"], ["ch-pay", "Paying accounts", "(?:paying )?(?:accounts|customers)"]]
   .map(([id, t, n]) => [id, t, new RegExp(`^\\W*(?:(?:hey |ok )?north\\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are| many)|where(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\\s*(?:(?:our|the|my|fello['’]?s)\\s+)?(?:${n})(?:\\s+(?:doing|at|now|today|looking|like|this month|right|do we have|are there|have we got))*\\W*$`, "i")]);
-export function numberSaid(q) { const t = String(q || "").trim(), m = t && NUMS.find(([, , re]) => re.test(t));
+// the question a number's own page asks ("Ask North why": "What’s driving Booked ARR – Inbound this month?"), answered about that number, in that lane.
+// 27 of the 35 used to come back about something else: Inbound's bookings got total ARR (overnight, Dec 26)
+const squareSaid = (q) => { const f = (x) => x.toLowerCase().replace(/[’']/g, ""), t = f(q); if (!/^(whats driving|why is|what would it take to start tracking) /.test(t)) return null;
+  const all = LANES.flatMap(([ln, , , rows]) => rows.map(([n]) => [ln, n, f(n.includes(ln) ? n : `${ln} ${n}`)])).sort((a, b) => b[2].length - a[2].length); // the longest name first: "avg expansion ARR" isn't "expansion ARR"
+  for (const [ln, n, name] of all) { if (!t.includes(` ${name} `) && !t.includes(` ${name}?`)) continue;
+    const own = { "Booked ARR – Outbound": "outbound", "New logos": "logos", "Win rate from held demo": "demo", "Expansion ARR": "exp", "Win rate": "winrate", "TTV: 10 handoffs": "ttv" }[n]; if (own && ANSWERS[own]) return ANSWERS[own]; // written, with its chart
+    const ex = explainFor({ title: n, lane: ln, k: "chart", t: n }), top = n.includes(ln) ? n : `${ln} ${lc(n)}`; return { ...ex, explain: false, text: ex.text.split(/\n\n+/).slice(0, 3).join("\n\n"), card: null, topic: top }; }
+  return null; };
+export function numberSaid(q) { const t = String(q || "").trim(), sq = squareSaid(t); if (sq) return sq; const m = t && NUMS.find(([, , re]) => re.test(t));
   if (!m) { // one of Company Health's own numbers, by its name ("What's our demo held rate?" got the win rate): what its square says
     const w = t.toLowerCase().replace(/[?.!]+$/, "").replace(/^(?:(?:hey |ok )?north\W+)?(?:what(?:['’]?s| is| are)|how(?:['’]?s| is| are)|show me|pull up|give me|tell me)?\s*(?:(?:our|the|my)\s+)?/, "").replace(/\s+(?:doing|at|now|today|looking|this month|right now)$/, "").replace(/^pipeline$/, "pipeline created").replace(/^churn$/, "downgrade + churn");
     const r = w.length > 5 && LANES.map((l) => [l[0], l[3].find((x) => x[0].toLowerCase() === w && x[1] !== "—")]).filter(([, x]) => x); if (!r || !r.length || /win rate|logos|expansion/.test(w)) return null; // those have a chart of their own
@@ -487,6 +497,7 @@ function answerFor(q, quote, cont) {
   { const mn = !quote && (meaning(q) || numberSaid(q)); if (mn) return mn; }
   if (!quote && /\bwho (owns|runs|leads)\b|\bwho(['’]?s| is) (in charge of|responsible for|the owner)\b/.test(s)) { const la = localAnswer(q); if (la && /\bowns\b/.test(la.text)) return { steps: ["Checking who owns it"], follow: [], noSum: true, ...la, card: null, topic: la.topic || "Who owns what" }; } // "Who owns NRR?" got Jordan's renewals on the desktop
   { const mt = !quote && meetingSaid(q); if (mt) return { steps: ["Reading your calendar"], card: null, follow: [], noSum: true, ...mt }; }
+  if (!quote) { const ak = asked(q); if (ak) return { steps: ["Pulling it together"], card: null, follow: [], noSum: true, ...ak }; const kk = askedKey(q); if (kk) return ANSWERS[kk]; }
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
   if (wentWith() && /\bhow(’s|['’]s| is| are)\b.*\b(plan|moves|40\s*m|\$40)|where (are|is) (we|the plan|my plan)|(is|are) the (plan|moves) (working|holding|on track)/.test(s)) { startLater(); return ANSWERS.tryLater; } // once you've gone with a plan, asking after it brings it back
@@ -539,8 +550,8 @@ export function localAnswer(q) {
   let best = null, bs = 0;
   Object.entries(ANSWERS).forEach(([k, a]) => { if (!a || !a.text || /^try/.test(k)) return; /* a call you can try is opened by asking for it, never by sharing a word ("How’s Sam doing?" got the plan two weeks on; overnight, Dec 25) */ const sc = score(`${a.topic || ""} ${a.topic || ""} ${a.card ? `${a.card.title} ${a.card.sub || ""}` : ""} ${a.text}`); if (sc > bs) { bs = sc; best = { k, a }; } });
   if (best && bs >= 2) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
-  const facts = northKB().split("\n").flatMap((l) => l.split(/(?<=[.;])\s+(?=[A-Z$])/)).map((t) => [score(t), t]).filter(([n]) => n >= Math.min(2, qs.size)) /* one shared word out of several isn't an answer ("Cancel my 10am" got what cancels NRR out) */.sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, t]) => t.replace(/^[A-Z][\w ]+: /, ""));
-  if (best && bs === 1 && !facts.length) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
+  const facts = northKB().split("\n").slice(4) /* the sheet's own shorthand ("NRR 99.9% vs 100.0% target.") is for Claude to read, never for you */.flatMap((l) => l.split(/(?<=[.;])\s+(?=[A-Z$])/)).map((t) => [score(t), t]).filter(([n]) => n >= Math.min(2, qs.size)) /* one shared word out of several isn't an answer ("Cancel my 10am" got what cancels NRR out) */.sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, t]) => t.replace(/^[A-Z][\w ]+: /, ""));
+  if (best && bs === 1 && qs.size === 1 && !facts.length) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
   if (facts.length) return { text: facts.join(" "), card: null, key: null, topic: null };
   return null;
 }
@@ -774,7 +785,7 @@ export function Toast({ msg, page, M, onHold, onGo, onOff }) {
       // place as it comes, back down 10px as it goes (Seth, Dec 21: "centtered over the chat bar ... slide up when comes on ... sldie down when it leaves")
       initial={{ opacity: 0, x: "-50%", y: 10 }} animate={{ opacity: 1, x: "-50%", y: 0 }} exit={{ opacity: 0, x: "-50%", y: 10, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       {/* a toast can carry its one way back (Undo): the words, then the move, then × */}
-      <span>{typeof msg === "string" ? msg : msg.t}</span>{msg && msg.undo && <button type="button" className="chat-toast-u" onClick={() => { msg.undo(); onOff(); }}>Undo</button>}<button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
+      <span>{typeof msg === "string" ? msg : msg.t}</span>{msg && (msg.undo || msg.act) && <button type="button" className="chat-toast-u" onClick={() => { onOff(); msg.undo ? msg.undo() : msg.act.fn(); }}>{msg.undo ? "Undo" : msg.act.l}</button>}<button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
     </motion.div>);
 }
 const PLANNED = new Set(); // hand-offs from a plan: they come back in the plan's conversation, not one by one
@@ -1287,7 +1298,9 @@ function VizPlot({ c, p }) {
     });
   }, [W, done]);
   const V = VIZ[c.viz];
-  return <div ref={box} className={`cc-viz${c.viz === "arr" ? " is-arr" : ""}`}>{c.viz === "arr" ? <ArrChart M={CARD.M} p={p} foot={W < 470 ? 38 : 20} /> : c.viz === "lines" || c.viz === "exp" ? <LinesWithHead p={p} d={c.lines} narrow={W < 470} /> : c.viz === "ruler" ? <DemoRuler p={p} d={c.ruler} /> : V ? <V p={p} /> : null}</div>;
+  // these draw at the card's own width when it's narrow (visuals.jsx RealW)
+  const real = W > 0 && W < 470 && (c.viz === "lines" || c.viz === "exp" || c.viz === "ruler" || c.viz === "logos" || c.viz === "demo" || c.viz === "ttv") ? W : 0;
+  return <div ref={box} className={`cc-viz${c.viz === "arr" ? " is-arr" : ""}${real ? " is-real" : ""}`}><RealW.Provider value={real}>{c.viz === "arr" ? <ArrChart M={CARD.M} p={p} foot={W < 470 ? 38 : 20} /> : c.viz === "lines" || c.viz === "exp" ? <LinesWithHead p={p} d={c.lines} narrow={W < 470} /> : c.viz === "ruler" ? <DemoRuler p={p} d={c.ruler} /> : V ? <V p={p} /> : null}</RealW.Provider></div>;
 }
 function VizCard({ c, p, onAct, onExpand, full, rich }) {
   return (
@@ -1549,7 +1562,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
               {a.follow.map((f) => <motion.button key={f} variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onFollow(f)}>{f}</motion.button>)}
             </motion.div>
           )}
-          {phase === "done" && (cardIn || !a.card) && !a.pinned && (
+          {phase === "done" && (cardIn || !a.card) && !a.pinned && !a.bare /* a hello or a thanks: nothing to copy, share or watch */ && (
             <motion.div ref={actsRef} className="ch-acts" initial="h" animate={cardShow || !a.card ? "s" : "h"} variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.15 } } }}>
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
               {a.card && a.card.kind === "try" && <TryMove key="try" k={a.card.try} />}
@@ -2828,7 +2841,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // teammates: naming one brings them in; once people are in a conversation, what you say goes to them (naming an agent or
     // North still asks them)
     { const bringP = /\b(bring|loop|pull|add|invite|include|cc)\b/i.test(ask) && !agentsIn(ask).length;
-      const named = [...new Set([...peopleIn(ask), ...(bringP ? Object.keys(PEOPLE).filter((k) => k !== "sam" && new RegExp(`\\b${PEOPLE[k].n}\\b`, "i").test(ask)) : [])])], here = chatRef.current === "__new" ? null : chatRef.current || latestChat(msgsRef.current);
+      const named = [...new Set([...peopleIn(ask), ...(bringP ? Object.keys(PEOPLE).filter((k) => k !== "sam" && new RegExp(`\\b${PEOPLE[k].n}\\b`, "i").test(ask)) : [])])], here = chatRef.current === "__new" ? null : chatRef.current;
       const inHere = here ? pplOf(here) : [];
       // "Ask about this…": a chart or card held in the field, nobody named. That's a question for North, not a message to the people
       // in this conversation (who'd never answer it): it starts its own conversation with North, about what you were looking at
@@ -2837,13 +2850,13 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         teamSend(ask, named, into, false, tp); setVal(""); return; } }
     // an account: when the question names a deal (or this conversation is about one), the agents named, or the agents already
     // working it here, answer about that account from its own facts. Two or more huddle, then keep working on it as a job.
-    { const here = chatRef.current === "__new" ? null : chatRef.current || latestChat(msgsRef.current), tg = agentsIn(ask).sort((x, y) => ask.toLowerCase().indexOf("@" + x) - ask.toLowerCase().indexOf("@" + y));
+    { const here = chatRef.current === "__new" ? null : chatRef.current, tg = agentsIn(ask).sort((x, y) => ask.toLowerCase().indexOf("@" + x) - ask.toLowerCase().indexOf("@" + y));
       const deal = dealIn(ask.replace(/@\w+/g, "")) || (here ? dealIn(([...msgsRef.current].reverse().find((m) => m.chat === here && m.topic) || {}).topic) : null);
       const crew = deal ? dealCrew.current[deal.id] || [] : [], ags = tg.length ? tg.filter((x) => x !== "north") : crew;
       if (deal && ags.length && !/@north\b/i.test(ask)) { runDeal(ags, deal, ask, here); setVal(""); return; } }
     // the agents' own work: "Orin, what are you working on", "what do I need to do", "have Riley check …", "pick up what Orin and I
     // talked about", or a reply to an agent you were just talking to. Answered from the Agents floor, in that agent's voice.
-    const hereId = chatRef.current === "__new" ? "__none__" : chatRef.current || latestChat(msgsRef.current);
+    const hereId = chatRef.current === "__new" ? "__none__" : chatRef.current;
     // two or more agents named: each answers. About their work ("what are you working on"), each from its own jobs, one after
     // another under one copy of the question; anything else, each gives its take (below)
     const tagged = agentsIn(ask).sort((x, y) => ask.toLowerCase().indexOf("@" + x) - ask.toLowerCase().indexOf("@" + y)); // in the order you named them
@@ -2928,7 +2941,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething) || (onChart && !!qt.facts && !!text.trim()));
     if (!goLive && repeat) a = { ...a, card: null };
     // just saying hi ("sup", "hey") is a hello back, in words: never the lanes chart, which is only the answer to "what's behind"
-    if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what['’]?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
+    if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what['’]?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], bare: true, text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
     else if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { steps: [], text: "I don’t have that one. Ask about a number, a team or a deal, or point at something on the page and press K.", card: null, topic: null, follow: [], noSum: true }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
     const mv = onChart && qt.move && !qt.used ? qt.move : null; if (mv) a = { ...a, move: mv };
@@ -2976,7 +2989,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const runNa = (na, ask, qt = null, more = false) => { // more: another named agent answering the same question (no second copy of it)
     const base = Date.now().toString(36) + (more ? na.ag : ""), mid = base + "a", hist = msgsRef.current;
     if (na.topic) { const pm = [...hist].reverse().find((m) => m.role === "agent" && m.na && m.topic === na.topic && m.chat); if (pm) setChat(pm.chat); }
-    const inChat = chatRef.current === "__new" ? null : chatRef.current || latestChat(hist), lastHere = [...hist].reverse().find((m) => m.chat === inChat && (m.role === "user" || m.role === "agent"));
+    const inChat = chatRef.current === "__new" ? null : chatRef.current, lastHere = [...hist].reverse().find((m) => m.chat === inChat && (m.role === "user" || m.role === "agent"));
     const topic = na.topic || (na.stay && lastHere ? lastHere.topic : null) || na.chat || (lastHere && lastHere.topic) || "Agents";
     asked.current = true; stick.current = true; setReserve(0);
     setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), ...(more ? [] : [{ id: base + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }]),
@@ -3030,7 +3043,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const agentT = useRef([]);
   const runAgents = (ids, ask, convene, qt = null, after = null) => {
     const ms = msgsRef.current;
-    const here = chatRef.current === "__new" ? null : chatRef.current || latestChat(ms);
+    const here = chatRef.current === "__new" ? null : chatRef.current;
     const lastA = [...ms].reverse().find((x) => x.role === "north" && x.answer && !x.answer.synth && x.fresh && x.chat === here); // this chat only; with nothing asked yet, they weigh in on the year
     const rest = (ask || "").replace(/@\w+/g, "").replace(/convene( the)?( ai)?( leadership)? team( on)?/i, "").trim();
     // what they weigh in on: what you named, else what you were just looking at
@@ -3134,7 +3147,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const st = stRef.current; if (st === "bar") lift();
   };
   const runHuddle = (lead, ids, ask, qt = null) => {
-    const ms = msgsRef.current, here = chatRef.current === "__new" ? null : chatRef.current || latestChat(ms);
+    const ms = msgsRef.current, here = chatRef.current === "__new" ? null : chatRef.current;
     const lastA = [...ms].reverse().find((x) => x.role === "north" && x.answer && !x.answer.synth && x.fresh && x.chat === here);
     const rest = (ask || "").replace(/@\w+/g, "").replace(/\b(talk (to|with)|and|figure( it| this)? out|huddle|orin|riley|calvin|marco|fia)\b/gi, " ").replace(/\s+/g, " ").trim();
     // the matcher always lands somewhere (its default is where Sales is behind), so that default only counts when it was asked for
@@ -3350,7 +3363,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   };
   // Share from a job on the Agents page: the work comes into the chat you're in, with the Google Chat draft under it
   useEffect(() => { window.__northShare = (d) => { const st = stRef.current; if (!isOpen(st)) open({ mode: ctxMode() });
-    const id = Date.now().toString(36) + "s", here = chatRef.current === "__new" ? null : chatRef.current || latestChat(msgsRef.current);
+    const id = Date.now().toString(36) + "s", here = chatRef.current === "__new" ? null : chatRef.current;
     setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id, role: "agent", agent: d.ag, na: true, deliv: [d], jobs: [], snap: {}, topic: d.t, ...(here ? { chat: here } : {}), text: "Here it is, ready to send." }]);
     setTimeout(() => startGc(id, [d.who.split(/\s*\/\s*/)[0]], [], "", d), 350); };
     return () => { window.__northShare = null; }; });
@@ -3372,10 +3385,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (!sections.length) { toast("Nothing to summarize in that section yet"); return; }
     const open = ms.find((x) => x.kind === "gchat" && x.gc.step === "compose" && x.gc.summary);
     if (open && want.length === 1 && open.gc.sections.length === 1 && open.gc.sections[0] === want[0]) { setMsgs((x) => x.filter((mm) => mm.id !== open.id)); return; }
-    const first = (t) => (t.split(/(?<=[.!?])\s+/)[0] || t).replace(/\n+/g, " ").replace(/^Picking this back up: /, "");
+    const first = (t) => (t.split(/(?<=[.!?])\s+/)[0] || t).replace(/\n+/g, " ");
     const secs = {};
     // each answer as a written paragraph (its recap, or its first two sentences)
-    const para = (a) => a.sum || (a.text.replace(/^Picking this back up: /, "").split(/\n\n+/)[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(" "));
+    const para = (a) => a.sum || (a.text.split(/\n\n+/)[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(" "));
     order.forEach((tp) => { const an = all.filter((x) => x.topic === tp); secs[tp] = { n: an.length, charts: an.filter((x) => x.answer.card).length, paras: [...new Set(an.slice(-3).map((x) => para(x.answer)))] }; });
     const mine = all.filter((x) => sections.includes(x.topic));
     const base = mine.find((x) => x.answer.gc)?.answer.gc || suggestFor(`${sections.join(" ")} ${mine.map((x) => x.answer.text).join(" ")}`);
@@ -3877,7 +3890,6 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const last = msgs[msgs.length - 1];
   // topics: a run of messages under one subject; reopening an old subject starts a new run of it
   const users = msgs.map((m, i) => [m, i]).filter(([m]) => m.role === "user");
-  const latestChat = (ms) => { const m = [...ms].reverse().find((x) => x.chat); return m ? m.chat : null; };
   useEffect(() => {
     if (!msgs.some((m) => m.chat == null)) return;
     let nextCur = chatRef.current;
@@ -3893,13 +3905,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
           const same = plain(m.text) && [...out].reverse().find((x) => x.chat && x.role === "user" && plain(x.text) === plain(m.text) && !ppl(x.chat));
           if (same) { cur = same.chat; out.push({ ...m, chat: cur }); return; }
           if (out.some((x) => x.chat && x.topic === m.topic)) { cur = newChatId(); out.push({ ...m, chat: cur, retitle: titleOf(m.text) }); return; } }
-        if (!cur || cur === "__new") { const lc = cur === "__new" ? null : latestChat(out), lm = lc && [...out].reverse().find((x) => x.chat === lc && x.role === "user");
-          cur = lc && lm && (lm.day || "Today") === "Today" ? lc : newChatId(); } // a new day starts a new chat
+        if (!cur || cur === "__new") cur = newChatId(); // nothing picked: a chat of its own, never the last one in the list
         out.push({ ...m, chat: cur }); });
       nextCur = cur; return out; });
     setTimeout(() => { if (nextCur && nextCur !== chatRef.current) setChat(nextCur); }, 0);
   }, [msgs]);
-  const shown = chat === "__new" ? "__none__" : chat || latestChat(msgs);
+  // nothing picked yet: a fresh chat, never the last conversation in the list. That was four people's: on a page just opened, "Ask North why"
+  // posted your question to Heather, Jordan, Dustin and Lisa, and Heather answered (overnight, Dec 26)
+  const shown = !chat || chat === "__new" ? "__none__" : chat;
   // the same room wherever a conversation opens: a deal's thread in the full chat brings its account in beside it, as it
   // does on Home; moving to another conversation takes it away
   const shownTopic = (msgs.find((m) => m.chat === shown && m.topic) || {}).topic || "";
@@ -4263,7 +4276,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} />
                   )}
                 </AnimatePresence>
-                <button type="button" className="ibtn chat-tool" aria-label="Attach" title="Attach a file" onClick={() => toast("Attaching files is coming — for now, point at a chart with the target")}>
+                <button type="button" className="ibtn chat-tool" aria-label="Attach" title="Attach a file" onClick={() => attachFile(who)}>
                   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="9.25" y="3" width="1.5" height="14" rx=".75" fill={NAVY} /><rect x="3" y="9.25" width="14" height="1.5" rx=".75" fill={NAVY} /></svg>
                 </button>
                 {/* point at anything on the page — a chart, a bar, a tile — and it rides along as context (or hold ⌥) */}
@@ -4277,7 +4290,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                 </motion.button>
               </form>
               {/* stays put while you type, so the field never moves */}
-              {isNew && (
+              {isNew && !quote && ( // asking about a chart: the bar is about that chart, so nothing else is offered under it
                 <motion.div className="chat-moving" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } } }}>
                   {newRows.map((r) => (
                     <motion.button key={r.k} className={`cm-r${r.unread ? " is-new" : ""}`} variants={sv} onClick={() => (r.watch ? goWatch(r.watch) : send(r.ask, null))}>
@@ -4428,4 +4441,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 }
 
 // North Mobile's chat (mchat.jsx) answers from the same scripted answers and draws the same data, laid out for a phone
+// what North says to a question, without opening the chat: the checks read a page of them in a second (tools/review/lint-dec23.js BANK)
+if (typeof window !== "undefined") window.__northAsks = () => LANES.flatMap((l, r) => l[3].map((x, c) => [askFor(metricFor(r, c)), x[0], l[0]])); // every "Ask North why", for the check
+if (typeof window !== "undefined") window.__northSays = (q) => { const f = window.__northAgents && FOCUS.test(q) && !/^\s*$/.test(q) ? { text: "What needs you" } : null, a0 = f || answerFor(q, null, null), a = a0 === ANSWERS.lanes && !/lane|sales|behind|gap|team/i.test(q) ? localAnswer(q) || { text: "" } : a0; return a ? { text: a.text || "", key: Object.keys(ANSWERS).find((k) => ANSWERS[k] === a) || null } : null; };
 export { ANSWERS, answerFor, tickColor, VizPlot, TableCard, useStream };

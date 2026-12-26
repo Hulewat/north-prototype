@@ -30,6 +30,7 @@ import { PHOTOS } from "./photos.js";
 import { VoiceBtn, bodyFor } from "./voice.jsx";
 import { DECK, REVIEW, DeckView, DocView, FileCard, showFile, FILE_OF } from "./files.jsx";
 import { getWho } from "./seat.js";
+import { attachFile } from "./ups.js";
 import { useSayList } from "./needs-voice.js";
 import { RoutineCard, RoutineMark, RoutineRun, RoutineSet, ROUTINES, routineSet } from "./routines.jsx";
 import { ROOM_OF_THREAD, ROOMS } from "./account.jsx";
@@ -875,7 +876,7 @@ function Detail({ p, rect, full, mo, parked, said, notes, onClose, onGo, onPark,
                   <input value={val} onChange={(e) => setVal(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} aria-label={`Tell ${a ? a.n : "North"} how to do it`} autoComplete="off" />
                   {!val && <span className="ph">{p.handoff ? "Message Jordan…" : `Tell ${a ? a.n : "North"} how to do it…`}</span>}
                 </div>
-                <button type="button" className="ibtn ibtn-lg" aria-label="Attach"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" /></svg></button>
+                <button type="button" className="ibtn ibtn-lg" aria-label="Attach" title="Attach a file" onClick={() => attachFile(getWho())}><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" /></svg></button>
                 <button type="button" className="ibtn ibtn-lg ask-aim" aria-label="Point at a chart"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--navy)" strokeWidth="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7.6" /><circle cx="10" cy="10" r="4.5" /><circle className="dot" cx="10" cy="10" r="1.75" fill="var(--navy)" stroke="none" /></svg></button>
                 <motion.button type="submit" className="voice" aria-label={val.trim() ? "Add the note" : `Talk to ${a ? a.n : "North"}`} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}>
                   <span className="bars">{[5, 9, 13, 9, 5].map((h, i) => <i key={i} style={{ height: h }} />)}</span>
@@ -1256,7 +1257,7 @@ function FxAsk({ ph, onSend, auto }) {
       <div className="ask-field"><input ref={inp} value={val} onChange={(e) => { setVal(e.target.value); setAct(0); }} aria-label={ph} autoComplete="off"
         onKeyDown={(e) => { if (!opts.length) return; if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); setAct((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length); }
           else if (e.key === "Tab") { e.preventDefault(); pick(opts[act] || opts[0]); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setVal((v) => v + " "); } }} />{!val && <span className="ph">{ph}</span>}</div>
-      <button type="button" className="ibtn ibtn-lg" aria-label="Attach"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" /></svg></button>
+      <button type="button" className="ibtn ibtn-lg" aria-label="Attach" title="Attach a file" onClick={() => attachFile(getWho())}><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" /></svg></button>
       <VoiceBtn onText={onSend} label="Say it" />
     </form>
   );

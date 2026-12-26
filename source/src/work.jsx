@@ -15,6 +15,7 @@ import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
 import { snoozeLine } from "./mchat.jsx";
+import { UPS, addUps } from "./ups.js";
 import { useHierarchy } from "./hz.js";
 import { useSayList } from "./needs-voice.js";
 
@@ -192,8 +193,6 @@ function Swap({ k, children }) {
 }
 const VIEW_ICON = { grid: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><rect x="2" y="2" width="4" height="4" /><rect x="8" y="2" width="4" height="4" /><rect x="2" y="8" width="4" height="4" /><rect x="8" y="8" width="4" height="4" /></svg>,
   list: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><path d="M2 4h10M2 7h10M2 10h10" /></svg> };
-export const kindOfFile = (file) => { const n = file.name.toLowerCase(), t = file.type || "";
-  return t.startsWith("image/") ? "Image" : t.startsWith("video/") ? "Video" : /\.(pptx?|key)$/.test(n) ? "Deck" : /\.(xlsx?|csv|numbers)$/.test(n) ? "Sheet" : /\.(pdf|docx?|pages|txt|md)$/.test(n) ? "Doc" : "File"; };
 export const MAKE = [["Doc", "Write a doc about "], ["Deck", "Make a deck about "], ["Task", "Ask an agent to "]];
 
 // what Work shows, worked out once for desktop and North Mobile alike: what's moving (what needs you first), what's done, the tabs
@@ -258,10 +257,8 @@ export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(() => { const v = window.__northWorkQ || ""; window.__northWorkQ = null; return v; }); // a lead's work, from Agents
   // files you upload land at the top of Done as yours, the way anything you make does
-  const [ups, setUps] = useState([]), pickRef = useRef(null);
-  const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return;
-    setTab("Suggested"); setQ("");
-    setUps((u) => [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOfFile(file), sub: "uploaded", by: me, when: "Just now" })).reverse(), ...u]); };
+  const [ups, setUps] = useState(() => UPS.list), pickRef = useRef(null); useEffect(() => { UPS.on.add(setUps); return () => { UPS.on.delete(setUps); }; }, []);
+  const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return; setTab("Suggested"); setQ(""); addUps(fs, me); };
   const [view, setView0] = useState(() => { try { return localStorage.getItem("north:work-view") || "list"; } catch { return "list"; } });
   const setView = (v) => { setView0(v); try { localStorage.setItem("north:work-view", v); } catch {} };
   // the header holds the title and, under it, the tabs, search and Create; its band ends 24px under them

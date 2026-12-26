@@ -57,6 +57,7 @@ const pendingOf = (moves) => moves.filter((mv) => mv.rec && !S.own[mv.k] && !mv.
 function doAll(moves) { const list = pendingOf(moves); list.forEach((mv, i) => setTimeout(() => choose(mv, mv.rec), i * 650)); return list; }
 const allMoves = () => GOAL_IDS.flatMap((id) => GOAL_TILES[id].moves);
 // the calls someone is waiting on you to make, by their name (North says them when you ask how that person is doing)
+export const openCalls = () => ALL_MOVES().filter((m) => m.kind === "decide" && m.opts && !S.own[m.k]); // the calls waiting on you, in the page's own order and count
 export const waitingFrom = (name) => ALL_MOVES().filter((m) => m.kind === "decide" && m.opts && !S.own[m.k] && nameOf(m.who) === name);
 const doneLine = (list) => list.length ? `On it: ${list.map((mv) => `${lc(mv.rec.l)} (${nameOf(mv.rec.to)})`).join(", ")}. Each moves to In progress as it starts.` : "Nothing’s waiting on you there.";
 const addMine = (g, mv) => { S.mine = { ...S.mine, [g]: [...(S.mine[g] || []), mv] }; ping(); };

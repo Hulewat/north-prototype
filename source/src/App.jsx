@@ -36,6 +36,8 @@ import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStapl
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
 import { SettingsPage } from "./settings.jsx";
+import { attachFile } from "./ups.js";
+import { getWho } from "./seat.js";
 import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
 import { MotionCtx, TipBody, DescTip, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
@@ -406,7 +408,7 @@ export function Composer({ M, ask, docked }) {
           </AnimatePresence>
         )}
       </motion.div>
-      <motion.button type="button" className="ibtn ibtn-lg" aria-label="Attach"><Icon k="plus" size={docked ? 14 : 20} color={C.navy} sw={1.25} /></motion.button>
+      <motion.button type="button" className="ibtn ibtn-lg" aria-label="Attach" title="Attach a file" onClick={() => attachFile(getWho())}><Icon k="plus" size={docked ? 14 : 20} color={C.navy} sw={1.25} /></motion.button>
       {/* point at a chart on the page and ask about it (the chat docks once you've picked one) */}
       <motion.button type="button" className="ibtn ibtn-lg ask-aim" aria-label="Point at a chart" title="Point at a chart (or hold ⌥)" onClick={() => ask.onPoint && ask.onPoint()}>
         <svg width={docked ? 14 : 20} height={docked ? 14 : 20} viewBox="0 0 20 20" fill="none" stroke={C.navy} strokeWidth="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7.6" /><circle cx="10" cy="10" r="4.5" /><circle className="dot" cx="10" cy="10" r="1.75" fill={C.navy} stroke="none" /></svg>
@@ -814,6 +816,12 @@ export function moverList(m) {
 // a row of the list, opened over the side panel: every account in it, biggest first, each with what it did to ARR.
 // Back (top left, like every panel that opens over another) or Esc returns to the list. Sample accounts
 const accM = (v) => { const a = Math.abs(v), t = a >= 1 ? `$${a.toFixed(2)}M` : a >= 0.0095 ? `$${Math.round(a * 1000)}K` : `$${(a * 1000).toFixed(1)}K`; return `${v < 0 ? "−" : "+"}${t}`; };
+// a row of the list, said: who's in it, what it did to the number, and the biggest of them. The desktop opens the list itself (Drill); the phone asks North, and
+// got the same line about the whole number for every row ("Removed teams": "Felix has added $1.44M"; overnight, Dec 26)
+export function rowSaid(m, r) { const L = r.kind && [...r.kind.list].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([n, v]) => `${n} (${accM(v).replace(/^[+−]/, "")})`), amt = String(r.v || "").replace(/^[+−-]/, ""), down = r.d < 0;
+  if (L) return `${r.kind.said} since September. That ${down ? "took" : "added"} ${amt} ${down ? "off" : "to"} ${m.label}.${L.length ? `\n\nThe biggest: ${L.slice(0, -1).join(", ")}${L.length > 1 ? " and " : ""}${L[L.length - 1]}.` : ""}`;
+  if (r.rest) return `${r.n} is ${r.v}: what’s left once the rows above are counted, each too small to name.`;
+  return r.d != null ? `${r.n} brought in ${amt} of October’s ${m.value}.` : null; }
 function Drill({ r, onBack }) {
   const K = r.kind, tot = K.list.reduce((x, [, v]) => x + v, 0), list = [...K.list].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   return (
@@ -1792,7 +1800,7 @@ function App() {
   const barRef = useRef(null), slotRef = useRef(null), scrollRef = useRef(null);
   // on Company Health the top bar starts as part of the page and takes its own colour once content scrolls under it
   const [scrolled, setScrolled] = useState(false);
-  const onScroll = () => {
+  const onScroll = () => { const box = scrollRef.current; if (box && box.scrollLeft) box.scrollLeft = 0; // a page never goes sideways, not even while a selection is dragged past its edge
     const st = scrollRef.current ? scrollRef.current.scrollTop : 0;
     setScrolled((v) => (v ? st > 2 : st > 8));
     if (!barRef.current || !slotRef.current) return;

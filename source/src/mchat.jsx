@@ -20,6 +20,8 @@ import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { Toggle } from "./settings.jsx";
+import { addUps, pick } from "./ups.js";
+import { asked, askedKey, fileSum, FOCUS } from "./asked.js"; // one source with the desktop's chat
 import { showFile, DeckCard, fileNamed } from "./files.jsx";
 import { readOwner, arrive, useLate, READY, MADE_IN, LATE_FILE } from "./latedeck.js";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
@@ -1130,9 +1132,11 @@ const Toast = () => null; // the old per-bar hosts: the one host is ToastHost
 // desktop's does (Seth, Dec 21: "centered over the chat bar ... slide up when comes on and slide down when it leaves"). Undo is a
 // plain navy word, no underline
 const barOver = (host) => { const box = host && host.offsetParent; if (!box) return null; const br = box.getBoundingClientRect();
-  const bar = [...document.querySelectorAll(".nmc-bar, .nmc-full-foot")].map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height > 0 && r.top < innerHeight && r.bottom > 0)
-    .find(([e, r]) => { const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && e.contains(at); });
-  if (!bar) return null; // a page's move held at its foot over the bar (Send Sam the list): the toast sits over that, never on it
+  const bars = [...document.querySelectorAll(".nmc-bar, .nmc-full-foot")].map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height > 0 && r.top < innerHeight && r.bottom > 0),
+    bar = bars.find(([e, r]) => { const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && e.contains(at); }) || bars[bars.length - 1]; // covered for a moment by the sheet that sent it: still that bar
+  // a page with no bar has the Ask North circle at its foot: over that, so a toast is always in the one place (it jumped to the top, over the page's title; overnight, Dec 26)
+  if (!bar) { const o = [...document.querySelectorAll(".mhm-orb")].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top < innerHeight).pop(); return o ? Math.round(br.bottom - o.top + 10) : 28; }
+  // a page's move held at its foot over the bar (Send Sam the list): the toast sits over that, never on it
   const ft = bar[0].closest(".nmc-full-foot"), top = ft ? Math.min(bar[1].top, ...[...ft.children].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top)) : bar[1].top;
   return Math.round(br.bottom - top + 10); };
 export function ToastHost() {
@@ -1150,16 +1154,9 @@ export function ToastHost() {
     <span>{t.t}</span>{t.act && <button type="button" className="chat-toast-u" onClick={() => { off(); t.act.fn(); }}>{t.act.l}</button>}
     <button type="button" className="chat-toast-x" aria-label="Dismiss" onClick={off}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence></div>;
 }
-// ---- files you add (the + on any bar, Work's +): they go to Work, where you can see them, and the toast offers to go there
-export const UPS = { list: [], on: new Set() };
-export const addFiles = (files, by) => { const fs = [...(files || [])]; if (!fs.length) return;
-  const kindOf = (f) => /\.(ppt|key)/i.test(f.name) ? "Deck" : /^image\//.test(f.type) ? "Image" : /sheet|csv|xls/i.test(f.type + f.name) ? "Sheet" : "Doc";
-  UPS.list = [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOf(file), sub: "uploaded", by: by || "seth", when: "Just now" })).reverse(), ...UPS.list];
-  UPS.on.forEach((f) => f(UPS.list));
-  toast(fs.length > 1 ? `Added ${fs.length} files to Work` : `Added to Work: ${fs[0].name}`, { l: "Open", fn: () => dispatchEvent(new CustomEvent("north-m:page", { detail: "work" })) }); };
-// a file picker opened inside the tap (iOS only opens it for a tap)
-export const pickFiles = () => { const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.style.display = "none"; document.body.appendChild(i);
-  i.onchange = () => { addFiles(i.files); i.remove(); }; i.click(); };
+// ---- files you add (the + on any bar, Work's +): they go to Work (ups.js), and the toast offers to go there
+export const addFiles = (files, by) => { const said = addUps(files, by); if (said) toast(said, { l: "Open", fn: () => dispatchEvent(new CustomEvent("north-m:page", { detail: "work" })) }); };
+export const pickFiles = () => pick((files) => addFiles(files));
 // ---- Share is the phone's own share sheet (Messages, Mail, Slack, AirDrop, Save to Files): the chart's name, its finding and
 // the link. Export makes a real CSV of what the card holds and hands it to the same sheet ("Save to Files"), or downloads it.
 // Google Chat opens North's sheet: the spaces and people to post to, North's pick ticked, Post, and Undo
@@ -1172,10 +1169,10 @@ const csvOf = (c = {}) => { const L = [["Chart", c.title], ["Finding", c.sub], c
 const fileName = (t) => (t || "north").replace(/[’']/g, "").replace(/[^a-z0-9$]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
 export const share = async (c) => { const t = (c && c.title) || "North", text = c && c.sub ? `${t}: ${c.sub}` : t, url = location.href.split("#")[0];
   try { if (navigator.share) { await navigator.share({ title: t, text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied"); } catch (e) { toast("Sharing opens on your phone"); } };
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied"); } catch (e) { toast("Couldn’t copy the link"); } };
 export const exportCsv = async (c) => { const name = `${fileName(c && c.title)}.csv`, blob = new Blob([csvOf(c)], { type: "text/csv" });
   try { const f = new File([blob], name, { type: "text/csv" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: c.title }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast(`Downloaded ${name}`); } catch (e) { toast("Export opens on your phone"); } };
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast(`Downloaded ${name}`); } catch (e) { toast("Couldn’t download it"); } };
 export const gchat = (c) => dispatchEvent(new CustomEvent("north-m:share", { detail: { title: c && c.title } }));
 const PEOPLE_ROLE = { heather: "VP Sales", caleb: "Sales · Outbound", jordan: "Customer Value", paul: "Product marketing", lisa: "Marketing", dustin: "Product & Eng" };
 const SPACES = { "sales-lead": { n: "Sales leadership", role: "Space · Heather, Caleb and 4 more" }, "rev-weekly": { n: "Revenue weekly", role: "Space · 11 people" } };
@@ -1474,9 +1471,9 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     { const r = !about && chat.kind !== "people" ? standing(q0) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: "Sam back to Outbound" }, { id: id + 0.5, says: true, fresh: true, t: `${r}.` }]); return; } }
     // "Show me the webinar deck": the file, to open (files.jsx fileNamed, as on the desktop); "How's Sam doing?": who they are, what they run and
     // what they're waiting on you for (agents-concept.jsx). Neither was understood here (overnight, Dec 25)
-    if (!about && chat.kind !== "people") { const op = /^\s*(?:please\s+)?(?:open|show me|pull up|bring up|find|where(?:['’]?s| is))\s+(?:the |my |our )?(.*\b(?:deck|doc|report|packet|file|slides|one[- ]pager)\b.*)$/i.exec(q0.replace(/[?.!]+$/, "")), f = op && fileNamed(op[1]);
+    if (!about && chat.kind !== "people") { const op = /^\s*(?:please\s+)?(?:open|show me|pull up|bring up|find|where(?:['’]?s| is))\s+(?:the |my |our )?(.*\b(?:deck|doc|report|packet|file|slides|one[- ]pager)\b.*)$/i.exec(q0.replace(/[?.!]+$/, "")), fs = fileSum(q0), f = fs ? fs.x : op && fileNamed(op[1]);
       const per = !f && /\b(sam|heather|jordan|caleb|lisa|dustin|paul|rick)\b/i.test(q0) && /\b(doing|working on|up to|plate|on track|going)\b/i.test(q0) && !/\b(back|outbound|demo)\b/i.test(q0) && !agentsIn(q0).length && window.__northAgents && window.__northAgents.match ? window.__northAgents.match(q0, [], []) : null;
-      if (f || (per && per.ag === "north" && per.text)) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: f ? f.t : null }, f ? { id: id + 0.5, file1: { k: f.k, kind: f.slides ? "deck" : "report", t: f.t, d: [f.kind, f.dept].filter(Boolean).join(" · ") }, fresh: true, t: "Here it is." } : { id: id + 0.5, says: true, fresh: true, t: per.text }]); return; } }
+      if (f || (per && per.ag === "north" && per.text)) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: f ? f.t : null }, f ? { id: id + 0.5, file1: { k: f.k, kind: f.slides ? "deck" : "report", t: f.t, d: [f.kind, f.dept].filter(Boolean).join(" · ") }, fresh: true, t: fs ? fs.text : "Here it is." } : { id: id + 0.5, says: true, fresh: true, t: per.text }]); return; } }
     // the deck's one question: what you type is read as its answer first (latedeck.js)
     { const r = !about && chat.kind !== "people" ? readOwner(q0, chat.id) : null; if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }]); if (r.fill) setTimeout(r.fill, 500);
         setTimeout(() => postLater(chat, { id: id + 0.5, agent: "orin", take: { t: r.text }, next: r.tell || null }), r.fill ? 1100 : 700); return; } }
@@ -1509,7 +1506,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (!about && talky && named.length === 1 && !agentsIn(q0).length) { AT.used = true; runAgents(named, q0, false); return; }
     const conv = CONVENE.test(q0), ids = conv ? CORE_IDS : agentsIn(q0);
     if (ids.length && !about) { AT.used = true; runAgents(ids, q0, conv); return; }
-    if (!about && /need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
+    if (!about && (FOCUS.test(q0) || (/need|waiting|decision|\bcalls\b|\b(my|the|open|which|any|what|next|first|biggest) call\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q) && !asked(q0)))) {
       const id = ++SEQ; setTxt(""); setBusy(true);
       setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: /today|my list|my day/i.test(q0) ? "Today" : "Calls waiting on you" }, { id: id + 0.5, working: /today|my list|my day/i.test(q0) ? ["Reading your calendar", "Reading what’s waiting on you"] : ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
       const day = /today|my list|my day|what do i (need|have) to do/i.test(q0);
@@ -1520,7 +1517,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
     const num = !about && !meaning(q0) ? numberSaid(q0) : null, numCard = num && num.id && PAGE_CHART.card ? PAGE_CHART.card(num.id) : null;
-    const p0 = (!about && (meaning(q0) || num || meetingSaid(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const p0 = (!about && (meaning(q0) || num || meetingSaid(q0) || asked(q0) || {}).text) || plain(q0) || (/^\s*who\b/i.test(q0) && !about && !askedKey(q0) ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;
