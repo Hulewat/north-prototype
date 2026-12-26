@@ -955,7 +955,7 @@ export function explainFor(qt, metrics = []) {
     const fm = (foot || "").match(/^(pace|target|ceiling) (.+)$/), kind = fm ? fm[1] : null, goal = fm ? fm[2] : null;
     const DEF_ALT = { GRR: "How much of last year’s revenue from existing customers we kept, ignoring growth." };
     const def = (DEF_ALT[n] || DESC[n] || "").replace(/ Lower is better\.$/, "");
-    if (v === "—" || s === "No data") return out([`${n} has no live data yet, so North can’t tell you whether it’s on track.`, `It needs a data connection before it can be scored. ${owns(who)} the ${ln} lane.`, def && `It measures ${lc(def)}`]);
+    if (v === "—" || s === "No data") return out([`${n} has no live data yet, so I can’t tell you whether it’s on track.`, `It needs a data connection before it can be scored. ${owns(who)} the ${ln} lane.`, def && `It measures ${lc(def)}`]);
     if (p == null) return out([kind ? `${n} is at ${v} against a ${goal} ${kind}, but it isn’t scored yet because there’s no pace set for it.` : `${n} is at ${v}, with no target set, so it isn’t scored.`,
       `${owns(who)} ${ln}.${def ? ` It measures ${lc(def)}` : ""}`]);
     const scored = rows.filter((r) => r[2] != null), worst = scored.reduce((a, r) => (r[2] < a[2] ? r : a), scored[0]);
@@ -2933,7 +2933,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const named = text ? answerFor(text, null, cont) : null, namesSomething = named && !(named === ANSWERS.lanes && !/lane|sales/i.test(text));
     let a = tryA ? tryA : onChart ? (qt.used ? (namesSomething ? named : followOn(explainFor(qt, metrics), text)) : explainFor(qt, metrics)) : answerFor(ask, qt, cont);
     // asked why about something whose cause North can't see yet: say so plainly, then what the page does show
-    if (onChart && qt.facts && !qt.used && /\bwhy\b|cause|driv|reason|what happened/i.test(text)) a = { ...a, text: `North can’t see what caused it yet: that needs the account records behind the number, which come with the HubSpot connection. Here’s what it can see.\n\n${a.text}` };
+    if (onChart && qt.facts && !qt.used && /\bwhy\b|cause|driv|reason|what happened/i.test(text)) a = { ...a, text: `I can’t see what caused it yet: that needs the account records behind the number, which come with the HubSpot connection. Here’s what I can see.\n\n${a.text}` };
     // the script only knows so much: a question it doesn't recognise, one it would answer with a chart already on screen,
     // or a follow-on about an attached chart goes to Claude (with North's numbers); without Claude, at least don't repeat the chart
     const fallback = !tryA && !onChart && a === ANSWERS.lanes && !/lane|sales|behind|gap/i.test(ask);

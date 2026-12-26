@@ -9,6 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Dec 26 overnight) Paul is Product marketing where you message people and on Marketing's page, and the one who funds the hires in the meetings ("Paul can fund four now"). One person, two jobs: pick one, everywhere.
+- (Dec 26 overnight, found tapping every filter) Company Health's three filters change their words and nothing else: Last month, Large Team and Today all show the same 35 numbers, on both. ARR movement's own rule fits: offer only the
+  windows the history fills (May to October, which every number's page already draws), and show that month's numbers and scores; team size and accounts wait for real data, so they go until then or say so.
 - (Dec 26 overnight) Questions still answered with the nearest thing, or nothing: "Who are our biggest customers?" (there's no list of customers by size to answer from), "How many brokerages use Felix?", "How's hiring going?" (only the AEs), "Draft an agenda for my 1:1 with Sam" (gets Monday's draft), "How much will we close in Q4?". Give each an answer or an honest line, and add it to `BANK`.
 - (Dec 26 overnight) taps.js finds a control's dead tap, not a wrong one: it can't tell that a question went to the wrong place. Read its pictures (`TAPS_SHOTS`) by eye; a night of only running it would have missed the worst find.
 - (Dec 25 ship) Seven of the K film's strips (img/films/kask/pointer-s*, scene-s1 to s3) had never been live in "North, taken apart": a publish sends what changed since the last one, so a file missed once stays missed. Sent with v57. Make the ship compare every live file with ours at the end (the Artifact listing's hashes against design-system/case), as this one did.
