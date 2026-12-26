@@ -64,7 +64,7 @@ so a day change never waits on them. Tell Seth which size you picked when you st
   each one something the first look could have seen.)
 
 ## Checking the phone before a publish (fast and free)
-1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each; desk, the desktop pages at 1024 and 2560 plus lint 34 (type against 1440, `LINT_ONLY=grow`) and lints 36 and 37 (the narrow desktop at 800, a skinny list, `LINT_ONLY=narrow`), about 7 minutes, so give it 14; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
+1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each, chat about 8 minutes: it asks and drags like a person; by day run the one part you changed, `LINT_PART=small node tools/review/lint-dec23.js phone`; desk, the desktop pages at 1024 and 2560 plus lint 34 (type against 1440, `LINT_ONLY=grow`) and lints 36 and 37 (the narrow desktop at 800, a skinny list, `LINT_ONLY=narrow`), about 7 minutes, so give it 14; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
    an edge, text under 11px, more than one move on a card, a name said twice, dividers that stop short. Fix every finding.
    Then `node tools/review/focus.js` (about 30s, the design system served): no field draws a stroke when you're in it.

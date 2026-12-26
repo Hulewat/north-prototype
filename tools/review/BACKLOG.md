@@ -20,6 +20,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   changed nothing (tried, reverted). The check measures that cost at each width now and says what it can't judge. The older items below about 2560 (6 to 8px snaps, late starts, long first frames) are
   the same thing unless Seth sees one on his own monitor: close them then.
 - (Dec 25 overnight) lint desk at 1920, once, with the films recording beside it: a click on Sales' people menu as it opened fell through. Twelve tries alone, at three moments, on both builds: never. Watch.
+- (Dec 26 overnight) c-Tooltip still moves 3px half a second after it closes at 1024 to 1440 (item below); leaving a late refit under 6px alone didn't stop it (tried, reverted), so it isn't that refit. case-turns --all: rail › rules, 3px, 1 of 364 opens, clean on the rerun (the item just below).
 - (Dec 23 overnight) case-turns --all: at 1024, rail › Page sections, the stage moved 3px once it was in (583ms), 1 of 362 opens;
   the default run after it was clean. Watch for it again. north-turns --all: the same one-frame 6-8px snaps when a conversation is picked,
   3 at 2560 and 1 at 1680 (item below), and c-Tooltip's 3px on closing (item below).
@@ -219,7 +220,7 @@ Your Day's ask and decisions running to the calendar's edge.
 - Dec 26: a question to North never joins the last conversation in the list (it was posting to four people); all 35 "Ask North why" and about 75 real questions answered about what was asked, on both
   (asked.js); a meeting moved or cancelled by asking; a note about a file or a meeting; "How's Sam doing?" gives the lane's score everywhere; four charts at their card's width on the phone and in the side
   chat (labels were 4.4px); the ARR chart whole in the side chat; no page slides sideways; the + adds a file on every desktop ask bar, and Work keeps what you uploaded; rows under What moved answered one
-  by one; a 15-minute meeting whole; the phone's toast always at the foot; two paragraphs look like two. New: taps.js, lints 95 to 101.
+  by one; what you're about to send shows whole; "Ask Paul…", "Remind Heather…" are messages; Brightwater has 41 agents everywhere; a 15-minute meeting whole; the phone's toast always at the foot; two paragraphs look like two. The system: Stacked column opens at its size, and the reminder rule's picture shows the conversation. New: taps.js, lints 95 to 102.
 - Dec 25: what an iPhone types is understood (28 patterns only knew '; 244 lines of North's own words wore it), and one kind of apostrophe everywhere; the phone says where a decision stands,
   from the decision itself (goals.jsx standing); a number asked by name, and what a number means, are answered; a note to someone is written to them; NRR's goal has no pace dot; Data to fix's
   bars are true to their numbers; small tiles whole at 360 and 375; the routine's mark on the page's edge. Eleven files nothing used are gone (the agents' log and JobsSheet from Dec 24's list

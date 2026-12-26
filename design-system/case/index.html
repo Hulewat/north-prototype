@@ -2264,18 +2264,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const tfMix = (a, b, e) => (!a ? b : !b ? a : { sc: a.sc + (b.sc - a.sc) * e, x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e });
   const easeE = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 4);
   // what a box frames: its first version; open, every version it has (each capture's lead), the first still where it was
-  const kitUnion = (blks) => { const BW = Math.max(blks[0].getBoundingClientRect().width, blks[0].ownerDocument.body.getBoundingClientRect().width - 48) || 1152; /* a page-wide fill is the page, not the part */ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  // a chart's tip isn't its size: it has its own room (c._room), and one still fading from the closed card's hover framed the part 10% too small as it opened, then it
+  // jumped to its real size once seen (Stacked column, overnight, Dec 26). A part that is only a tip is measured by it
+  const kitUnion = (blks, tips) => { const BW = Math.max(blks[0].getBoundingClientRect().width, blks[0].ownerDocument.body.getBoundingClientRect().width - 48) || 1152; /* a page-wide fill is the page, not the part */ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const add = (R, cl) => { const l = Math.max(R.left, cl.l), t = Math.max(R.top, cl.t), r = Math.min(R.right, cl.r), b = Math.min(R.bottom, cl.b); if (r - l < 2 || b - t < 2) return; x0 = Math.min(x0, l); y0 = Math.min(y0, t); x1 = Math.max(x1, r); y1 = Math.max(y1, b); };
     const clear = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c), MEDIA = /^(IMG|svg|CANVAS|VIDEO|INPUT|TEXTAREA|SELECT|BUTTON)$/;
     // only what paints: text, pictures, fills, edges; inside whatever clips it; nothing faded to nothing. A box that paints nothing
     // (a capture's fixed-width wrapper) adds nothing, so a short line in a wide frame is framed by the line
     const walk = (el, cl) => { for (const n of el.childNodes) { if (n.nodeType === 3) { if (n.textContent.trim()) { const rg = n.ownerDocument.createRange(); rg.selectNodeContents(n); add(rg.getBoundingClientRect(), cl); } continue; }
-      if (n.nodeType !== 1) continue; const e = n, cs = getComputedStyle(e); if (cs.display === "none" || (+cs.opacity < 0.02 && !e.getAnimations().length)) continue; /* faded for good, not fading in */ const R = e.getBoundingClientRect(), vis = cs.visibility !== "hidden";
+      if (n.nodeType !== 1) continue; const e = n; if (!tips && e.classList.contains("tip")) continue; const cs = getComputedStyle(e); if (cs.display === "none" || (+cs.opacity < 0.02 && !e.getAnimations().length)) continue; /* faded for good, not fading in */ const R = e.getBoundingClientRect(), vis = cs.visibility !== "hidden";
       const paints = MEDIA.test(e.tagName) || !clear(cs.backgroundColor) || cs.backgroundImage !== "none" || cs.boxShadow !== "none" || ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(cs["border" + k + "Width"]) > 0 && cs["border" + k + "Style"] !== "none" && !clear(cs["border" + k + "Color"]));
       if (vis && paints && R.width <= BW * 0.97) add(R, cl); if (e.tagName === "svg") continue;
       walk(e, cs.overflowX !== "visible" || cs.overflowY !== "visible" ? { l: Math.max(cl.l, R.left), t: Math.max(cl.t, R.top), r: Math.min(cl.r, R.right), b: Math.min(cl.b, R.bottom) } : cl); } };
     blks.forEach((blk) => walk(blk, { l: -1e9, t: -1e9, r: 1e9, b: 1e9 }));
-    return x1 < x0 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+    return x1 < x0 ? (tips ? null : kitUnion(blks, true)) : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
   const kitMeasure = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; if (!shut(c) && c._bw && !d.documentElement.style.getPropertyValue("--col-w")) colW(c, c._bw); /* opened before its page had loaded: laid out for the column once it has */ const first = d.querySelector(".ds-blk") || d.querySelector(".dsx-f") || d.body;
     const was = d.body.classList.contains("x-open"); d.body.classList.remove("x-open"); let u0 = kitUnion([first]); if (!u0) return; c._room = 0; if (d.querySelector(".dsx-f > .x-sh > *, .dsx-f > :nth-child(2):not(.x-sh)")) { u0 = { x: u0.x, y: u0.y - 64, w: u0.w, h: u0.h + 64 }; c._room = 64; } /* the tooltip's room */
     /* closed, a part that lives inside something bigger (a chat part, in the chat) is framed on itself: data-focus names it, "|last" for the last one */
