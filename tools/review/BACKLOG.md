@@ -9,7 +9,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (Jan 1, v60) The four change lists (docs/changes) don't have v60 yet: this machine's copy of the history was cut short and tools/review/changes.mjs wrote them nearly empty, then took over 4 minutes on the whole history. Run it in the night, and have it stop when `git rev-parse --is-shallow-repository` says true.
+- (Jan 1, v60) tools/review/changes.mjs wrote the four change lists nearly empty on a machine whose copy of the history was cut short. Have it stop when `git rev-parse --is-shallow-repository` says true (`git fetch --unshallow` first); on the whole history it takes about 4 minutes.
 - (Jan 1, chart audit) The scenario answer ("Run the scenario with all three changes") still draws a full strip with no plan on it. The Dashboard's board still shows Expansion win rate as two rings; the answer is the ruler now: ask Seth whether the board follows. "Where does Sales' gap sit?" gets the $40M answer, not the gap by lane (chat.jsx `lanes`). Sam's slider looks like a third chart. Not audited: a tile's open view.
 - (Jan 1) A full load for an onboarding specialist is a sample 12 (teams.jsx `FULL_LOAD`): needs Fello's number.
 - (Jan 1) A draft North writes for a page's row is filed under the last conversation's topic (chat.jsx `runMove`), so its tip offers to watch "Monday leadership sync". Needs the row's own name.

@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`3c08c9c`](https://github.com/Hulewat/north-prototype/commit/3c08c9cb9cec10f08b197536d30309bdea11e4fe). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 1005 changes over 25 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 1163 changes over 30 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Sat Dec 26, 2026](#sat-dec-26-2026) | 9 | 3 | 1 |
+| [Fri Jan 1, 2027](#fri-jan-1-2027) | 2 | 1 | 1 |
+| [Sat Dec 26, 2026](#sat-dec-26-2026) | 10 | 3 | 1 |
 | [Fri Dec 25, 2026](#fri-dec-25-2026) | 23 | 11 | 5 |
 | [Thu Dec 24, 2026](#thu-dec-24-2026) | 13 | 7 | 5 |
 | [Wed Dec 23, 2026](#wed-dec-23-2026) | 54 | 32 | 13 |
@@ -30,11 +31,22 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Mon Nov 30, 2026](#mon-nov-30-2026) | 31 | 29 | 0 |
 | [Fri Nov 20, 2026](#fri-nov-20-2026) | 8 | 8 | 0 |
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
-| [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
+| [Wed Nov 18, 2026](#wed-nov-18-2026) | 40 | 37 | 3 |
+| [Tue Nov 17, 2026](#tue-nov-17-2026) | 31 | 1 | 2 |
+| [Mon Nov 16, 2026](#mon-nov-16-2026) | 70 | 0 | 0 |
+| [Wed Nov 11, 2026](#wed-nov-11-2026) | 3 | 0 | 0 |
+| [Tue Nov 10, 2026](#tue-nov-10-2026) | 42 | 0 | 0 |
+
+## Fri Jan 1, 2027
+
+2 changes.
+
+- [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · v60: the right chart for each question
+- [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf) **docs** · Change lists
 
 ## Sat Dec 26, 2026
 
-9 changes.
+10 changes.
 
 - [`449ec74`](https://github.com/Hulewat/north-prototype/commit/449ec74ec72ed70b31c4dd36f9d8273743ef2b9f) **product**, **checks** · Overnight Dec 26 (work in progress): North answers what a CEO asks, never posts your question to four people, charts at their real width, pages stay put
 - [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) **product**, **rules**, **spec**, **checks**, **docs**, **build** · Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge
@@ -45,6 +57,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`c9a2e06`](https://github.com/Hulewat/north-prototype/commit/c9a2e06d7dba6911f05344b439c64b9fd16ce282) **docs** · docs/changes up to date with the night
 - [`8a27f8c`](https://github.com/Hulewat/north-prototype/commit/8a27f8c26fe6478a3c7c1271c86841cdd8a91c84) **checks** · Backlog: the page beside an open chat at 1024 is too narrow
 - [`3c08c9c`](https://github.com/Hulewat/north-prototype/commit/3c08c9cb9cec10f08b197536d30309bdea11e4fe) **checks**, **docs** · North can see everything: logged for Jan 3 (Seth, Dec 26); the catch-up page is up to date for v59
+- [`d06a003`](https://github.com/Hulewat/north-prototype/commit/d06a00329653cfb28fbb7f9197b0a01b6f207ed9) **docs** · Change lists
 
 ## Fri Dec 25, 2026
 
@@ -1128,9 +1141,18 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Wed Nov 18, 2026
 
-31 changes.
+40 changes.
 
-- [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) **product**, **spec**, **docs**, **build**, **other** · The first handoff: the prototype and HANDOFF.md as engineering first got them
+- [`d449df8`](https://github.com/Hulewat/north-prototype/commit/d449df8c8588ff29d974cda81f74c4fa90979336) **product**, **docs**, **build** · Fix: a meeting task you decided can be unticked; the done-work peek closes on a click elsewhere or Esc
+- [`15c18d5`](https://github.com/Hulewat/north-prototype/commit/15c18d52512f5970fa529e129e826e7a81059ab1) **product**, **docs**, **build** · Meetings calendar card; cursor-grown hover on every list; Esc closes an empty chat; docked voice button sized down and still
+- [`7ef8d66`](https://github.com/Hulewat/north-prototype/commit/7ef8d666f1618742c91ebed18b7e5d5023c3a125) **product**, **docs**, **build** · Done-work list: rows back to 13px titles with the face on the title line; one hover per row; each piece of work listed once
+- [`1211e4d`](https://github.com/Hulewat/north-prototype/commit/1211e4d857408d6dfd6567fd27702d01f59737a2) **product**, **docs**, **build** · Meetings calendar: day/week/month, colour by kind, mini month and kinds on the left, ask by typing or voice, meetings open beside their block
+- [`82d4d23`](https://github.com/Hulewat/north-prototype/commit/82d4d2369bb5ce48bd2ead3c0d43a27723771400) **product**, **docs**, **build** · Calendar: meetings open full in the card again; date picker grows from the title; framed grid with rounded corners; fill-only colour; K and voice answer on the page
+- [`61eb00b`](https://github.com/Hulewat/north-prototype/commit/61eb00b43d0d9183851e05d12235f2030d2316ef) **product**, **docs**, **build** · Calendar: meetings at 4px corners
+- [`0612d7a`](https://github.com/Hulewat/north-prototype/commit/0612d7a497c261e2313f43acb9e5e190dbe05ab1) **product**, **docs**, **build** · Calendar: meetings open like the chart cards (box grows, nothing scales); sticky way back and dates; grain, half-hours, weekday labels; hover fill stays in its row
+- [`558c37e`](https://github.com/Hulewat/north-prototype/commit/558c37e529fdc0e24c842e32017722b4860c35dc) **product**, **docs**, **build** · Meetings list: the meeting's name and date stay pinned as a glass bar while you read its recap
+- [`7872a5e`](https://github.com/Hulewat/north-prototype/commit/7872a5e9b2ad0292595d86e389b7250f150f4992) **product**, **docs**, **build** · Calendar: open meeting keeps the way back and its name pinned; past meetings solid with grain, coming ones a tint
+- [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) **product**, **docs**, **build** · Calendar: one solid colour per kind, salmon for People; an open meeting pins only the way back
 - [`ab61918`](https://github.com/Hulewat/north-prototype/commit/ab61918817a3fd1b6d60c5d0def4bd1a606970dd) **product**, **docs**, **build** · Calendar: runs to the card's edges; day headers one size and weight; no today pill; solid month chips
 - [`6c95157`](https://github.com/Hulewat/north-prototype/commit/6c95157e0c41c3549df915855a9336e4c7f21f4a) **product**, **docs**, **build** · Calendar: weekday and date one colour
 - [`a29ee83`](https://github.com/Hulewat/north-prototype/commit/a29ee8355d2599116a649c8a544471b87b586645) **product**, **docs**, **build** · Meetings: name and date on one line, no Coming up; left column aligned to each header row, at rest and pinned
@@ -1161,4 +1183,170 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`e8334b5`](https://github.com/Hulewat/north-prototype/commit/e8334b5a794855179c1b6c28aeee5c957f29bbc8) **spec** · Handoff: section 7 (what an answer may contain: the one-extra rule, cards, asking before building, before/after) and section 8 (Meetings calendar), plus checklist lines
 - [`ae7ac55`](https://github.com/Hulewat/north-prototype/commit/ae7ac559182d5063a275efc2f0770b8a2697fd4e) **spec**, **docs** · Handoff: recorded clips of the moments that keep getting missed, beside their spec (docs/moments)
 - [`db1bbe3`](https://github.com/Hulewat/north-prototype/commit/db1bbe33ace08e0ec9347128bac6747db84bda70) **spec** · Handoff: take the answer rules out until they're settled; keep the arrow rule under Buttons
+
+## Tue Nov 17, 2026
+
+31 changes.
+
+- [`c2ba050`](https://github.com/Hulewat/north-prototype/commit/c2ba050a2ac82f7f03ca8e86c038e60896830ee9) **build** · Chat/voice audit fixes: Brightline answer, progress-panel K wins over an open call, ticker undims on hover
+- [`9796d50`](https://github.com/Hulewat/north-prototype/commit/9796d50ac78068c7d9a6ccdd2cadfcfc56b82b49) **build** · Routine glyph runs beside the current step; needs list dims to 20% while a progress item is open
+- [`610b048`](https://github.com/Hulewat/north-prototype/commit/610b048b4572150cd86f21afe277bd6f7c42d117) **build** · Agents glyph thinks beside the current step: continuous turn, coin flip and gluey morph
+- [`e45ad79`](https://github.com/Hulewat/north-prototype/commit/e45ad799f6ee1d8c3efb18ce81a398ba8260a35f) **build** · Agents glyph rebuilt in 3D (raymarched, faceted, lit) with DialKit controls
+- [`42fc7a6`](https://github.com/Hulewat/north-prototype/commit/42fc7a6923e3a5ec8e47da402da2a289f0d8b441) **build** · Agents glyph moves at constant rates; step text gets a visible shimmer
+- [`46059ec`](https://github.com/Hulewat/north-prototype/commit/46059ec610527fb8d3e240413c18628dcc5a2e7e) **build** · New 3D working gem (faceted diamond + orbiting bead); quieter step shimmer
+- [`d3a3da3`](https://github.com/Hulewat/north-prototype/commit/d3a3da34941b1bb4bf2ea181abbb590597db7ee4) **build** · Working indicator is the North mark: spokes turn, a pulse runs round, the arrow stays north; hard-edged shimmer
+- [`b579264`](https://github.com/Hulewat/north-prototype/commit/b579264d26ba08ce6392abf7511947051e2fbab5) **build** · In progress dots become a turning sphere; each stage swings it to a new axis
+- [`5782e88`](https://github.com/Hulewat/north-prototype/commit/5782e8880fd1d417dd7679f5298d0330bc8f1f14) **build** · In progress dots: an ordered ring turning in 3D beside the step; ticker mark stays still
+- [`a5931f3`](https://github.com/Hulewat/north-prototype/commit/a5931f376cb0c36174b059a8f67a06c128ea1d93) **build** · In progress dots: dials for count, per-dot speed/lap/orbit offsets, turn axis, near/far size and opacity
+- [`8c425ab`](https://github.com/Hulewat/north-prototype/commit/8c425ab1894eec2425a492f15d3fef282675835c) **build** · Your tuned In progress dots as defaults; Step shimmer dials
+- [`5a1913c`](https://github.com/Hulewat/north-prototype/commit/5a1913ca09434f8032b08eacaa2612b363c8c55a) **build** · Step text: letters take the highlight in turn instead of a streak; dials
+- [`05429f5`](https://github.com/Hulewat/north-prototype/commit/05429f5ea46a23ec7b96c86040ac462e6eda7c41) **build** · Step light: feathered light masked by the letters, fully dialable
+- [`ac72a2b`](https://github.com/Hulewat/north-prototype/commit/ac72a2b1cf7eaad78d91241a696639f30e061772) **build** · Your tuned Step light and In progress dots as defaults
+- [`66632a7`](https://github.com/Hulewat/north-prototype/commit/66632a796a79126a307113584ef45d334c977769) **build** · Step light never wipes letters out: white end capped to a readable blue-grey
+- [`5d4ca72`](https://github.com/Hulewat/north-prototype/commit/5d4ca72ca4ff5f175688543d5602388a94e07a5c) **build** · Step light lands on whole letters, never cuts through one; dials in letters
+- [`a792bd9`](https://github.com/Hulewat/north-prototype/commit/a792bd966a4d8fbb56d1b9c3fe49b15b182a8fa3) **build** · Step light fade curve no longer erases the fade; range 0.2-3
+- [`62f706e`](https://github.com/Hulewat/north-prototype/commit/62f706ea4dafbb6f2080c7fbfa698721d33ed4b6) **build** · Step light clears any leftover angled band rule
+- [`cfb22ba`](https://github.com/Hulewat/north-prototype/commit/cfb22bab2a9ffdada3c7175eddd7ea28647462f9) **build** · Your tuned Step light as defaults
+- [`d19580e`](https://github.com/Hulewat/north-prototype/commit/d19580ed9036759a5041256c6dae75c9fbd9453d) **build** · Meetings: each recurring meeting as a loop (decided, to confirm, moving, next)
+- [`6c6fdd8`](https://github.com/Hulewat/north-prototype/commit/6c6fdd839a5c0dcc177ba6c4e5ad01c0524708f9) **build** · Meetings rebuilt by dated meeting: decided, to confirm, done/not-done tasks with sources; up next with agenda and doc
+- [`0476cec`](https://github.com/Hulewat/north-prototype/commit/0476cec6f6f51dd07278655cc9be0f99c0e1b466) **build** · Meetings as cards with confirm cards, task hover, meeting/type dropdowns; Home field keeps dots, drops self-appearing words
+- [`e7a39ca`](https://github.com/Hulewat/north-prototype/commit/e7a39ca3c3945481735b555d2bf8d397b2c9b0e5) **build** · Meetings as a recap: meetings list by kind; latest meeting read as a memo (story, decided, since then, next time); past weeks behind the date
+- [`ac43b25`](https://github.com/Hulewat/north-prototype/commit/ac43b25cd8a72ec9e87b5c904ab463ffb7591675) **build** · Meetings: the chosen meeting's name is the recap's title; the week sits under it
+- [`61df0bb`](https://github.com/Hulewat/north-prototype/commit/61df0bb02ed67fbd8af428d379e5ca8661b06c30) **build** · Meetings: one checkbox, wider recap, bigger headings, Confirm all button, quiet list labels with cadence on hover, more meetings, no top bar
+- [`2454a02`](https://github.com/Hulewat/north-prototype/commit/2454a026e76d1fd1b92ff62219f01c2eed8536dd) **build** · Meetings: list hover tip sits above the recap
+- [`f643163`](https://github.com/Hulewat/north-prototype/commit/f64316355de1c8f39f787ae9b576b8b0d2067e74) **build** · Meetings: drop the list hover tip; Next time becomes Agenda with its date
+- [`000d2e2`](https://github.com/Hulewat/north-prototype/commit/000d2e2bdd92ea80c4bbaf55a8c39269798d3eb3) **build** · Meetings: Your tasks — everything the meetings left on you, linked back to each meeting
+- [`08230f6`](https://github.com/Hulewat/north-prototype/commit/08230f6b11585992fb6ec74bae8878dbfe74ca98) **build** · Meetings: what's on you sits at the top, the same rows as Home's Needs you, decided once for both
+- [`57c18ab`](https://github.com/Hulewat/north-prototype/commit/57c18aba74ea869d1b406a4467ddcabca1ee1506) **product**, **spec**, **build**, **other** · Engineering handoff: readable source, design/motion/interaction spec, conformance checklist
+- [`267be35`](https://github.com/Hulewat/north-prototype/commit/267be35372d75875b63a85cfffad858052095f76) **spec**, **docs**, **build** · Handoff: the details section, plus docs/behaviors — every behaviour note in the source, by surface, linked to its line
+
+## Mon Nov 16, 2026
+
+70 changes.
+
+- [`1fa48b7`](https://github.com/Hulewat/north-prototype/commit/1fa48b7889439b43a80042be4435c2e834850ca2) **build** · K always brings up the chat, a file open or not (comments move to C); the Home stays whole under a popped-out chat; the account menu opens fully from the folded sidebar; the chat field moves with its card when the sidebar folds; an expanded chart's contents and a tile's chart arrive with the card
+- [`aa56d49`](https://github.com/Hulewat/north-prototype/commit/aa56d498cc512205413b78429866bb91d75bdb70) **build** · Every Home can be arranged: drag a tile, or say/type 'add', 'take off', 'move first', 'move before', 'swap'; a seat's own tiles come off and go back; typed commands run in the chat for every seat; the chat's voice is the same voice as everywhere (Control, the voice button, held Space)
+- [`499e174`](https://github.com/Hulewat/north-prototype/commit/499e174db8a665e0ecc98d1920dd76d699c5ad83) **build** · ARR movement gets its own page in the sidebar (also opened from Home's card, and 'View as table' lands on the table): the year by month with Felix ARR beside it, how the December plan gets built as in/out tick strips, and the monthly movement table; pointing at a month lights it in the chart and the table. Team page rows get their spacing back
+- [`a08e46e`](https://github.com/Hulewat/north-prototype/commit/a08e46e1dd04bc14f22e3a20c1049effd31a69bc) **build** · ARR movement in North's own hand: the year as a fine line with its hatch (Felix ARR beside it), the plan in fine ticks (comes in / goes out), and a quiet ledger with hairlines instead of a shaded grid
+- [`22b437d`](https://github.com/Hulewat/north-prototype/commit/22b437d4a81bcc24e4cb2ee98dfc90e131aee484) **build** · ARR movement: table first, filters above it, Home's bar chart, shared sample data for every segment and year
+- [`ba117b4`](https://github.com/Hulewat/north-prototype/commit/ba117b409392c41e4082b64a79d20b4ed4184eb9) **build** · ARR movement: open header like Company health, Agents-list filters, one sidebar hover at a time, Bars/Line chart with Felix
+- [`1c4cdb7`](https://github.com/Hulewat/north-prototype/commit/1c4cdb7daa47439df0a3a4a8683b7abdbb1d946f) **build** · ARR movement: October to date, Left to build and December plan as Home tiles that open
+- [`56caa1c`](https://github.com/Hulewat/north-prototype/commit/56caa1c01b1f911c40ad2b0c48be82affdce4f06) **build** · ARR movement: no top bar on scroll, tiles open in both directions at once, tighter table head, darker section titles
+- [`5fb3d7a`](https://github.com/Hulewat/north-prototype/commit/5fb3d7a7f186aaf4b3db94f1967b8490f169a929) **build** · ARR movement: Total ARR and Felix ARR as its own chart in the pace style, navy and purple
+- [`104f1ff`](https://github.com/Hulewat/north-prototype/commit/104f1ff1f0050fda5b979da66e97c3c1451b75d9) **build** · ARR tiles open: room under the label, taller bars, the real linked goal, a specific move per tile
+- [`3c62b4f`](https://github.com/Hulewat/north-prototype/commit/3c62b4f2a6f200e918e4ff3f0c3b03ba8762cb22) **build** · ARR movement: chart titles at 20px, sitting on their charts; Felix legend in purple
+- [`fde0c02`](https://github.com/Hulewat/north-prototype/commit/fde0c028da859b8125105aa1f140eaea57378668) **build** · Beyonce's Home: Your calls (whose move, delegate, open in place, conversations, the sync doc, the routine offer)
+- [`a363782`](https://github.com/Hulewat/north-prototype/commit/a3637826b401dbc53c2a782f1fc686c72357a808) **build** · Beyonce's Home: numbers first, her calls under them, no task feed
+- [`4cdb9dd`](https://github.com/Hulewat/north-prototype/commit/4cdb9dd54bdda06821904b217d8fbc3bfde5563c) **build** · Beyonce's Home: numbers first, then her Q4 goals and the moves on them
+- [`693ab96`](https://github.com/Hulewat/north-prototype/commit/693ab96459da4a1a24d945702a5a02cd25406895) **build** · Beyonce's Home: saved charts back at the foot
+- [`1f0565e`](https://github.com/Hulewat/north-prototype/commit/1f0565e60f1ad2e1a718f2be8260835592a24ea4) **build** · Beyonce's Home: Q4 goals as cards that open to each move's why
+- [`149bd4d`](https://github.com/Hulewat/north-prototype/commit/149bd4d7b5c27c9e15427b974d4216ee41e9afd9) **build** · Beyonce's goals on the tile foundation: they open like her numbers, moves in the panel
+- [`6132a25`](https://github.com/Hulewat/north-prototype/commit/6132a25fb4d22a5699cb7ab65fffdd072f6730d2) **build** · Beyonce's Home: numbers and goals as Home's 2x2, tiles open inside their four
+- [`f49e52a`](https://github.com/Hulewat/north-prototype/commit/f49e52a7781d19dc88831a10887fc06c0b2785ab) **build** · Open tiles: title and footer scale less (16px title, 14px footer)
+- [`b4046f7`](https://github.com/Hulewat/north-prototype/commit/b4046f78d634d7598324286392e12e7efdccba46) **build** · Goals: send your own move to someone from the goal; it lands in the chat and on the goal
+- [`313ec84`](https://github.com/Hulewat/north-prototype/commit/313ec840b47df1ac59893b555c81fa04b4cdcc4a) **build** · Goals: moves as expandable cards and North in one scrolling column; draggable divider
+- [`e3c441b`](https://github.com/Hulewat/north-prototype/commit/e3c441bd62ccb59892e266332517667552116e6b) **build** · Goals: moves as routine cards; one navy action at a time
+- [`cd5a003`](https://github.com/Hulewat/north-prototype/commit/cd5a0032414451b991097b18ee9f7ad6df94f0e6) **build** · Goals: each move says its kind, handed-off moves go quiet; tab pill rides with its control; no tab for a single view
+- [`4019c4a`](https://github.com/Hulewat/north-prototype/commit/4019c4a2db5cc8f501ab4b168ce4ac0cbbf9bebb) **build** · Beyonce's Home: four tiles in a row, goal moves as ruled rows, Your board with documents that open full screen
+- [`7aaa503`](https://github.com/Hulewat/north-prototype/commit/7aaa5033ae554cd87ec13939b84d56834d85e268) **build** · Beyonce's Home: ARR movement as a tile, Q4 goals with a Needs-you breakdown, North answers questions; docs open full screen
+- [`0f775ea`](https://github.com/Hulewat/north-prototype/commit/0f775ea14be171f4a8ca834ae48af73ee6061f9c) **build** · Beyonce's Home: ARR movement as the scoreboard hero, Needs you in the header with actions, goal progress ticks, simpler goal moves
+- [`7bf3471`](https://github.com/Hulewat/north-prototype/commit/7bf34714aa51bfcf01d6200c89515b80e6d889a5) **build** · Beyonce's header: no shortcut chips, no Needs-you title
+- [`330bad1`](https://github.com/Hulewat/north-prototype/commit/330bad1cee10ca3e1908979fd6a32a0cd6b11844) **build** · Goals: the tile progress bar with a pace mark instead of ticks
+- [`4e8bacc`](https://github.com/Hulewat/north-prototype/commit/4e8bacc9aea8e9d40d26e4138043e18f29389f51) **build** · Beyonce's Home: ARR movement across the full width with four tiles under it; header list clear of the ambient text, band in sync
+- [`2505d43`](https://github.com/Hulewat/north-prototype/commit/2505d438967a2524b0af7c901b92aa8592b66e12) **build** · ARR movement hero: footer keeps its full height
+- [`cd0c2e6`](https://github.com/Hulewat/north-prototype/commit/cd0c2e6503cdc70f62d713c55ce0c6051cfead3f) **build** · Goals: salmon pace mark, dark red when behind, teal when ahead; hover on each move
+- [`5c2249c`](https://github.com/Hulewat/north-prototype/commit/5c2249c082cc64b294d13149fb1b4b6cc7d36bf2) **build** · Needs you: a line opens in place with what it's worth and why, instead of scrolling to the goal
+- [`d4be56b`](https://github.com/Hulewat/north-prototype/commit/d4be56bf2e5d691f688704aae87060db9b2d736d) **build** · Moves as real situations with a brief and two options; Moving shows hand-offs play out; close a move; cropped board docs; deck fits full screen
+- [`9fac595`](https://github.com/Hulewat/north-prototype/commit/9fac5955f66bf1f76ef6deb1b6d6caf48d3d6c65) **build** · Hand-offs travel down into In progress; do them all by chat, ask bar or voice; closed moves collapse and restore; board previews play on hover, video item
+- [`4cdfb80`](https://github.com/Hulewat/north-prototype/commit/4cdfb802337ba2da10178aaceef123284308b3f6) **build** · Board covers made from each document, a looping Portal site preview, and ARR movement folds back into Home
+- [`a7daa51`](https://github.com/Hulewat/north-prototype/commit/a7daa514e2fbc60d7d008b897b9c5ddfcca26d32) **build** · Board covers drawn from ticks; lit hand-off; In progress folds away; open brief per Figma
+- [`4dc0a59`](https://github.com/Hulewat/north-prototype/commit/4dc0a591cb4e27e57fff6f07a26501ac0a29f860) **build** · Board covers in the Saved Charts language
+- [`c8a8c02`](https://github.com/Hulewat/north-prototype/commit/c8a8c0292720e49adf77edd1122ddf4a5bd467e0) **build** · One Q4 story across Home; goals panel is status; ask North to build a campaign dash
+- [`7e115cc`](https://github.com/Hulewat/north-prototype/commit/7e115cc2eaa7dab3b6e9fbf7901aa05bbc275d2c) **build** · Standards pass: campaign charts in house forms, status rows, copy cuts, color rules
+- [`6bdcdb6`](https://github.com/Hulewat/north-prototype/commit/6bdcdb66522c314573f890b84f4c58411a12a54b) **build** · One record per decision across Home, Agents, team pages, chat and Sam's seat; Sam's yours/they-can-take split on leadership Home
+- [`29fe8a0`](https://github.com/Hulewat/north-prototype/commit/29fe8a09fba9c618d0b4afcfbc5dbfd4a0af8255) **build** · A file's board cover is its front page: cover slides, doc tops, Files thumbnails
+- [`7d40220`](https://github.com/Hulewat/north-prototype/commit/7d40220ac66b053bd7ef528148dae7afc9137718) **build** · Needs you: top three calls by stakes, the rest in one line; sign-off and read live on the board
+- [`fac797e`](https://github.com/Hulewat/north-prototype/commit/fac797eda89d4577cdb12b21fa907a70fb9766dc) **build** · Needs you: one strip for the rest of the morning; briefs open without moving the title; calm hand-off; results on calls
+- [`6d10a3f`](https://github.com/Hulewat/north-prototype/commit/6d10a3f528849dc352f26fb67f2117fc302cd742) **build** · Brief as drawn in Figma (glass, inset tray, options with buttons right); one live line; ARR: cards under the ledger, live vs plan by colour and weight
+- [`2460df0`](https://github.com/Hulewat/north-prototype/commit/2460df0bc53676f5c3c000fb77f6d5ec2a7e5828) **build** · ARR ledger: no group labels; live in salmon, plan grey, measured dark grey
+- [`1191966`](https://github.com/Hulewat/north-prototype/commit/1191966f4039c7b43853f521527f0926a3ca793a) **build** · ARR ledger: measured numbers near-black
+- [`00ad00d`](https://github.com/Hulewat/north-prototype/commit/00ad00dc41eb29e9f36e6f2baa95b13589dd3075) **build** · Needs you: brief grows smoothly, closes with x, the rest falls to 30%, buttons aligned, 2-line description; In progress without repeats
+- [`0c633e3`](https://github.com/Hulewat/north-prototype/commit/0c633e32ac282e451f47b46f71296b5e42a5a11e) **build** · Options read as actions: verb, what, who
+- [`9a822a9`](https://github.com/Hulewat/north-prototype/commit/9a822a983f33a8f3a1cc237b602ade02b7c564b0) **build** · Brief closes on any outside click and builds in as a cascade; recent calls drop in with stamped verdicts
+- [`ab64dbd`](https://github.com/Hulewat/north-prototype/commit/ab64dbd8dd9a96f2fda9947d1f6a8d6c52a8a94f) **build** · In progress ticker on the header's fold, modal for all; agents' takes as a row; header holds while the page slides over it
+- [`a38897c`](https://github.com/Hulewat/north-prototype/commit/a38897c98b70a607d23dcfa3dd3c5877bb13c019) **build** · Ticker hover panel: opaque, its own layer above the rows
+- [`de8d371`](https://github.com/Hulewat/north-prototype/commit/de8d371c9fc220e84c0db65423e77978a4379834) **build** · In progress: look over the shoulder with notes, takes over the header; selection appears in place; ask bar grows and sends
+- [`2dd6026`](https://github.com/Hulewat/north-prototype/commit/2dd60264fb2d59e1c210b4aaabb345131760a4fb) **build** · Peek: title, step toggle, work on hover, K to steer and watch it pick back up; In progress takes the whole header; brief closes anywhere, actions lead; hover and selection grow from the cursor
+- [`780e4f2`](https://github.com/Hulewat/north-prototype/commit/780e4f2eb70c7b27bde09990b6eda292ba50d935) **build** · Ticker panel: the task with progress top right, what it's doing below (toggles every step); no K, shadow only upward
+- [`761209d`](https://github.com/Hulewat/north-prototype/commit/761209ddde273c591c98754db138f85dbe9696db) **build** · Ticker panel pushes up out of the strip's line (Watch's shape), 0.5 stroke, thinking shimmer, K adds a step; In Progress title first with Close
+- [`9686f5d`](https://github.com/Hulewat/north-prototype/commit/9686f5dc0a145cafed75d2f8152cb6372dd505c7) **build** · K steers hand-offs too; campaign dash answers to more phrasings and names campaigns that aren't in the data
+- [`5f42b43`](https://github.com/Hulewat/north-prototype/commit/5f42b43be7a3839b970a384f1e16b57d640667ad) **build** · Campaign dash in Saved Charts' layout: list on the right, interactive charts on the left; Remove clear of the charts
+- [`7307002`](https://github.com/Hulewat/north-prototype/commit/7307002fa5e8c6a7e0c908818e397166ee5f3061) **build** · Campaign charts in North's chart set: lollipops for visits, the new-logos area for demo requests
+- [`23594b6`](https://github.com/Hulewat/north-prototype/commit/23594b6dceef28f120e19bae528d2d51d7f0bd60) **build** · Campaign: visits in the weekly-area form (salmon stems, numbers on top, peak ringed), demo requests with checkpoints, today ring and the gap over the old rate
+- [`9f19d46`](https://github.com/Hulewat/north-prototype/commit/9f19d461e0c1b5c56316c206af4746c2aa93e734) **build** · Campaign demo requests as the opened-metric line (NRR's form) against a dotted goal
+- [`1f1ce59`](https://github.com/Hulewat/north-prototype/commit/1f1ce59037b375134d6b2f8986067b53752e82b9) **build** · ARR movement grows out of Home's chart and folds back; quieter full-width progress strip; board opens on the Portal launch page
+- [`d225b1c`](https://github.com/Hulewat/north-prototype/commit/d225b1c6a73d0c200e9a8a4d0c23e6772d697175) **build** · ARR opens and closes by clip (no reflow), folds back into the card where it is now; goal panel shows each call's button
+- [`a278445`](https://github.com/Hulewat/north-prototype/commit/a278445b0d8a0240eaedf431beb28ec52eab9a15) **build** · Header band ends exactly on the progress strip at every width
+- [`51f89fb`](https://github.com/Hulewat/north-prototype/commit/51f89fb0db9f03c38c1e2828ac0f3fc09a09cb26) **build** · ARR: Home's bars rise back in as the view folds into the card
+- [`7e54ef5`](https://github.com/Hulewat/north-prototype/commit/7e54ef5874a349589c0bf90c78232e0d93671bb3) **build** · Done work leaves In progress and lands by Agents in the sidebar; opening a finished hand-off takes it into the chat
+- [`2a21503`](https://github.com/Hulewat/north-prototype/commit/2a21503a454081c73bc26c1a437e8a65bc91064b) **build** · Open call: no K hint on show; 5-day plan options read as actions, whose way as a tag
+- [`2b5dd33`](https://github.com/Hulewat/north-prototype/commit/2b5dd33f7e3177e6e380b4665799f0a4e7eca42d) **build** · Open call: the ways on are descriptive buttons, the trade-off of the one you're on below, and Something else
+- [`c8f0bbd`](https://github.com/Hulewat/north-prototype/commit/c8f0bbd8664f3638965be45a7705ee5860db7d05) **build** · Open call's tray as a routine card: one row of buttons, recommended filled, Something else opens the chat (K too)
+- [`3501454`](https://github.com/Hulewat/north-prototype/commit/3501454651240a665ffc22dbc437ec1da9206b57) **build** · ARR close is one move: table fades as it folds, bars rise underneath
+- [`d0461cc`](https://github.com/Hulewat/north-prototype/commit/d0461cc17c7bae80abe0a4b89dcb87ed73b63745) **build** · Open call: talk it through inside the card (K or Something else); facts stacked, label over figure
+
+## Wed Nov 11, 2026
+
+3 changes.
+
+- [`abcf992`](https://github.com/Hulewat/north-prototype/commit/abcf992f969a9922b1fb60b8227d55acfdf20c3e) **build** · Routines open on Agents (grown from their row, page steps back); Sam's header texture no longer draws across the card as the page comes in
+- [`d769957`](https://github.com/Hulewat/north-prototype/commit/d769957a199155fc5e1f18a066d896f5c7aac36e) **build** · K always brings up the chat (never types into an open one; Esc lets go of the ask field); card row hover runs edge to edge
+- [`0bafcd6`](https://github.com/Hulewat/north-prototype/commit/0bafcd6b78e577a88586ea388edbb60b260b3a86)  · Rebuild Pages (previous run hit a GitHub startup failure)
+
+## Tue Nov 10, 2026
+
+42 changes.
+
+- [`4d281c0`](https://github.com/Hulewat/north-prototype/commit/4d281c001d1800f01a1bd5621b8dfe6ebecfda22) **build**, **other** · The first handoff: the prototype and HANDOFF.md as engineering first got them
+- [`d1b0088`](https://github.com/Hulewat/north-prototype/commit/d1b0088ae5bf9caff5eb437c5186be802c1d6147) **build** · Forgiving voice: open and edit decks, book meetings, talk into the open chat
+- [`6d89881`](https://github.com/Hulewat/north-prototype/commit/6d89881fa435963d7c9b27aeb6a0f8c8054e0bae) **build** · Voice stays in the open conversation
+- [`72d6de5`](https://github.com/Hulewat/north-prototype/commit/72d6de58af243bb7afa7ad1a6530aa4052e72049) **build** · Profile face stays in the folded sidebar
+- [`65c3bf1`](https://github.com/Hulewat/north-prototype/commit/65c3bf146caa9e8ea01b620ebe6d0abd8d6ba18a) **build** · Voice opens in the conversation's reply bar; bar meter instead of a line
+- [`062429b`](https://github.com/Hulewat/north-prototype/commit/062429bea5db07542b4601fb83d16e51e210bd68) **build** · Voice audit: reply bar in a conversation, one fixed spot otherwise, frosted glass, Esc first
+- [`2854458`](https://github.com/Hulewat/north-prototype/commit/28544586a23de9434b459518d92e0d918f84aac8) **build** · Voice opens in whichever chat bar is in view
+- [`a3673a9`](https://github.com/Hulewat/north-prototype/commit/a3673a9eed5f1f675059b48b4c7c8fd6199d3226) **build** · Routines: North proposes reviewing decks before they reach you
+- [`adc6380`](https://github.com/Hulewat/north-prototype/commit/adc63800efc1db5c4b0b9412502971002db577f2) **build** · Routine and file cards: paper surface in a tray, from Sam's Figma cards
+- [`3c078e4`](https://github.com/Hulewat/north-prototype/commit/3c078e43b8c1ad71068c8a6f2e20902f7e60a682) **build** · Routine offered in the conversation it came from, one-click approve; compact file cards in chat, tray tiles on Files; interactive deal chart
+- [`3d6124d`](https://github.com/Hulewat/north-prototype/commit/3d6124d8d5e6df35f21f7afd78a3ac1026361d53) **build** · Files tiles back to clean and all one size; no stroke on any focus or active state
+- [`4567aa2`](https://github.com/Hulewat/north-prototype/commit/4567aa21c65aa7ff2ebed76c3ffffb7ff25662c8) **build** · Files tiles use the chart tile anatomy: file as paper in the tray, one footer line, chart-tile hover
+- [`a52dce8`](https://github.com/Hulewat/north-prototype/commit/a52dce8a817fb332115a6c6d09448f45bfc992f9) **build** · Files: no status, tiles/list switch with the Agents transition; a file beside a chat slides from behind it and the divider drags
+- [`5b76d84`](https://github.com/Hulewat/north-prototype/commit/5b76d84ef4d7dfe4844f058adb5a405707274058) **build** · Files: kinds and view switch sit with the page title and apply to both sections
+- [`69abe2e`](https://github.com/Hulewat/north-prototype/commit/69abe2e82f51d37a93468387972e3bd22220ea01) **build** · Files: filters across from the first section heading, more room under the header
+- [`4e179fc`](https://github.com/Hulewat/north-prototype/commit/4e179fcc2495a2076c25045d282a29b99e69cd0c) **build** · File beside a conversation: talk edge and file edge locked together (no crack), one set of top-right controls, collapse icon points the right way, wider chat file cards
+- [`9374889`](https://github.com/Hulewat/north-prototype/commit/937488953314bc124ec6233c464ca3ed64b6c7b6) **build** · Account: big score, what's next as one row with an agent to do your part, everything else folded
+- [`d7858be`](https://github.com/Hulewat/north-prototype/commit/d7858bed2c682a6fb67986ec5511972c004090a2) **build** · Account: score is one big number under one label; chart ends at today, no sign-by mark
+- [`75e7118`](https://github.com/Hulewat/north-prototype/commit/75e71185b6a645e18213640bacc1945151ad671c) **build** · Agent drafts are private and go out as you: account note drafts in place, routine comments post from Sam
+- [`5e2e7f9`](https://github.com/Hulewat/north-prototype/commit/5e2e7f954e1dd1386672919f521a472741011639) **build** · Home simplified: topic-first rows in two sizes, everything that needs you first, in-progress folded, row buttons quiet until hovered, top ask hides with an item open; chart panel's action is the lane agent's plan
+- [`31da000`](https://github.com/Hulewat/north-prototype/commit/31da00036f887981868de2ec3b80dc6cf4721cec) **build** · Home row buttons use the secondary fill so they read as buttons, navy on hover
+- [`a1e2635`](https://github.com/Hulewat/north-prototype/commit/a1e26358e6f27633a04a9578494958b3d7e747fa) **build** · Home: every need shows (no 1-more tail), In progress is the list's last row in the same shape; row buttons use the secondary fill
+- [`de05c68`](https://github.com/Hulewat/north-prototype/commit/de05c68b9bff2c77e0b76af626f6a17a07df2deb) **build** · Account: one Steps list, plain section names, full-width dividers, agent button keeps the face visible; file header gives the title the full width, its people as rows; sidebar count is a plain number
+- [`fc063ea`](https://github.com/Hulewat/north-prototype/commit/fc063ea5e2970a2d79e9ae5d4a3ace48ed89ceb1) **build** · Routine edits in place, account opens on request, combined steps, cleaner doc header
+- [`13488eb`](https://github.com/Hulewat/north-prototype/commit/13488ebb78063830d8b9baa536e8d0e3e7b4572a) **build** · Deal chart forecasts three ways to the sign-by date, tied to the deal's own step and threat; Home shows every item that needs you
+- [`e154860`](https://github.com/Hulewat/north-prototype/commit/e15486081a108498874e7eeb611399b440ce1894) **build** · Forecast lines in fine dots
+- [`a1cc189`](https://github.com/Hulewat/north-prototype/commit/a1cc189d044523bfd93dcb17bb77da46714a0c46) **build** · Use cases: bring a teammate in by name (North catches them up), agents on one account huddle then start a job that shows under In progress and lands there
+- [`d4cc05f`](https://github.com/Hulewat/north-prototype/commit/d4cc05f5ede8d6dd8a19ea88ee675543e9288c85) **build** · Voice: saying an agent's name (ask Riley…, Riley and Orin…) routes like typing @, even with people in the conversation
+- [`2b21e85`](https://github.com/Hulewat/north-prototype/commit/2b21e8512cc017d2ea37c17fb9c8357d3bacd5c2) **build** · Files open on their content, steps move to Before it goes at the end; header eyebrow and controls share a row; routine offer is a private row on Home and no longer leaks into the webinar preview
+- [`7ea360b`](https://github.com/Hulewat/north-prototype/commit/7ea360bdaf66a6252372d1d59a006fe3a6f02890) **build** · Closing a file: the conversation goes straight to its width and the file slides away under it; a file opened from another swaps in place with a way back, and closing never reopens anything; In progress row keeps its layout on hover
+- [`aade5be`](https://github.com/Hulewat/north-prototype/commit/aade5be2bc6628bbb269fe6ed51c84eb73017f10) **build** · Routines live on the Agents page (For me): one row each with its status and what it covers, opening the card where it lives
+- [`8f38f8a`](https://github.com/Hulewat/north-prototype/commit/8f38f8a6cafd5ec6e265c8196868e1aa4b6a3db1) **build** · Audit steps 1-2: one Esc and arrows work in an open conversation, content arrives with the box, acting leaves a receipt, landed jobs go to In progress, filters pick in paper; tray and secondary fills meet 1.2:1
+- [`4d189a8`](https://github.com/Hulewat/north-prototype/commit/4d189a8df1b516dd475e95d1f67aa284421877a0) **build** · Home two levels: what needs you is one chart-style card with outline buttons; In progress sits under it with North's tick meter and results in one list. Routines seeded and running: New client kit, Launch breakdown, Promise keeper, Pre-mortem
+- [`6eac0c7`](https://github.com/Hulewat/north-prototype/commit/6eac0c7f0f3aedd061a94bc6e1f8a76e2ab852d5) **build** · Opened items fit the window; routines open with their run and settings; Files as a board
+- [`a67f965`](https://github.com/Hulewat/north-prototype/commit/a67f9652f438472e42d9428fca6d11fb4e81cb49) **build** · Files covers and one-place rule; routines trimmed; nav flat at top; scroll lock on open items; chat controls step out beside a file; demo buttons hidden
+- [`452c5c4`](https://github.com/Hulewat/north-prototype/commit/452c5c4926fb11fc748debe99bbe7b92b44d61c6) **build** · Side file no longer clipped on Home; Files is per seat (private drafts stay private)
+- [`0ceb938`](https://github.com/Hulewat/north-prototype/commit/0ceb9388d4d4306d04164e58079a3d7b024a8d9f) **build** · Routines: a run and the routine are two views; closing from Agents returns to Agents
+- [`a03b96d`](https://github.com/Hulewat/north-prototype/commit/a03b96df48573ad9c98c8934ce9e29f9853878cb) **build** · Sam's card leads with the week: what needs you, by the day it lands
+- [`9b6eee0`](https://github.com/Hulewat/north-prototype/commit/9b6eee04c38c4009a05d972718ac2aa302a2b3a6) **build** · Sam's card: what's really yours, and what an agent can take (Let Riley, Hand them over)
+- [`874c30f`](https://github.com/Hulewat/north-prototype/commit/874c30fbe06cfb57d28c9a002ede2124a8f5c036) **build** · Files back to the tiles/list page (seat fixes kept); Sam's Home gets Beyonce's living header and entrance; In progress stays short
+- [`8c71e56`](https://github.com/Hulewat/north-prototype/commit/8c71e5681b98f1567fede447c0fb41e666960111) **build** · Handing work to an agent: the agent takes the row and it flies into In progress; closing an item is one smooth motion onto its row
+- [`46a0389`](https://github.com/Hulewat/north-prototype/commit/46a038930b1ad705315495e99955f19c8e0f6ce9) **build** · Open straight down from the row at the card's width; close lands as the row itself, one unit
 
