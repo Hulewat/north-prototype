@@ -215,78 +215,6 @@ export function BookedTicks({ p }) {
   );
 }
 
-// =============== 2 · Expansion win rate — concentric tick rings
-const wedge = (cx, cy, r, f) => {
-  if (f <= 0) return "";
-  if (f >= 0.9999) return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-  const a = -Math.PI / 2 + 2 * Math.PI * f;
-  const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-  return `M${cx} ${cy}L${cx} ${cy - r}A${r} ${r} 0 ${f > 0.5 ? 1 : 0} 1 ${x} ${y}Z`;
-};
-export function WinRings({ p }) {
-  const { E } = useContext(MotionCtx);
-  const cx = 361, cy = 95, ro = 96, ri = 66, sw = 24;
-  const dash = (r) => { const per = (2 * Math.PI * r) / 94; return `${per * 0.808} ${per * 0.192}`; };
-  const outP = E(win(p, 0, 0.45)), inP = E(win(p, 0.1, 0.55));
-  const trackP = win(p, 0, 0.2);
-  const goalP = E(win(p, 0.3, 0.68));
-  const wonP = E(win(p, 0.48, 0.9));
-  // depth: each ring starts small + rotated back, as if travelling toward the viewer, and lands at scale 1
-  const zr = (q) => `translate(${cx} ${cy}) rotate(${-14 * (1 - q)}) scale(${lerp(1.45, 1, q)}) translate(${-cx} ${-cy})`;
-  const lab = win(p, 0.75, 1);
-  const goal = 0.6 * goalP, won = 0.319 * wonP;
-  const pick = (x, y) => {
-    const d = Math.hypot(x - cx, y - cy);
-    // no tooltip: both rings are already called out beside the chart. Hover only steps the other one back
-    if (d > ro - sw / 2 - 1 && d < ro + sw / 2 + 2) return { ring: "won" };
-    if (d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1) return { ring: "goal" };
-    return null;
-  };
-  return (
-    <VisualFrame label="Expansion win rate against goal" pick={pick}>
-      {(h) => {
-        const dimWon = h && h.ring === "goal" ? 0.3 : 1, dimGoal = h && h.ring === "won" ? 0.3 : 1;
-        return (
-          <>
-            <defs>
-              <clipPath id="wedge-won"><path d={wedge(cx, cy, ro + sw, won)} /></clipPath>
-              <clipPath id="wedge-goal"><path d={wedge(cx, cy, ri + sw, goal)} /></clipPath>
-            </defs>
-            <circle cx={cx} cy={cy} r={104.5} fill={C.paper} />
-            <g transform={zr(outP)} opacity={Math.min(1, outP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ro} fill="none" stroke={C.tray} strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
-            </g>
-            <g transform={zr(inP)} opacity={Math.min(1, inP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ri} fill="none" stroke={C.tray} strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
-            </g>
-            <g transform={zr(inP)}><g clipPath="url(#wedge-goal)" opacity={dimGoal}>
-              <g filter="url(#grain)">
-                <circle cx={cx} cy={cy} r={ri} fill="none" stroke={C.target} strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
-              </g>
-            </g></g>
-            <g transform={zr(outP)}><g clipPath="url(#wedge-won)" opacity={dimWon}>
-              <g filter="url(#grain)">
-                <circle cx={cx} cy={cy} r={ro} fill="none" stroke={C.purple} strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
-              </g>
-            </g></g>
-            {/* callouts, as in the Figma trial: Goal left, Current Rate right, joined by leader lines */}
-            <g opacity={dimGoal}>
-              <Small x={114} y={126} fill={C.target} w={600} size={11} opacity={Math.min(1, goalP * 1.5)}>Goal</Small>
-              <Big x={109} y={168} fill={C.target}>{`${Math.round(60 * goalP)}%`}</Big>
-              <line x1={218} y1={152} x2={218 + 105 * lab} y2={152} stroke={C.target} strokeWidth={0.5} />
-            </g>
-            <g opacity={dimWon}>
-              <Small x={552} y={59} fill={C.purple} w={600} size={11} opacity={Math.min(1, wonP * 1.5)}>Current Rate</Small>
-              <Big x={548} y={101} fill={C.purple}>{`${(31.9 * wonP).toFixed(1)}%`}</Big>
-              <line x1={539} y1={86} x2={539 - 79 * lab} y2={86} stroke={C.purple} strokeWidth={0.5} />
-            </g>
-          </>
-        );
-      }}
-    </VisualFrame>
-  );
-}
-
 // =============== 3 · New logos — area, pace line, dotted projection
 export function LogosArea({ p }) {
   const { E } = useContext(MotionCtx), { W, n } = useReal(), span = n ? W - 16 : 700;
@@ -427,6 +355,10 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
     </VisualFrame>
   );
 }
+// Expansion's rate on the same ruler: the Dashboard's board and North's answer (Seth, Jan 1: "why is expansion different?"). It was two rings, and the goal's was
+// the smaller one, so 60% drew only a third longer than 31.9%; on one line it's what it is, nearly twice
+export const WIN_RULER = { you: 31.9, target: 60, lo: 0, hi: 80, ticks: [0, 20, 40, 60, 80], pre: "", suf: "%", dec: 1, label: "Expansion win rate" };
+export const WinRuler = (pr) => <DemoRuler {...pr} d={WIN_RULER} />;
 
 // =============== 5 · Expansion ARR — booked vs pace, striped bands
 const EXP_LINES = { book: [[1, 0], [6, 0.095], [13, 0.26], [20, 0.48], [27, 0.734]], goal: [[1, 0], [31, 1.174]], max: 1.2, ticks: [0, 0.4, 0.8, 1.2], today: 27,

@@ -126,6 +126,8 @@ export const figFor = (c) => { const h = /^#([0-9a-f]{6})$/i.exec(c || ""), m = 
 // Grey is never a category (grey = not filled yet). Five steps at most; past that, rank them in horizontal bars.
 // The steps run in order and every part is labelled, so shades of one hue are fine here (Seth, Dec 9, 2026).
 export const SERIES = ["#123e63", "#2f6a99", "#6f9cc4", "#abc8e0", "#d3dfea"];
+// the same for a purple page (Outbound, a team's own): three steps, far enough apart to tell at a glance (Seth, Jan 1: "the purples are too close to each other")
+export const PURPLES = ["#6d4fc2", "#b5a4ee", "#e6e1fa"]; // the first is C.purple, the page's own
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // a date never breaks from its month: "Nov 14" is one word to a line break (Seth, Dec 20: "Their answer's due by Nov / 14."; lint 46).

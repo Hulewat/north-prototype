@@ -10,9 +10,9 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
-import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, curl, ringFmt } from "./lib.js";
+import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, PURPLES, curl, ringFmt } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
-import { RealW, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
+import { RealW, BookedTicks, WinRuler, WIN_RULER, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { ArrChart, LANES, OWNERS, DESC, status as laneStatus, askFor, metricFor } from "./health.jsx";
 import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summaryOf, caretXY } from "./gchat.jsx";
@@ -88,7 +88,7 @@ const ANSWERS = {
       mark: { at: 13, label: "Oct 14 · 2 SDRs moved" },
       series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 8, 9],
       rowsTitle: "What closed", rows: [["New logos", 0.58, "58%"], ["Reactivated", 0.27, "27%"], ["Partner intros", 0.15, "15%"]],
-      made: { title: "What closed", whole: 130.2, dec: 1, parts: [["New logos", 75.5, C.purple], ["Reactivated", 35.2, C.lilac], ["Partner intros", 19.5, C.lilacWell]] }, // its parts of the $130.2K, as a ring: 58% drawn as the longest strip looked full (Seth, Jan 1)
+      made: { title: "What closed", whole: 130.2, dec: 1, parts: [["New logos", 75.5, PURPLES[0]], ["Reactivated", 35.2, PURPLES[1]], ["Partner intros", 19.5, PURPLES[2]]] }, // its parts of the $130.2K, as a ring: 58% drawn as the longest strip looked full (Seth, Jan 1)
       tray: { title: "Put Outbound on Monday’s agenda", sub: "North drafts the note for Caleb", button: "Draft the note", q: "Draft the Monday note for Caleb" } },
     follow: ["Who’s furthest behind?", "Compare to September", "What would close the gap?"],
   },
@@ -186,7 +186,7 @@ const ANSWERS = {
     topic: "Expansion win rate",
     steps: ["Reading closed expansion deals since Jul 1", "Comparing to the 60% goal"],
     text: "Expansion deals close at 31.9% — about half the 60% goal. Most of the losses are on deals over $50K, where there’s no exec sponsor on our side.",
-    card: { kind: "viz", viz: "ruler", ruler: { you: 31.9, target: 60, lo: 0, hi: 80, ticks: [0, 20, 40, 60, 80], pre: "", suf: "%", dec: 1, label: "Expansion win rate" }, title: "Expansion win rate", sub: "Share of expansion deals that close as won.",
+    card: { kind: "viz", viz: "ruler", ruler: WIN_RULER, title: "Expansion win rate", sub: "Share of expansion deals that close as won.",
       more: { stats: [["Win rate", "31.9%", "goal 60%"], ["Deals closed", "47", "15 won · 32 lost"], ["Over $50K", "18%", "won without a sponsor"], ["Under $50K", "44%", "won"]],
         cols: ["Segment", "Deals", "Won", "Win rate"], rows: [["Over $50K", "17", "3", "18%"], ["$20–50K", "14", "6", "43%"], ["Under $20K", "16", "6", "38%"]],
         note: "Expansion opportunities closed won or lost since Jul 1." },
@@ -1273,7 +1273,7 @@ export function ChatVisual({ c, p = 1, mini = false }) {
 }
 function EmbedRows({ c, p }) { const [h, setH] = useState(null); return <TickRows rows={c.rows} p={win(p, 0.4, 1)} hov={h} setHov={setH} title={c.title} colors={trendRowColors} />; }
 // a chart from the product itself (the board's charts, ARR movement) inside the chat's card: same chart, same build-on
-const VIZ = { booked: BookedTicks, winrate: WinRings, logos: LogosArea, demo: DemoRuler, exp: ExpansionLines, ttv: TtvLollipop };
+const VIZ = { booked: BookedTicks, winrate: WinRuler, logos: LogosArea, demo: DemoRuler, exp: ExpansionLines, ttv: TtvLollipop };
 // the line chart in a card: its two numbers above (done in navy, pace in coral, matching the lines), the chart full width under them
 function LinesWithHead({ p, d, narrow }) {
   const cfg = d || { big: [734.0, "K", 1, "booked"], sub: [1.01, "M", 2, "pace by now"] };

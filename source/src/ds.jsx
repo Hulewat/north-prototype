@@ -5,7 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { createRoot } from "react-dom/client";
 import { C, SERIES, toMotion } from "./lib.js";
-import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
+import { MotionCtx, BookedTicks, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail, Toast, Chat as NorthChat, CHAT_HOST } from "./chat.jsx";
@@ -286,7 +286,6 @@ export const TYPES = {
   ],
   Ring: [
     ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, SERIES[0]], ["Part B", 280, SERIES[1]]], rest: ["Everything else"], restCol: SERIES[2] }} p={p} />}</Chat>],
-    ["Rates against their goals", () => <Viz V={WinRings} />],
     ["A score", () => { const R = () => { const p = usePlay(); return <ScoreRing score={72} p={p} />; }; return <R />; }],
   ],
   Ruler: [

@@ -1,6 +1,6 @@
 # Ring
 
-Parts of a whole as a ring of wedges with a key; rates against goals; a score.
+Parts of a whole as a ring of wedges with a key; a score. A rate against its goal is the Ruler.
 
 This card is the product's own chart component, fed stand-in data: what you see is what the app draws.
 
@@ -19,5 +19,4 @@ This card is the product's own chart component, fed stand-in data: what you see 
 Fix these in the component and the app and this card change together.
 
 - The key uses round dots (key markers are squares).
-- WinRings draws the goal in coral as a data ring, with 48px coral text.
 - ScoreRing's ticks shift through two blues.

@@ -296,9 +296,8 @@ Each chart is one component. Use these, not a library's defaults.
 | By segment | [`open-charts.jsx` · `Segments`](../source/src/open-charts.jsx) | one bar per segment; the second is lighter |
 | By kind (new + expansion − churn) | [`open-charts.jsx` · `ByKind`](../source/src/open-charts.jsx) | stacks up from $0; churn is the dashed slice |
 | Booked ARR ticks ("piano keys") | [`visuals.jsx` · `BookedTicks`](../source/src/visuals.jsx) | keys rise under the cursor, spreading to neighbours (`keys.lift`, `keys.spread`) |
-| Win rate rings | [`visuals.jsx` · `WinRings`](../source/src/visuals.jsx) | the Dashboard's board only; the answer uses the ruler |
 | New logos area | [`visuals.jsx` · `LogosArea`](../source/src/visuals.jsx) | area, pace line, dotted projection |
-| Win rate ruler | [`visuals.jsx` · `DemoRuler`](../source/src/visuals.jsx) | one value against its target; the gap lights up. Any rate: `viz: "ruler"` with its own `ruler` |
+| Win rate ruler | [`visuals.jsx` · `DemoRuler`](../source/src/visuals.jsx) | one value against its target; the gap lights up. Any rate: `viz: "ruler"` with its own `ruler`; Expansion's is `WinRuler` (`WIN_RULER`), on the board and in the answer |
 | Expansion lines | [`visuals.jsx` · `ExpansionLines`](../source/src/visuals.jsx) | booked against pace, striped bands |
 | Time to value lollipops | [`visuals.jsx` · `TtvLollipop`](../source/src/visuals.jsx) | the overrun between them |
 | Spike / trend (in chat) | [`chat.jsx` · `TrendPlot`](../source/src/chat.jsx) | one marker, one behaviour |

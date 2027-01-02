@@ -39,7 +39,7 @@ import { SettingsPage } from "./settings.jsx";
 import { attachFile } from "./ups.js";
 import { getWho } from "./seat.js";
 import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
-import { MotionCtx, TipBody, DescTip, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
+import { MotionCtx, TipBody, DescTip, BookedTicks, WinRuler, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
 const REDUCED = prefersReduced();
 
@@ -58,7 +58,7 @@ const KPIS = [
 ];
 const BOARD = [
   { id: "booked", name: "Booked ARR – Outbound created", lane: "Sales", value: "$130.2K", pct: 23, foot: "Sales · Outbound", title: "Outbound booked ARR is $443.6K behind pace", sub: "Closing the October target now takes $534.3K in the last 4 days of the month.", V: BookedTicks },
-  { id: "winrate", name: "Expansion win rate", lane: "Sales", value: "31.9%", pct: 53, foot: "Sales · Expansion", title: "Expansion deals close at half the goal rate", sub: "Share of expansion deals that close as won.", V: WinRings },
+  { id: "winrate", name: "Expansion win rate", lane: "Sales", value: "31.9%", pct: 53, foot: "Sales · Expansion", title: "Expansion deals close at half the goal rate", sub: "Share of expansion deals that close as won.", V: WinRuler },
   { id: "logos", name: "New logos", lane: "Sales", value: "55", pct: 75, foot: "Sales · New business", title: "New logos are 18 behind pace", sub: "At this rate October closes at 63. Pace says 73 by now.", V: LogosArea },
   { id: "demo", name: "Win rate from held demo", lane: "Sales", value: "19.9%", pct: 85, foot: "Sales · New business", title: "Held demos convert 3.6 points under target", sub: "Share of held demos that turn into wins.", V: DemoRuler },
   { id: "exp", name: "Expansion ARR", lane: "Sales", value: "$734.0K", pct: 72, foot: "Sales · Expansion", title: "Expansion ARR is $280K behind pace", sub: "Booked against the pace to the October target, since Oct 1.", V: ExpansionLines },
