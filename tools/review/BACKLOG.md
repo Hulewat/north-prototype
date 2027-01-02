@@ -9,6 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 (empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
+- (Jan 1, chart audit) The scenario answer ("Run the scenario with all three changes") still draws a full strip with no plan on it. The Dashboard's board still shows Expansion win rate as two rings; the answer is the ruler now: ask Seth whether the board follows. "Where does Sales' gap sit?" gets the $40M answer, not the gap by lane (chat.jsx `lanes`). Sam's slider looks like a third chart. Not audited: a tile's open view.
+- (Jan 1) A full load for an onboarding specialist is a sample 12 (teams.jsx `FULL_LOAD`): needs Fello's number.
+- (Jan 1) A draft North writes for a page's row is filed under the last conversation's topic (chat.jsx `runMove`), so its tip offers to watch "Monday leadership sync". Needs the row's own name.
 - **First on Jan 3 (Seth, Dec 26: "your idea is fine but north can see all").** North can see everything the company has: spend, the books, HubSpot. So "I can't see" is never an answer. Where it says so today: marketing spend and
   channel cost, cash and runway (`asked.js`), why a number moved (`chat.jsx`, "I can't see what caused it yet"), the phone's fallback "isn't in what I can see yet" (`mchat.jsx`), and RevOps' "Marketing can't see what its money buys"
   (`teams.jsx`). Each one gets its answer, and Fello's real figures are needed for spend, cash and runway: ask Seth for them, never make them up. The idea itself is a yes in one shape: North writes to a person when the answer is theirs

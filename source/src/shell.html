@@ -7553,6 +7553,17 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mtm-th { display: block; width: 64px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 .5px var(--line); }
 .mtm-th > * { width: 100%; height: 100%; }
 .mtm-chart { margin: 0 -4px; }
+/* North's solid bars lying down, for the phone (mteam.jsx Rowed): a name, its bar, its figure; a number they all share is one dotted line down every row */
+.mtm-ppl { position: relative; --v: 56px; } .mtm-ppl.is-tgt { padding-top: 22px; }
+.mtm-ppl > button { display: grid; grid-template-columns: var(--n) minmax(0, 1fr) var(--v); align-items: center; width: 100%; height: 36px; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--words); cursor: pointer; }
+.mtm-ppl > button > span { font-size: 15px; line-height: 20px; font-weight: 500; } .mtm-ppl > button > b { font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.mtm-ppl > button > i { display: block; height: 18px; } .mtm-ppl > button > i > i { display: block; height: 18px; border-radius: 0 3px 3px 0; transform-origin: 0 50%; }
+.mtm-ppl > button:active { opacity: .6; }
+.mtm-line { position: absolute; z-index: 1; top: 22px; bottom: 0; left: calc(var(--n) + (100% - var(--n) - var(--v)) * var(--at)); width: 1px; background: radial-gradient(circle at .5px .5px, var(--coral) .5px, transparent .8px) 0 0 / 1px 2.6px repeat-y; pointer-events: none; }
+.mtm-ppl > p { position: absolute; top: 0; left: 0; right: 0; margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--coral); } .mtm-ppl > p > span { position: absolute; left: calc(var(--n) + (100% - var(--n) - var(--v)) * var(--at)); transform: translateX(-50%); white-space: nowrap; }
+/* a row that opens its records, and the button that gets them fixed (RevOps, desktop and phone) */
+.mtm-fix .mtm-r { min-height: 56px; padding-right: 88px; } .mtm-fix .rt-b { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); }
+.nmc-made .nmc-ringwrap { padding: 16px 17px 20px; }
 .mtm-chart .mo-key { justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 0 0 0 var(--ax, 44px); } /* centred under the plot (past its y axis), as every chart's key (Seth, Dec 16) */
 /* Sales' deck: the phone's card (tray, paper, the move in its foot) */
 .mtm-card h4 { margin: 18px 16px 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
@@ -9780,6 +9791,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tm-blk h3 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--slate); }
 .tm-chg, .tm-who, .tm-rows { list-style: none; margin: 0; padding: 0; }
 .tm-chg li + li, .tm-who li + li, .tm-rows li + li { border-top: 1px solid var(--line, var(--line)); }
+.tm-fix li { position: relative; } .tm-fix .tm-hr { min-height: 56px; padding-right: 84px; } .tm-fix .rt-b { position: absolute; z-index: 2; right: 0; top: 50%; transform: translateY(-50%); }
 .tm-chg-th { flex: none; width: 96px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px rgba(9,53,85,.08); background: var(--paper); }
 .tm-chg-w, .tm-who-w, .tm-rw { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tm-chg-w b, .tm-who-w b, .tm-rw b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--navy); }

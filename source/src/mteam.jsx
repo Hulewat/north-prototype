@@ -12,7 +12,7 @@ import { NorthAsk, MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { DEPTS, fileWho, OWN_FILES, teamPeople } from "./dept.jsx";
 import { LANES } from "./health.jsx";
 import { pinTile, TEAM_GOALS } from "./App.jsx";
-import { READ, TOOLS, CH_TITLE, ST_TITLE, ax$, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+import { READ, TOOLS, CH_TITLE, ST_TITLE, FULL_LOAD, QUOTA, fixName, ax$, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
   REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, BUYERS,
   showPlay, rowsView, dealRows, TeamBars, Q_TODAY } from "./teams.jsx";
 import { FILES, showFile, showView, Preview, SlideThumb } from "./files.jsx";
@@ -94,6 +94,22 @@ function Rows({ title, sub, rows, onDraft, all, i }) {
 // opens its week
 const Chart = ({ title, sub, cols, hi, ticks, now, keys, onPick, i }) => (
   <Sec title={title} sub={sub} i={i}><div className="mtm-chart"><MotionCtx.Provider value={MCTX}><TeamBars ask={title.split(" · ")[0]} cols={cols} hi={hi} ticks={ticks} now={now} keys={keys} H={190} onPick={onPick} /></MotionCtx.Provider></div></Sec>);
+// desktop's bars lying down: on a phone a column is too narrow for its name (three of five stages lost theirs, and half of thirteen people), so each one
+// is a row, every name said. Where there's a number each of them has (a quota, a full load), it's one dotted line down all of them
+function Rowed({ title, sub, rows, name = (r) => r.s || r.l, fig, col = C.purple, tgt, tLabel, viewOf, n = 68, i }) {
+  const hi = Math.max(tgt || 0, ...rows.map((r) => r.n)) * (tgt ? 1.02 : 1);
+  return (
+    <Sec title={title} sub={sub} i={i}>
+      <div className={`mtm-ppl${tgt ? " is-tgt" : ""}`} style={{ "--n": `${n}px`, "--at": tgt ? tgt / hi : 0 }}>{tgt && <><p aria-hidden="true"><span>{tLabel}</span></p><i className="mtm-line" aria-hidden="true" /></>}
+        {rows.map((r, k) => <button type="button" key={r.l} onClick={(e) => showView(viewOf(k), at(e))}><span>{name(r)}</span>
+          <i><motion.i className="grain" style={{ backgroundColor: col, width: `${(r.n / hi) * 100}%` }} initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.6, ease: EASE, delay: Math.min(k, 12) * 0.03 }} /></i><b>{fig(r)}</b></button>)}</div>
+    </Sec>);
+}
+const first = (r) => r.l.split(" ")[0];
+// RevOps' data to fix: what it is, and Fix, which has North write the note that gets it fixed; the row opens its records
+const Fixes = ({ title, sub, onAsk, i }) => (
+  <Sec title={title} sub={sub} i={i}><ul className="mtm-rows">{ISSUES.map((x, k) => <li key={x.l} className="mtm-fix"><button type="button" className="mtm-r is-plain" onClick={(e) => showView(healthView(k), at(e))}><span className="mtm-rt"><b>{fixName(x)}</b></span></button>
+    <button type="button" className="rt-b is-out" aria-label={`Fix ${fixName(x)}`} onClick={() => onAsk({ text: x.m[4], about: x.l, reply: x.m[1] })}>Fix</button></li>)}</ul></Sec>);
 
 // ---- Sales: the deck everyone sells from. Its cover (it opens to the deck), what changed (each opens at its slide), who's on v14,
 // and the one move in the card's foot: tell the team, shown before it goes
@@ -139,12 +155,12 @@ function Practice({ i }) {
 
 // ---- each team's own heart (DESIGN-RULES "Team pages"): the section desktop's TeamOwn draws, for the phone
 const k$ = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1000)}K`);
-function Own({ dept, onDraft }) {
+function Own({ dept, onDraft, onAsk }) {
   if (dept === "Sales") { const deals = dealRows(), oct = deals.filter((d) => d.oct).reduce((a, d) => a + d.arr, 0);
     return <>
-      <Ticks title={ST_TITLE} sub="Sample until HubSpot is connected" rows={PSTAGES.map((x) => ({ ...x, n: x.v }))} fmt={ax$} fig={(x) => k$(x.v)} col={C.navyFill} viewOf={stageView} i={0} />
+      <Rowed title={ST_TITLE} sub="Sample until HubSpot is connected" rows={PSTAGES.map((x) => ({ ...x, n: x.v }))} fig={(x) => k$(x.v)} col={C.navyFill} viewOf={stageView} n={96} i={0} />
       <Rows title={`Late-stage deals · $${deals.reduce((a, d) => a + d.arr, 0)}K`} sub={`$${oct}K of it closing in October`} rows={deals} onDraft={onDraft} i={1} />
-      <Ticks title={`Account executives · ${REPS.length}`} sub="Closed won in October against a $120K quota each. Sample" rows={REPS} fig={(x) => `$${x.n}K`} viewOf={repView} i={2} />
+      <Rowed title={`Account executives · ${REPS.length}`} sub="Closed won in October. Sample" rows={REPS} name={first} fig={(x) => `$${x.n}K`} tgt={QUOTA} tLabel={`Quota $${QUOTA}K`} viewOf={repView} i={2} />
       <Deck i={3} /><Practice i={4} /></>; }
   if (dept === "Marketing") { const NOW = weekCols().length - 1;
     return <>
@@ -152,8 +168,8 @@ function Own({ dept, onDraft }) {
       <Chart title="Demos scheduled by week" sub="Last 11 weeks. The split by channel is sample" cols={weekCols()} hi={60} ticks={[0, 20, 40, 60]} now={NOW} keys={WCH} onPick={(w, e) => showView(demoWeekView(w), e && e.currentTarget)} i={1} />
       <Rows title="Milestones" rows={MILES} onDraft={onDraft} i={2} /></>; }
   if (dept === "Onboarding") return <>
-    <Ticks title={`Onboarding now · ${STEPS.reduce((a, s) => a + s.n, 0)} customers`} sub="Most of the 20.9 days to ten handoffs is the last step. Sample counts" rows={STEPS} viewOf={onbView} i={0} />
-    <Ticks title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} sub="Sample counts until onboarding’s records are connected" rows={SPECS} viewOf={specView} i={1} /></>;
+    <Rowed title={`Onboarding now · ${STEPS.reduce((a, s) => a + s.n, 0)} customers`} sub="Most of the 20.9 days to ten handoffs is the last step. Sample counts" rows={STEPS} fig={(x) => x.n} viewOf={onbView} n={100} i={0} />
+    <Rowed title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} sub="Sample counts, and a sample full load" rows={SPECS} name={first} fig={(x) => x.n} tgt={FULL_LOAD} tLabel={`Full load ${FULL_LOAD}`} viewOf={specView} i={1} /></>;
   if (dept === "Customer Value") { const v = riskView(), total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to), top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;
     // desktop's AtRisk row: who has it (their face), the account and its ARR, why · when · who; Brightline opens its plan, the rest
     // open the list they're in
@@ -162,7 +178,7 @@ function Own({ dept, onDraft }) {
       <Rows title={`Renewals at risk · ${risk.length}`} sub="Still to come this quarter, biggest first" rows={risk} all={v} onDraft={onDraft} i={0} />
       <Chart title={`Q4 renewals · ${total} customers`} sub="Each week’s renewals, by how healthy the account is. Sample spread" cols={renCols()} hi={top} ticks={[0, top / 2, top]} now={NOW} keys={KINDS_REN.map((k) => [k.l, k.col])} onPick={(w, e) => showView(renewalView(w), e && e.currentTarget)} i={1} /></>; }
   if (dept === "RevOps") return <>
-    <Ticks title={`Data to fix · ${ISSUES.reduce((a, x) => a + x.n, 0)} records`} sub="Channel spend is real; deal and contact counts are sample" rows={ISSUES} col={C.purple} viewOf={healthView} i={0} />
+    <Fixes title={`Data to fix · ${ISSUES.reduce((a, x) => a + x.n, 0)} records`} sub="Channel spend is real; deal and contact counts are sample" onAsk={onAsk} i={0} />
     <Rows title="Where the numbers come from" rows={SYSTEMS} onDraft={onDraft} i={1} />
     <Rows title={`Asked of RevOps · ${REQUESTS.length}`} rows={REQUESTS} onDraft={onDraft} i={2} /></>;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} onDraft={onDraft} i={0} />;
@@ -216,7 +232,7 @@ export function MTeam({ dept, onMenu, onBack, onAsk, onDraft }) {
             <MKeys items={tiles} onOpen={openTile} /></motion.div></AnimatePresence>
         </section>}
         {goals.length > 0 && <Sec title="Q4 goals" sub={`Day 28 of 92 · ${onPace} of ${goals.length} on pace`}><MGoals items={goals.map(([, g]) => g)} onOpen={openTile} /></Sec>}
-        <Own dept={dept} onDraft={onDraft} />
+        <Own dept={dept} onDraft={onDraft} onAsk={onAsk} />
         <Files dept={dept} />
         <Tools dept={dept} onDraft={onDraft} />
       </div>

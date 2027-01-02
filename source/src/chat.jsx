@@ -10,7 +10,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { Snug } from "./snug.jsx";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
-import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, curl } from "./lib.js";
+import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES, curl, ringFmt } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
 import { RealW, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -88,6 +88,7 @@ const ANSWERS = {
       mark: { at: 13, label: "Oct 14 · 2 SDRs moved" },
       series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 8, 9],
       rowsTitle: "What closed", rows: [["New logos", 0.58, "58%"], ["Reactivated", 0.27, "27%"], ["Partner intros", 0.15, "15%"]],
+      made: { title: "What closed", whole: 130.2, dec: 1, parts: [["New logos", 75.5, C.purple], ["Reactivated", 35.2, C.lilac], ["Partner intros", 19.5, C.lilacWell]] }, // its parts of the $130.2K, as a ring: 58% drawn as the longest strip looked full (Seth, Jan 1)
       tray: { title: "Put Outbound on Monday’s agenda", sub: "North drafts the note for Caleb", button: "Draft the note", q: "Draft the Monday note for Caleb" } },
     follow: ["Who’s furthest behind?", "Compare to September", "What would close the gap?"],
   },
@@ -95,14 +96,8 @@ const ANSWERS = {
     topic: "Path to $40M",
     steps: ["Projecting Nov and Dec at October’s rate", "Measuring the gap to the $40.03M plan", "Testing which lanes can close it"],
     text: "At October’s net new rate we land at $38.94M — 97% of plan, $1.09M short. Getting Outbound back to pace closes most of it; Expansion win rate gets the rest.",
-    card: { beside: ["Dashboard", "home"], pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October’s rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
-      more: {
-        stats: [["Projected Dec 31", "$38.94M", "at October’s rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
-        cols: ["Lever", "Owner", "Adds", "Needs", "Confidence"],
-        rows: [["Outbound back to pace", "Caleb", "+$680K", "Sam back, and his lost demos followed up", "High"], ["Expansion win rate to 45%", "Heather", "+$300K", "Exec sponsor on the top 10", "Medium"], ["New logos on pace", "Sam", "+$160K", "Hold demo volume", "High"]],
-        note: "Projection holds churn and downgrades at their 90-day average." },
-      fill: 1, rows: [["Outbound back to pace", 0.62, "$680K"], ["Expansion win rate to 45%", 0.28, "$300K"], ["New logos on pace", 0.1, "$160K"]],
-      tray: { title: "Run it as a scenario", sub: "Model the three changes together", button: "Run scenario", q: "Run the scenario with all three changes" } },
+    // the same card as "Getting to $40M": the plan is on it, each move adds its own part, and you can swap one. The full bar it was looked done (Seth, Jan 1)
+    card: { beside: ["Dashboard", "home"], pin: "chat:year", kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." },
     follow: ["What if Outbound stays flat?", "Show it by month", "Who owns each lever?"],
   },
   // calls you try before you make them (tryit.jsx): what each choice does and costs, and North's own pick only once you've tried one
@@ -136,13 +131,14 @@ const ANSWERS = {
     topic: "NRR dip in SMB",
     steps: ["Reopening the SMB renewals thread", "Checking Jordan’s book through Dec 31", "Matching renewals to last touch"],
     text: "Jordan has 29 SMB renewals due by Dec 31. 11 have been touched this month, 6 have a QBR booked, and 4 haven’t had any contact in 60 days. Those 4 look like the three that churned in September.",
-    card: { pin: "chat:nrr", kind: "ticks", title: "SMB renewals due by Dec 31", sub: "Jordan’s book · touched, booked, and gone quiet.", big: "38%", chip: ["down", "4 quiet for 60 days"],
+    card: { pin: "chat:nrr", kind: "radial", title: "SMB renewals due by Dec 31", sub: "Jordan’s book · touched, booked, and gone quiet.",
       more: {
         stats: [["Renewals due", "29", "by Dec 31"], ["ARR up for renewal", "$612K", "Jordan’s SMB book"], ["Quiet for 60 days", "4", "$160K ARR"], ["QBRs booked", "6", "of 29"]],
         cols: ["Account", "Renews", "ARR", "Last touch", "Signal"],
         rows: [["Brightline", "Nov 14", "$46K", "71 days ago", "Seats down 12%"], ["Copperleaf", "Nov 30", "$41K", "64 days ago", "No logins in 3 weeks"], ["Hartwell", "Dec 9", "$38K", "62 days ago", "—"], ["Ostara", "Dec 22", "$35K", "60 days ago", "Champion left"]],
         note: "Renewals in Jordan’s SMB book with no logged call, email or meeting in the last 60 days." },
-      fill: 0.38, rows: [["Touched this month", 0.52, "11"], ["QBR booked", 0.29, "6"], ["No touch in 60 days", 0.19, "4"]],
+      // 29 renewals, each in one part: the four to call darkest, never filled in as if they were progress (Seth, Jan 1). The 6 with a QBR are among the 11 touched
+      whole: 29, unit: "n", parts: [["No touch in 60 days", 4, SERIES[0]], ["QBR booked", 6, SERIES[1]], ["Touched this month", 5, SERIES[2]]], rest: ["Not yet"], restCol: SERIES[4],
       tray: { title: "Book QBRs for the quiet four", sub: "North drafts the invites from Jordan", button: "Draft invites", q: "Draft the QBR invites for the four quiet accounts" } },
     follow: ["Which four?", "Compare to mid-market", "Who else has quiet renewals?"],
   },
@@ -190,7 +186,7 @@ const ANSWERS = {
     topic: "Expansion win rate",
     steps: ["Reading closed expansion deals since Jul 1", "Comparing to the 60% goal"],
     text: "Expansion deals close at 31.9% — about half the 60% goal. Most of the losses are on deals over $50K, where there’s no exec sponsor on our side.",
-    card: { kind: "viz", viz: "winrate", title: "Expansion win rate", sub: "Share of expansion deals that close as won.",
+    card: { kind: "viz", viz: "ruler", ruler: { you: 31.9, target: 60, lo: 0, hi: 80, ticks: [0, 20, 40, 60, 80], pre: "", suf: "%", dec: 1, label: "Expansion win rate" }, title: "Expansion win rate", sub: "Share of expansion deals that close as won.",
       more: { stats: [["Win rate", "31.9%", "goal 60%"], ["Deals closed", "47", "15 won · 32 lost"], ["Over $50K", "18%", "won without a sponsor"], ["Under $50K", "44%", "won"]],
         cols: ["Segment", "Deals", "Won", "Win rate"], rows: [["Over $50K", "17", "3", "18%"], ["$20–50K", "14", "6", "43%"], ["Under $20K", "16", "6", "38%"]],
         note: "Expansion opportunities closed won or lost since Jul 1." },
@@ -359,8 +355,17 @@ export const CHAT_TILES = {
     moversTitle: "Quiet for 60 days", movers: [["Brightline", "Renews Nov 14", "$46K", C.navy, C.alert], ["Copperleaf", "Renews Nov 30", "$41K", C.navy, C.alert], ["Hartwell", "Renews Dec 9", "$38K", C.navy, C.alert], ["Ostara", "Renews Dec 22", "$35K", C.navy, C.alert]],
     series: { line: true, vals: [61, 58, 55, 49, 44, 38], lo: 30, hi: 70, ticks: [40, 50, 60], fmt: (v) => `${v}%`, valFmt: (v) => `${v}%`, unit: "pts", tgt: 60, tLabel: "Target 60%" } },
 };
+// the pinned Path to $40M keeps its own small strip: a tile shows one number, and a card you try has too much in it for one
+const YEAR_TILE = { pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October’s rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
+      more: {
+        stats: [["Projected Dec 31", "$38.94M", "at October’s rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
+        cols: ["Lever", "Owner", "Adds", "Needs", "Confidence"],
+        rows: [["Outbound back to pace", "Caleb", "+$680K", "Sam back, and his lost demos followed up", "High"], ["Expansion win rate to 45%", "Heather", "+$300K", "Exec sponsor on the top 10", "Medium"], ["New logos on pace", "Sam", "+$160K", "Hold demo volume", "High"]],
+        note: "Projection holds churn and downgrades at their 90-day average." },
+      fill: 1, rows: [["Outbound back to pace", 0.62, "$680K"], ["Expansion win rate to 45%", 0.28, "$300K"], ["New logos on pace", 0.1, "$160K"]],
+      tray: { title: "Run it as a scenario", sub: "Model the three changes together", button: "Run scenario", q: "Run the scenario with all three changes" } };
 // pinned answers keep their chat chart on Home (closed preview and opened tile), so context and visual stay the same
-CHAT_TILES["chat:outbound"].chat = ANSWERS.outbound.card; CHAT_TILES["chat:outbound"].thread = { title: "Outbound behind pace", q: "Why is Outbound behind?" }; CHAT_TILES["chat:year"].chat = ANSWERS.year.card; CHAT_TILES["chat:year"].thread = { title: "Path to $40M", q: "Path to $40M" }; CHAT_TILES["chat:lanes"].chat = ANSWERS.lanes.card; CHAT_TILES["chat:lanes"].thread = { title: "Where Sales is behind", q: "Which lanes are behind?" }; CHAT_TILES["chat:nrr"].chat = ANSWERS.nrr.card; CHAT_TILES["chat:nrr"].thread = { title: "NRR dip in SMB", q: "Why did NRR dip for small accounts?" };
+CHAT_TILES["chat:outbound"].chat = ANSWERS.outbound.card; CHAT_TILES["chat:outbound"].thread = { title: "Outbound behind pace", q: "Why is Outbound behind?" }; CHAT_TILES["chat:year"].chat = YEAR_TILE; CHAT_TILES["chat:year"].thread = { title: "Path to $40M", q: "Path to $40M" }; CHAT_TILES["chat:lanes"].chat = ANSWERS.lanes.card; CHAT_TILES["chat:lanes"].thread = { title: "Where Sales is behind", q: "Which lanes are behind?" }; CHAT_TILES["chat:nrr"].chat = ANSWERS.nrr.card; CHAT_TILES["chat:nrr"].thread = { title: "NRR dip in SMB", q: "Why did NRR dip for small accounts?" };
 Object.values(CHAT_TILES).forEach((t) => { const S = t.series; t.preview = { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((x) => x > S.lo) }; });
 
 // what North posts into a watched topic when its number moves
@@ -1120,7 +1125,7 @@ function TrendCard({ c, p, onAct, onExpand, full, rich, loading }) {
           <TrendPlot c={c} p={p} H={Math.round(H)} ghost={!!loading} />
         </div>
         {c.rows && <div className="cc-break"><h5 className="cc-h5">{c.rowsTitle}</h5>
-          <TickRows rows={c.rows} p={win(p, 0.12, 0.9)} hov={rowHov} setHov={setRowHov} title={c.title} colors={trendRowColors} /></div>}
+          {c.made ? <div className="cc-graph"><RingPlot c={c.made} p={win(p, 0.12, 0.9)} /></div> : <TickRows rows={c.rows} p={win(p, 0.12, 0.9)} hov={rowHov} setHov={setRowHov} title={c.title} colors={trendRowColors} />}</div>}
         <AnimatePresence initial={false}>{full && <More key="more" c={c} p={p} />}</AnimatePresence>
       </div>
       <Tray t={c.tray} onAct={onAct} loading={loading} />
@@ -1198,7 +1203,7 @@ function RingPlot({ c, p, mini = false }) {
     const h = (step - gap) / 2, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
     return `M${P(ri, -h)}L${P(ro, -h)}A${ro} ${ro} 0 0 1 ${P(ro, h)}L${P(ri, h)}A${ri} ${ri} 0 0 0 ${P(ri, -h)}Z`;
   }, []);
-  const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
+  const fmt = ringFmt(c);
   const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts.length ? parts[parts.length - 1].b : 0;
   return (
         <div className={`cc-ring${mini ? " is-mini" : ""}`} onPointerLeave={() => setHov(null)}>
@@ -1264,7 +1269,7 @@ export function ChatVisual({ c, p = 1, mini = false }) {
   const t0 = useRef(Date.now());
   const guard = (e) => { if (!mini && Date.now() - t0.current < 600) { e.stopPropagation(); e.preventDefault(); } };
   const v = c.kind === "trend" ? <TrendPlot c={c} p={p} H={mini ? 34 : 220} mini={mini} /> : c.kind === "ticks" ? <TicksPlot c={c} p={p} mini={mini} /> : <RingPlot c={c} p={p} mini={mini} />;
-  return <div className={`cc-embed${mini ? " is-mini" : ""}`} onClickCapture={guard}>{v}{!mini && c.kind === "trend" && c.rows && <div className="cc-break"><h5 className="cc-h5">{c.rowsTitle}</h5><EmbedRows c={c} p={p} /></div>}</div>;
+  return <div className={`cc-embed${mini ? " is-mini" : ""}`} onClickCapture={guard}>{v}{!mini && c.kind === "trend" && c.rows && <div className="cc-break"><h5 className="cc-h5">{c.rowsTitle}</h5>{c.made ? <div className="cc-graph"><RingPlot c={c.made} p={win(p, 0.4, 1)} /></div> : <EmbedRows c={c} p={p} />}</div>}</div>;
 }
 function EmbedRows({ c, p }) { const [h, setH] = useState(null); return <TickRows rows={c.rows} p={win(p, 0.4, 1)} hov={h} setHov={setH} title={c.title} colors={trendRowColors} />; }
 // a chart from the product itself (the board's charts, ARR movement) inside the chat's card: same chart, same build-on
@@ -1371,7 +1376,7 @@ const toCSV = (c) => {
   if (c.kind === "viz") return `${c.title}\n${(c.more && c.more.rows ? [c.more.cols.join(","), ...c.more.rows.map((r) => r.join(","))] : []).join("\n")}`;
   if (c.kind === "table") return [c.table.cols.join(","), ...c.table.rows.map((r) => r.map((v) => `"${v}"`).join(","))].join("\n");
   if (c.kind === "ticks") return ["lever,share,impact", ...c.rows.map(([l, f, v]) => `"${l}",${f},${v}`)].join("\n");
-  return ["lane,gap_k", ...c.parts.map(([l, v]) => `"${l}",${v}`)].join("\n");
+  return [c.unit === "n" ? "part,count" : "lane,gap_k", ...c.parts.map(([l, v]) => `"${l}",${v}`)].join("\n");
 };
 
 // ------------------------------------------------------------------ one North answer: thinking steps → streamed text → card → actions
@@ -2739,10 +2744,13 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // a page hands K's bubble something to say (Agents: K on a character starts it addressed to them, at the cursor)
     const sm = (e) => { const d = e.detail || {}; subRef.current = d.to ? { ...d.to, at: Date.now() } : null; summonRef.current && summonRef.current({ fresh: true, text: d.text || "" }); setTimeout(() => { const el = inputRef.current; if (el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 60); };
     addEventListener("north:summon", sm);
+    // a page's Fix (RevOps' data to fix): the same draft you'd get by asking about that row and saying "draft it", without the asking
+    const fx = (e) => { const d = e.detail || {}; if (!d.move || !summonRef.current) return; const q = { k: "chart", t: `${d.title} · ${d.big}`, title: d.title, big: d.big, facts: d.facts, move: d.move }; summonRef.current({ fresh: true, quote: q }); requestAnimationFrame(() => runMoveRef.current && runMoveRef.current(d.move, d.move.q || d.move.l, q)); setTimeout(() => setQuote(null), 60); };
+    addEventListener("north:fix", fx);
     addEventListener("north:open-thread", o); addEventListener("north:talk-post", p); addEventListener("north:talk-send", s);
-    return () => { offCp(); removeEventListener("north:summon", sm); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
+    return () => { offCp(); removeEventListener("north:summon", sm); removeEventListener("north:fix", fx); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
   });
-  const sendRef = useRef(null), composeTopic = useRef(null);
+  const sendRef = useRef(null), composeTopic = useRef(null), runMoveRef = useRef(null);
   const send = (q0, qt = quote, north = false) => { const q = curl(q0); // north: a chart's action asks North itself, never whichever agent spoke last
     // a panel open beside the talk that's being made (Marco's visuals): what you type goes to its maker, through this one bar; desktop
     // has no second field in the panel (Seth, Dec 21: "we have two chat bars. we actually don't need a chat bar on desktop")
@@ -2986,6 +2994,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     requestAnimationFrame(() => requestAnimationFrame(makeRoom));
     if (stRef.current === "bar") lift();
   };
+  runMoveRef.current = runMove;
   const runNa = (na, ask, qt = null, more = false) => { // more: another named agent answering the same question (no second copy of it)
     const base = Date.now().toString(36) + (more ? na.ag : ""), mid = base + "a", hist = msgsRef.current;
     if (na.topic) { const pm = [...hist].reverse().find((m) => m.role === "agent" && m.na && m.topic === na.topic && m.chat); if (pm) setChat(pm.chat); }
@@ -3664,6 +3673,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const barClick = (e) => {
       if (pick || !e.target.closest) return;
       if (e.target.closest(".chat-shell, .chat-pill, [class*='dialkit'], button, a, input")) return;
+      if (e.target.closest(".mo-plot.is-pick")) return; // a bar that opens something opens it, as its tooltip says ("Click for the breakdown"); K still asks about it
       const card = e.target.closest(PICK); if (!card) return;
       if (!(e.target.closest("svg") || e.target.closest(".tip") || e.target.closest("[class*='plot'], [class*='chart']"))) return; // the tooltip's "Ask North" counts as the chart
       const t = readTarget(e.target); if (!t || !t.point) return;

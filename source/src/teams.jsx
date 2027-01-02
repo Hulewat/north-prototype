@@ -303,25 +303,13 @@ function Renewals() {
 // click asks North about that step. Getting from Felix set up to ten handoffs is where they pile up: that's the 20.9-day number
 const STEPS = [
   { l: "Kicked off", n: 14, who: ["Harbor & Pine Realty", "Redwood Collective"], days: 2 },
-  { l: "HubSpot connected", n: 12, who: ["Lakeshore Home Partners", "Pinecrest Brokers"], days: 3 },
-  { l: "Felix set up", n: 19, who: ["Brightwater Realty", "Northshore Living"], days: 4 },
-  { l: "First listings on Portal", n: 16, who: ["Summit Ridge Group", "Copperline Realty"], days: 5 },
-  { l: "Getting to 10 handoffs", n: 31, who: ["Bayview Partners", "Meridian Home Team"], days: 12 },
+  { l: "HubSpot connected", s: "HubSpot", n: 12, who: ["Lakeshore Home Partners", "Pinecrest Brokers"], days: 3 },
+  { l: "Felix set up", s: "Felix", n: 19, who: ["Brightwater Realty", "Northshore Living"], days: 4 },
+  { l: "First listings on Portal", s: "First listings", n: 16, who: ["Summit Ridge Group", "Copperline Realty"], days: 5 },
+  { l: "Getting to 10 handoffs", s: "10 handoffs", n: 31, who: ["Bayview Partners", "Meridian Home Team"], days: 12 },
 ];
-const tickCols = (r) => Array.from({ length: 14 }, (_, i) => { const t = 0.35 + 0.65 * (r / (STEPS.length - 1)) * 0.7 + (i / 13) * 0.2, a = [211, 200, 243], b = [109, 79, 194]; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * Math.min(1, t))).join(",")})`; });
 function FirstWeeks() {
-  const [hov, setHov] = useState(null), max = Math.max(...STEPS.map((s) => s.n)), total = STEPS.reduce((a, s) => a + s.n, 0), h = hov != null ? STEPS[hov] : null;
-  return (
-    <section className="dh-s tm-onb">
-      <h2 className="dh-sec">Onboarding now · {total} customers</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{STEPS.map((s, r) => { const k = Math.max(1, Math.round((s.n / max) * 14)), cols = tickCols(r);
-        return <div key={s.l} data-ask={`Onboarding: ${s.l}`} data-ask-v={`${s.n} customers`} data-ask-f={`${s.n} customers are at “${s.l}” in onboarding. That step usually takes ${s.days} days.${s.l === "Getting to 10 handoffs" ? " It’s most of the 20.9 days to ten handoffs, against a 15-day ceiling." : ""}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(onboardingView(r), e.currentTarget)}>
-          <span>{s.l}</span>
-          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
-          <b style={{ color: figFor(cols[13]) }}>{s.n}</b></div>; })}</div>
-      <p className="tm-under">Sample counts. Most of the 20.9 days to ten handoffs is the last step.</p>
-    </section>
-  );
+  return <OpenBars title={`Onboarding now · ${STEPS.reduce((a, x) => a + x.n, 0)} customers`} figs={STEPS.map((x) => String(x.n))} viewOf={onboardingView} note="Sample counts. Most of the 20.9 days to ten handoffs is the last step." />;
 }
 
 // ================================================================== rows: Customer Value, RevOps, Product & Eng
@@ -481,15 +469,15 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
 
-function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }) {
+function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, tgt, tLabel, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 250) / 1100)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   // the axis' gutter fits its widest label, so that label stands on the page's left edge with the words above and below it, the
   // way every block on the page does (Seth, Dec 16: "this isnt even aligned the graph to everything else"); 8px to the plot, as Axis
   const ax = Math.ceil(Math.max(...ticks.map((t) => labW((fmt || String)(t))))) + 8;
-  return <div ref={ref} className="tm-bars" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length, ax)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} ask={ask} /></GeoCtx.Provider>}
-    <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div></div>;
+  return <div ref={ref} className="tm-bars" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length, ax)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} ask={ask} tgt={tgt} tLabel={tLabel} /></GeoCtx.Provider>}
+    {keys && <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div>}</div>;
 }
 // each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
 // sample (events heavy the two SaaStr weeks, October's mix otherwise) until engineering connects demos to their source
@@ -535,7 +523,7 @@ function onboardingView(r) {
   const med = [...rows].sort((a, b) => a.d - b.d)[Math.floor(rows.length / 2)].d, arr = rows.reduce((a, x) => a + x.arr, 0);
   const B = [["1–2 days", 1, 2], ["3–5", 3, 5], ["6–9", 6, 9], ["10–14", 10, 14], ["15+", 15, 999]];
   return { id: `onb-${r}`, t: s.l, kind: "Onboarding step",
-    ctx: { title: `Onboarding now · ${STEPS.reduce((a, x) => a + x.n, 0)} customers`, cols: STEPS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l, tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [{ k: "Usually takes", v: `${x.days} days` }] } })), keys: [["Customers", C.purple]], sel: r, go: onboardingView },
+    ctx: { title: `Onboarding now · ${STEPS.reduce((a, x) => a + x.n, 0)} customers`, cols: STEPS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.s || x.l, tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [{ k: "Usually takes", v: `${x.days} days` }] } })), keys: [["Customers", C.purple]], sel: r, go: onboardingView },
     read: `${s.n} customers are at “${s.l}”, ${rows.filter((x) => x.d > s.days * 1.5).length} of them well past the usual ${s.days} days. The longest has sat here ${rows[0].d} days.`,
     stats: [["Customers here", String(s.n)], ["Usually takes", `${s.days} days`], ["Median so far", `${med} days`], ["ARR waiting on it", k$(arr)]],
     chart: { title: `How long they’ve been here · ${s.n} customers`, cols: B.map(([l, a, b]) => { const n = rows.filter((x) => x.d >= a && x.d <= b).length; return { parts: [[n, C.purple]], lab: l, tip: { eyebrow: `${l === "1–2 days" ? l : `${l} days`} here`, title: `${n} customers`, rows: [] } }; }), key: [["Customers", C.purple]] },
@@ -732,7 +720,7 @@ export function ViewPage({ v: v0 }) {
       {/* its figures first, then the chart they come from (Seth, Dec 16: "the numbers should be at the top ... above the graph") */}
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{/^No /.test(x) || x.length > 14 ? <span>{x}</span> : x}</dd></div>)}</motion.dl>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(2)}><h2 className="dh-sec">{v.ctx.title}</h2>
-        <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} fmt={v.ctx.fmt} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
+        <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} fmt={v.ctx.fmt} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} tgt={v.ctx.tgt} tLabel={v.ctx.tLabel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {/* the list's heading says what its figure is, at the figure's side ("Pipeline" over the money: Seth, Dec 16, "the conferences
           show money so i don't understand") */}
@@ -755,7 +743,8 @@ const ISSUES = [
     m: ["Draft the AE notes", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These open deals of yours are past their close date, so they’re still counting in the forecast. Can you move each one to a real date, or close it out, by Friday?”", "orin", "cleaning up the forecast", "Draft the note to each AE with their late deals"] },
   { l: "Deals with no next step", s: "No next step", n: 63, kind: "deal", why: "Nobody’s booked what happens next",
     m: ["Draft the AE notes", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These deals have nothing booked for what happens next. Can you add the next step and its date to each one by Friday, so the forecast knows which ones are moving?”", "orin", "cleaning up the forecast", "Draft the note to each AE with their deals missing a next step"] },
-  { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them" },
+  { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them",
+    m: ["Draft the SDR notes", "Here’s the note for each SDR, with only their own contacts listed under it:\n\n“These contacts of yours have no source, so Marketing can’t tell what brought them in. Can you add where each one came from by Friday?”", "orin", "crediting the right channel", "Draft the note to each SDR with their contacts missing a source"] },
   { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out",
     m: ["Draft ask to Lisa", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”", "marco", "what each channel costs", "Draft the ask to Lisa for October’s spend"] },
 ];
@@ -775,17 +764,17 @@ function healthView(r) {
     stats: [["To fix", String(x.n)], ["Who fixes them", x.kind === "channel" ? "Lisa" : x.kind === "contact" ? "SDRs" : "Account executives"]],
     list: { title: `Every one · ${x.n}`, cols, rows }, note };
 }
+// how big each pile is doesn't need a chart; what it needs is someone to start on it (Seth, Jan 1). A row opens its records; Fix has North write the
+// note that gets them fixed, the same draft K's answer on that row ends with
+const fixIt = (x) => dispatchEvent(new CustomEvent("north:fix", { detail: { title: x.l, big: `${x.n} to fix`, facts: `${x.n} ${x.l.toLowerCase()}. ${x.why}.`, move: { l: x.m[0], d: x.m[1], ag: x.m[2], why: x.m[3], q: x.m[4] } } }));
+export const fixName = (x) => `${x.n} ${x.l[0].toLowerCase()}${x.l.slice(1)}`;
 function DataHealth() {
-  const [hov, setHov] = useState(null), max = Math.max(...ISSUES.map((i) => i.n)), total = ISSUES.reduce((a, i) => a + i.n, 0);
   return (
-    <section className="dh-s tm-onb">
-      <h2 className="dh-sec">Data to fix · {total} records</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14)); // as many ticks as it's a share of the most, as the phone draws it: a square root made 47 look like a third of 312 (overnight, Dec 25). All one purple: coral is a target's colour (Seth, Dec 25)
-       
-        return <div key={x.l} {...mvp(x.m)} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
-          <span>{x.l}</span>
-          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: C.purple, borderColor: "transparent" } : null} />)}</span>
-          <b style={{ color: figFor(C.purple) }}>{x.n}</b></div>; })}</div>
+    <section className="dh-s">
+      <h2 className="dh-sec">Data to fix · {ISSUES.reduce((a, i) => a + i.n, 0)} records</h2>
+      <ul className="tm-rows tm-fix">{ISSUES.map((x, r) => <motion.li key={x.l} {...IN(r)} {...mvp(x.m)} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`}>
+        <HRow onClick={(e) => showView(healthView(r), e.currentTarget)}><span className="tm-rw"><b>{fixName(x)}</b></span></HRow>
+        <button type="button" className="rt-b is-out" aria-label={`Fix ${fixName(x)}`} onClick={() => fixIt(x)}>Fix</button></motion.li>)}</ul>
       <p className="tm-under">Channel spend is real (empty in the marketing dashboard). Deal and contact counts are sample until HubSpot is connected.</p>
     </section>
   );
@@ -839,17 +828,14 @@ function tickAllView(title, rows, viewOf, col, fmt) {
     ctx: { title: more.length ? more.join(" · ") : title, ask: name, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), fmt, keys: [], sel: null, go: viewOf },
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
 }
-function TickList({ title, rows: all, note, viewOf, col = C.purple, fmt }) {
-  const [hov, setHov] = useState(null), rows = all.slice(0, SHOW), max = Math.max(...all.map((r) => r.n)), onPick = (r, e) => showView(viewOf(r), e.currentTarget);
+// a team's own numbers as North's bars: the chart that opens from any of them, already on the page (Seth, Jan 1: the strips were fourteen ticks
+// against the biggest, so a seller at 104% of quota looked short). One source: what a bar opens to (viewOf) gives both its columns, its target and its axis
+function OpenBars({ title, figs, viewOf, note }) {
+  const c = viewOf(0).ctx, hi = hiOf(c.cols);
   return (
-    <section className="dh-s tm-onb">
+    <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{rows.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14));
-        return <div key={x.l} data-ask={x.l} data-ask-v={String(x.fig ?? x.n)} data-ask-f={x.f || `${x.l}: ${x.fig ?? x.n}.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => onPick(r, e)}>
-          <span>{x.l}</span>
-          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
-          <b style={{ color: figFor(x.col || col) }}>{x.fig ?? x.n}</b></div>; })}</div>
-      {all.length > SHOW && <SeeAll n={all.length} onClick={(e) => showView(tickAllView(title, all, viewOf, col, fmt), e.currentTarget)} />}
+      <TeamBars ask={title.split(" · ")[0]} cols={figs ? c.cols.map((x, i) => ({ ...x, fig: figs[i] })) : c.cols} hi={hi} ticks={[0, hi / 2, hi]} fmt={c.fmt} now={-1} tgt={c.tgt} tLabel={c.tLabel} onPick={(i, e) => showView(viewOf(i), e.currentTarget)} />
       {note && <p className="tm-under">{note}</p>}
     </section>
   );
@@ -871,25 +857,28 @@ function stageView(r) {
     stats: [["Deals", String(S.n)], ["Worth", k$(S.v)], ["Average", k$(S.v / S.n)]],
     list: { title: `Every deal at ${S.l} · ${S.n}`, cols: [], rows }, note: "Sample deals until engineering connects HubSpot." };
 }
-const REPS = staff("Sales", "Account executive · New Business").map((n, i) => { const q = 120, got = Math.round(q * (0.35 + 0.95 * rnd(i + 11))); return { l: n, n: got, q, fig: `$${got}K of $${q}K` }; }).sort((a, b) => b.n - a.n);
+const REP_TITLE = "Account executives · October against quota";
+const QUOTA = 120; // $K a month, each
+const REPS = staff("Sales", "Account executive · New Business").map((n, i) => { const q = QUOTA, got = Math.round(q * (0.35 + 0.95 * rnd(i + 11))); return { l: n, n: got, q, fig: `$${got}K of $${q}K` }; }).sort((a, b) => b.n - a.n);
 REPS.forEach((x, i) => (x.f = `${x.l} has closed $${x.n}K of a $${x.q}K October quota, ${Math.round((x.n / x.q) * 100)}%, ${i === 0 ? "the most on the team" : `number ${i + 1} of ${REPS.length} account executives`}. Sample until HubSpot and the comp plan are connected.`));
 function repView(r) {
   const R = REPS[r], deals = Array.from({ length: 4 + Math.round(rnd(r + 5) * 6) }, (_, i) => [broker(i * 11 + r * 31 + 800), `Closed ${qlab(Math.round(rnd(i + r) * 27))}`, R.l, "Closed won", k$(8000 + Math.round(rnd(i + r * 3) * 30) * 1000), false]);
   return { id: `rep-${r}`, t: R.l, kind: "Sales · October quota",
-    ctx: { title: `Account executives · October against $120K quota`, cols: REPS.map((x) => ({ parts: [[x.n, x.n >= x.q ? C.teal : C.navyFill]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `$${x.n}K closed`, rows: [{ k: "Quota", v: `$${x.q}K` }, { k: "Attainment", v: `${Math.round((x.n / x.q) * 100)}%` }] } })), keys: [["Closed in October", C.navyFill], ["At or over quota", C.teal]], sel: r, go: repView },
+    ctx: { title: REP_TITLE, cols: REPS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `$${x.n}K closed`, rows: [{ k: "Quota", v: `$${x.q}K` }, { k: "Attainment", v: `${Math.round((x.n / x.q) * 100)}%` }] } })), fmt: (v) => (v ? `$${v}K` : "$0"), tgt: QUOTA, tLabel: `Quota $${QUOTA}K`, sel: r, go: repView },
     read: `${R.l} has closed $${R.n}K of a $${R.q}K October quota, ${Math.round((R.n / R.q) * 100)}%.`,
     stats: [["Closed", `$${R.n}K`], ["Quota", `$${R.q}K`], ["Attainment", `${Math.round((R.n / R.q) * 100)}%`]],
     list: { title: `Closed in October · ${deals.length}`, cols: [], rows: deals }, note: "Sample reps, quotas and deals until engineering connects HubSpot and the comp plan." };
 }
 
 // ---- Onboarding: who has whom. Every specialist's customers in onboarding, so a pile-up on one person shows before a customer waits
+const FULL_LOAD = 12; // customers a specialist can carry at once. Sample: Fello's own number, when onboarding sets it
 const SPECS = (() => { const who = staff("Onboarding", "Onboarding specialist"), w = who.map((_, i) => 0.6 + rnd(i + 21)), t = w.reduce((a, b) => a + b, 0), total = STEPS.reduce((a, x) => a + x.n, 0);
   const n = w.map((x) => Math.round((x / t) * total)); n[0] += total - n.reduce((a, b) => a + b, 0); const avg = Math.round(total / who.length);
   return who.map((l, i) => ({ l, n: n[i], f: `${l} has ${n[i]} customers in onboarding; the team averages ${avg}. Sample until onboarding’s records are connected.` })).sort((a, b) => b.n - a.n); })();
 function specView(r) {
   const S = SPECS[r], rows = Array.from({ length: S.n }, (_, i) => { const st = STEPS[Math.floor(rnd(i + r * 13) * STEPS.length)], d = Math.max(1, Math.round(st.days * (0.3 + 1.6 * rnd(i * 3 + r)))); return [broker(i * 13 + r * 50 + 900), `${6 + Math.round(rnd(i + r) * 60)} agents`, S.l, st.l, `${d} day${d === 1 ? "" : "s"} here`, d > st.days * 1.5]; });
   return { id: `spec-${r}`, t: S.l, kind: "Onboarding · who has whom",
-    ctx: { title: `Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`, cols: SPECS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [] } })), keys: [["Customers onboarding", C.purple]], sel: r, go: specView },
+    ctx: { title: `Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`, cols: SPECS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [] } })), tgt: FULL_LOAD, tLabel: `Full load ${FULL_LOAD}`, sel: r, go: specView },
     read: `${S.l} has ${S.n} customers in onboarding, ${rows.filter((x) => x[5]).length} of them stuck past the usual time for their step.`,
     stats: [["Customers", String(S.n)], ["Stuck", String(rows.filter((x) => x[5]).length)], ["Team average", String(Math.round(SPECS.reduce((a, x) => a + x.n, 0) / SPECS.length))]],
     list: { title: `${S.l.split(" ")[0]}’s customers · ${S.n}`, cols: [], rows }, note: "Sample customers until engineering connects onboarding’s records." };
@@ -921,10 +910,10 @@ function AtRisk() {
 }
 
 export function TeamOwn({ dept }) {
-  if (dept === "Sales") return <><TickList title={ST_TITLE} rows={PSTAGES.map((x) => ({ ...x, n: x.v, fig: k$(x.v) }))} col={C.navyFill} fmt={ax$} viewOf={stageView} note="Sample until HubSpot is connected." />
-    <Deals /><TickList title={`Account executives · October against quota`} rows={REPS} viewOf={repView} note="Closed won against a $120K October quota each. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
+  if (dept === "Sales") return <><OpenBars title={ST_TITLE} figs={PSTAGES.map((x) => k$(x.v))} viewOf={stageView} note="Sample until HubSpot is connected." />
+    <Deals /><OpenBars title={REP_TITLE} viewOf={repView} note="Closed won. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
-  if (dept === "Onboarding") return <><FirstWeeks /><TickList title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} rows={SPECS} viewOf={specView} note="Sample counts until onboarding’s records are connected." /></>;
+  if (dept === "Onboarding") return <><FirstWeeks /><OpenBars title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} viewOf={specView} note="Sample counts, and a sample full load, until onboarding’s records are connected." /></>;
   if (dept === "Customer Value") return <><AtRisk /><Renewals /></>;
   if (dept === "RevOps") return <RevOps />;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
@@ -941,5 +930,5 @@ export function dealRows() {
     f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`,
     m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
 }
-export { READ, TOOLS, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onboardingView as onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+export { READ, TOOLS, QUOTA, FULL_LOAD, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onboardingView as onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
   REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, rowsView, TeamBars, Q_TODAY };

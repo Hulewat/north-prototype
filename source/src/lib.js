@@ -15,6 +15,10 @@ if (typeof window !== "undefined" && !window.__menuGuard) {
   ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach((t) => addEventListener(t, guard, true));
 }
 
+// a ring's parts in their own unit (chat.jsx RingPlot, mchat.jsx Ring, gchat.jsx): money in thousands unless the card says they're a
+// count (unit: "n"); dec keeps a small split's tenth ($75.5K)
+export const ringFmt = (c) => (v) => (c.unit === "n" ? String(Math.round(v)) : v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${v.toFixed(c.dec || 0)}K`);
+
 export const C = {
   navy: "#093555",
   navyFill: "#1f5a8c",

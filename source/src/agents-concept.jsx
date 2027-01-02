@@ -2898,7 +2898,7 @@ export function AgentsWorkspace({ embedded = false, onAsk = null, bar = null }) 
           <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t" />
           <feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0" />
           <feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05" /><feFuncG type="linear" slope="0.5" intercept="0.05" /><feFuncB type="linear" slope="0.5" intercept="0.05" /></feComponentTransfer>
-          <feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b" />
+          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="o" /><feBlend in="g" in2="o" mode="soft-light" result="b" />
           <feComposite in="b" in2="SourceGraphic" operator="in" />
         </filter>
       </svg>}

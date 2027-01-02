@@ -153,6 +153,7 @@ const HZ_CHECKS = () => {
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
     const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
+    if (m.closest('.mtm-fix, .tm-fix')) continue; // a row's name, with its move (Fix) beside it in navy (Seth, Jan 1)
     if (getComputedStyle(texts[0]).color === GRAPHITE && (texts[0].textContent || '').trim().length < 48) out.push(`a move in graphite reads as a word (moves are navy): ${name(m)}`); }
   return out;
 };

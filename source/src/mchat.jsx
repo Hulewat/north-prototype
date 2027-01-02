@@ -10,7 +10,7 @@ import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN, meetingPrep, meetingSaid } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { C, SERIES, figFor, keepDates, curl, PAGE_CHART } from "./lib.js";
+import { C, SERIES, figFor, keepDates, curl, PAGE_CHART, ringFmt } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -329,7 +329,7 @@ function Trend({ c, onAsk, full }) {
           text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk({ quote: `${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}` })} />}
       </div>
       {full && <div className="nmc-axis"><span>Oct 1</span><span style={{ left: `${(xOf(markI) / W) * 100}%` }}>Oct 14</span><b>Today</b></div>}
-      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={() => Array(10).fill(PURPLE)} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
+      {!full && c.made ? <div className="nmc-rows nmc-made"><h5>{c.rowsTitle}</h5><Ring c={c.made} onAsk={onAsk} /></div> : !full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={() => Array(10).fill(PURPLE)} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
     </div>);
 }
 const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
@@ -382,9 +382,9 @@ function Ring({ c, onAsk }) {
   const N = 94, R = 60, ri = 28, gapA = 0.012;
   let acc = 0; const parts = c.parts.map(([l, v, col]) => { const a = Math.round((acc / c.whole) * N); acc += v; return { l, v, col, a, b: Math.round((acc / c.whole) * N) }; });
   const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts[parts.length - 1].b;
-  const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: C.tray, key: C.edge, a: restA, b: N, rest: true }];
+  const all = [...parts, ...(c.rest || restV > 0.5 ? [{ l: c.rest ? c.rest[0] : "The rest", v: restV, col: c.restCol || C.tray, key: c.restCol || C.edge, a: restA, b: N, rest: true }] : [])];
   const [act, setAct] = useState(null), p = usePlay();
-  const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
+  const fmt = ringFmt(c);
   const step = (Math.PI * 2) / N;
   const wedge = (i, e = 1) => { const ro = ri + (R - ri) * (0.35 + 0.65 * e), a0 = i * step + gapA, a1 = (i + 1) * step - gapA, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
     return `M${P(ri, a0)}L${P(ro, a0)}A${ro} ${ro} 0 0 1 ${P(ro, a1)}L${P(ri, a1)}A${ri} ${ri} 0 0 0 ${P(ri, a0)}Z`; };
@@ -1163,7 +1163,7 @@ export const pickFiles = () => pick((files) => addFiles(files));
 const csvCell = (v) => { const t = String(v == null ? "" : v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const csvOf = (c = {}) => { const L = [["Chart", c.title], ["Finding", c.sub], c.big && ["Figure", c.big], c.chip && ["Change", c.chip[1]]].filter(Boolean);
   // a breakdown (the ring) reads as the card does: lane, its share of the gap in $K, owner; every other table as written. Colours are drawing, not data
-  if (c.kind === "radial" && c.parts) { L.push([], ["Lane", "Gap", "Owner"]); c.parts.forEach(([n, v, , o]) => L.push([n, `$${Math.round(v)}K`, o || ""])); }
+  if (c.kind === "radial" && c.parts) { L.push([], c.unit === "n" ? ["Part", "How many", ""] : ["Lane", "Gap", "Owner"]); c.parts.forEach(([n, v, , o]) => L.push([n, ringFmt(c)(v), o || ""])); }
   else Object.keys(c).forEach((k) => { const v = c[k]; if (Array.isArray(v) && v.length && v.every((r) => Array.isArray(r) && r.every((x) => typeof x !== "object"))) { L.push([]); v.forEach((r) => L.push(r.filter((x) => !/^#[0-9a-f]{3,8}$/i.test(String(x))))); } });
   return L.map((r) => r.map(csvCell).join(",")).join("\n"); };
 const fileName = (t) => (t || "north").replace(/[’']/g, "").replace(/[^a-z0-9$]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();

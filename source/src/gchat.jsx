@@ -4,7 +4,7 @@
 // The North thread keeps one link back; the conversation itself lives in Google Chat.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { C, toMotion } from "./lib.js";
+import { C, ringFmt, toMotion } from "./lib.js";
 import { Orb, AGENTS } from "./agents.jsx";
 
 export const PEOPLE = [
@@ -96,7 +96,7 @@ export function applyCommand(g, text, initial = false) {
 
 // the attached chart, small and legible in a chat card (no squeezed versions of the big charts)
 function MiniRows({ c }) {
-  const rows = c.kind === "radial" ? c.parts.map(([l, v, col]) => [l, v / c.whole, `$${v >= 1000 ? (v / 1000).toFixed(2) + "M" : Math.round(v) + "K"}`, col])
+  const rows = c.kind === "radial" ? c.parts.map(([l, v, col]) => [l, v / c.whole, ringFmt(c)(v), col])
     : c.rows ? c.rows.map(([l, f, v]) => [l, f, v, C.navy]) : [];
   if (!rows.length) return null;
   return <div className="gc-rows">{rows.map(([l, f, v, col]) => (

@@ -216,6 +216,7 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, proj = null, projLabels = nul
 // ---------- Company Health's bars at any count (a team page's weeks): the same grain, paper grid through the bars, hovered column
 // stays and the rest dim, the same tip rising from the bar. A column can stack parts (each its own colour, bottom up); a soft column is
 // the period still running (lighter, like October's month to date). Labels can be blank where the axis shouldn't repeat itself
+// fig: a column's figure over it, where there are few enough to read (a team page's stages, teams.jsx)
 export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, sel, onPick, ask }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
@@ -248,6 +249,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
       </g>
       {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
         return <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>{grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}</g>; })}
+      {cols.map((c, i) => c.fig ? <text key={`f${i}`} x={MX(i)} y={Y(sum(c)) - 8} textAnchor="middle" fontSize="12" fontWeight="600" fill={C.navy} pointerEvents="none" opacity={win(p, 0.6, 0.95) * (hov != null && hov !== i ? 0.45 : 1)} style={{ transition: "opacity .25s" }}>{c.fig}</text> : null)}
       {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
       {/* the labels never touch: where the columns are too close for every one (a phone's width), every other one (or third),
           counted from the week that's now; the column under the finger shows its own and its neighbours step aside */}
