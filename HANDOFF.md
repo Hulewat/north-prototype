@@ -526,7 +526,8 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   renewals; RevOps: the data North runs on; Product & Eng: what other teams wait on), then Going on, Files, Conversations. Every
   row opens something. Its charts are the bars that open from them ([`teams.jsx` · `OpenBars`](source/src/teams.jsx), columns, axis and
   target from the same view a bar opens to): Sales' pipeline by stage and account executives against `QUOTA`, Onboarding's steps and
-  customers per specialist against `FULL_LOAD` (12 is a sample: it needs Onboarding's own number). One colour each, the target dotted
+  customers per specialist against a full load
+  (`FULL_LOAD` to `FULL_TOP`, 20 to 30), with how many more the team could take under it. One colour each, the target dotted
   coral; on the phone they lie down ([`mteam.jsx` · `Rowed`](source/src/mteam.jsx)). RevOps' data to fix is rows with **Fix**, which has
   North write the note that gets it fixed (`north:fix` on desktop).
 - **Routines** are one store ([`routines.jsx` · `routineSet`](source/src/routines.jsx), `useRoutine`): offered in the chat when you've

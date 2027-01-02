@@ -711,7 +711,7 @@ function DealPage({ room }) {
 }
 export function ViewPage({ v: v0 }) {
   // the chart you clicked comes with you, the one you opened lit; pick another column and the page below follows it
-  const [v, setV] = useState(v0), hi = v.ctx ? hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
+  const [v, setV] = useState(v0), hi = v.ctx ? v.ctx.hi || hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
   return (
     <div className="vp">
       {v.room && ROOMS[v.room] && <DealPage room={ROOMS[v.room]} />}
@@ -831,7 +831,7 @@ function tickAllView(title, rows, viewOf, col, fmt) {
 // a team's own numbers as North's bars: the chart that opens from any of them, already on the page (Seth, Jan 1: the strips were fourteen ticks
 // against the biggest, so a seller at 104% of quota looked short). One source: what a bar opens to (viewOf) gives both its columns, its target and its axis
 function OpenBars({ title, figs, viewOf, note }) {
-  const c = viewOf(0).ctx, hi = hiOf(c.cols);
+  const c = viewOf(0).ctx, hi = c.hi || hiOf(c.cols);
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
@@ -871,14 +871,17 @@ function repView(r) {
 }
 
 // ---- Onboarding: who has whom. Every specialist's customers in onboarding, so a pile-up on one person shows before a customer waits
-const FULL_LOAD = 12; // customers a specialist can carry at once. Sample: Fello's own number, when onboarding sets it
+const FULL_LOAD = 20, FULL_TOP = 30; // customers a specialist can carry at once: full from 20, 30 at most (Seth, Jan 1)
+const FULL_SAY = `Full load ${FULL_LOAD}–${FULL_TOP}`, ROOM = () => SPECS.reduce((a, x) => a + Math.max(0, FULL_LOAD - x.n), 0);
+// what the chart comes to: how many more the team could take before they're all full, worked out from the bars, never typed
+const roomSaid = () => { const n = SPECS.filter((x) => x.n >= FULL_LOAD).length; return n ? `${n} of ${SPECS.length} ${n === 1 ? "is" : "are"} full. The rest could take ${ROOM()} more.` : `Everyone has room. The team could take ${ROOM()} more before they’re all full.`; };
 const SPECS = (() => { const who = staff("Onboarding", "Onboarding specialist"), w = who.map((_, i) => 0.6 + rnd(i + 21)), t = w.reduce((a, b) => a + b, 0), total = STEPS.reduce((a, x) => a + x.n, 0);
   const n = w.map((x) => Math.round((x / t) * total)); n[0] += total - n.reduce((a, b) => a + b, 0); const avg = Math.round(total / who.length);
   return who.map((l, i) => ({ l, n: n[i], f: `${l} has ${n[i]} customers in onboarding; the team averages ${avg}. Sample until onboarding’s records are connected.` })).sort((a, b) => b.n - a.n); })();
 function specView(r) {
   const S = SPECS[r], rows = Array.from({ length: S.n }, (_, i) => { const st = STEPS[Math.floor(rnd(i + r * 13) * STEPS.length)], d = Math.max(1, Math.round(st.days * (0.3 + 1.6 * rnd(i * 3 + r)))); return [broker(i * 13 + r * 50 + 900), `${6 + Math.round(rnd(i + r) * 60)} agents`, S.l, st.l, `${d} day${d === 1 ? "" : "s"} here`, d > st.days * 1.5]; });
   return { id: `spec-${r}`, t: S.l, kind: "Onboarding · who has whom",
-    ctx: { title: `Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`, cols: SPECS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [] } })), tgt: FULL_LOAD, tLabel: `Full load ${FULL_LOAD}`, sel: r, go: specView },
+    ctx: { title: `Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`, cols: SPECS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [] } })), tgt: FULL_LOAD, tLabel: FULL_SAY, hi: FULL_TOP, sel: r, go: specView },
     read: `${S.l} has ${S.n} customers in onboarding, ${rows.filter((x) => x[5]).length} of them stuck past the usual time for their step.`,
     stats: [["Customers", String(S.n)], ["Stuck", String(rows.filter((x) => x[5]).length)], ["Team average", String(Math.round(SPECS.reduce((a, x) => a + x.n, 0) / SPECS.length))]],
     list: { title: `${S.l.split(" ")[0]}’s customers · ${S.n}`, cols: [], rows }, note: "Sample customers until engineering connects onboarding’s records." };
@@ -913,7 +916,7 @@ export function TeamOwn({ dept }) {
   if (dept === "Sales") return <><OpenBars title={ST_TITLE} figs={PSTAGES.map((x) => k$(x.v))} viewOf={stageView} note="Sample until HubSpot is connected." />
     <Deals /><OpenBars title={REP_TITLE} viewOf={repView} note="Closed won. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
-  if (dept === "Onboarding") return <><FirstWeeks /><OpenBars title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} viewOf={specView} note="Sample counts, and a sample full load, until onboarding’s records are connected." /></>;
+  if (dept === "Onboarding") return <><FirstWeeks /><OpenBars title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} viewOf={specView} note={`${roomSaid()} Sample counts until onboarding’s records are connected.`} /></>;
   if (dept === "Customer Value") return <><AtRisk /><Renewals /></>;
   if (dept === "RevOps") return <RevOps />;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
@@ -930,5 +933,5 @@ export function dealRows() {
     f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`,
     m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
 }
-export { READ, TOOLS, QUOTA, FULL_LOAD, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onboardingView as onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+export { READ, TOOLS, QUOTA, FULL_LOAD, FULL_TOP, FULL_SAY, roomSaid, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onboardingView as onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
   REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, rowsView, TeamBars, Q_TODAY };

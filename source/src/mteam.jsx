@@ -12,7 +12,7 @@ import { NorthAsk, MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { DEPTS, fileWho, OWN_FILES, teamPeople } from "./dept.jsx";
 import { LANES } from "./health.jsx";
 import { pinTile, TEAM_GOALS } from "./App.jsx";
-import { READ, TOOLS, CH_TITLE, ST_TITLE, FULL_LOAD, QUOTA, fixName, ax$, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+import { READ, TOOLS, CH_TITLE, ST_TITLE, FULL_LOAD, FULL_TOP, FULL_SAY, roomSaid, QUOTA, fixName, ax$, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
   REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, BUYERS,
   showPlay, rowsView, dealRows, TeamBars, Q_TODAY } from "./teams.jsx";
 import { FILES, showFile, showView, Preview, SlideThumb } from "./files.jsx";
@@ -96,8 +96,8 @@ const Chart = ({ title, sub, cols, hi, ticks, now, keys, onPick, i }) => (
   <Sec title={title} sub={sub} i={i}><div className="mtm-chart"><MotionCtx.Provider value={MCTX}><TeamBars ask={title.split(" · ")[0]} cols={cols} hi={hi} ticks={ticks} now={now} keys={keys} H={190} onPick={onPick} /></MotionCtx.Provider></div></Sec>);
 // desktop's bars lying down: on a phone a column is too narrow for its name (three of five stages lost theirs, and half of thirteen people), so each one
 // is a row, every name said. Where there's a number each of them has (a quota, a full load), it's one dotted line down all of them
-function Rowed({ title, sub, rows, name = (r) => r.s || r.l, fig, col = C.purple, tgt, tLabel, viewOf, n = 68, i }) {
-  const hi = Math.max(tgt || 0, ...rows.map((r) => r.n)) * (tgt ? 1.02 : 1);
+function Rowed({ title, sub, rows, name = (r) => r.s || r.l, fig, col = C.purple, tgt, tLabel, top, viewOf, n = 68, i }) {
+  const hi = Math.max(top || 0, tgt || 0, ...rows.map((r) => r.n)) * (tgt && !top ? 1.02 : 1);
   return (
     <Sec title={title} sub={sub} i={i}>
       <div className={`mtm-ppl${tgt ? " is-tgt" : ""}`} style={{ "--n": `${n}px`, "--at": tgt ? tgt / hi : 0 }}>{tgt && <><p aria-hidden="true"><span>{tLabel}</span></p><i className="mtm-line" aria-hidden="true" /></>}
@@ -169,7 +169,7 @@ function Own({ dept, onDraft, onAsk }) {
       <Rows title="Milestones" rows={MILES} onDraft={onDraft} i={2} /></>; }
   if (dept === "Onboarding") return <>
     <Rowed title={`Onboarding now · ${STEPS.reduce((a, s) => a + s.n, 0)} customers`} sub="Most of the 20.9 days to ten handoffs is the last step. Sample counts" rows={STEPS} fig={(x) => x.n} viewOf={onbView} n={100} i={0} />
-    <Rowed title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} sub="Sample counts, and a sample full load" rows={SPECS} name={first} fig={(x) => x.n} tgt={FULL_LOAD} tLabel={`Full load ${FULL_LOAD}`} viewOf={specView} i={1} /></>;
+    <Rowed title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} sub={`${roomSaid()} Sample counts`} rows={SPECS} name={first} fig={(x) => x.n} tgt={FULL_LOAD} top={FULL_TOP} tLabel={FULL_SAY} viewOf={specView} i={1} /></>;
   if (dept === "Customer Value") { const v = riskView(), total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to), top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;
     // desktop's AtRisk row: who has it (their face), the account and its ARR, why · when · who; Brightline opens its plan, the rest
     // open the list they're in
