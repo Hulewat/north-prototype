@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 1163 changes over 30 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 1166 changes over 30 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Fri Jan 1, 2027](#fri-jan-1-2027) | 2 | 1 | 1 |
+| [Fri Jan 1, 2027](#fri-jan-1-2027) | 5 | 3 | 3 |
 | [Sat Dec 26, 2026](#sat-dec-26-2026) | 10 | 3 | 1 |
 | [Fri Dec 25, 2026](#fri-dec-25-2026) | 23 | 11 | 5 |
 | [Thu Dec 24, 2026](#thu-dec-24-2026) | 13 | 7 | 5 |
@@ -39,10 +39,13 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Fri Jan 1, 2027
 
-2 changes.
+5 changes.
 
 - [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · v60: the right chart for each question
-- [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf) **docs** · Change lists
+- [`2adc6d6`](https://github.com/Hulewat/north-prototype/commit/2adc6d6904b358b0bd4198dd96c5a119a1e37243) **checks** · Backlog: the change lists wait for the night's run
+- [`7602aa7`](https://github.com/Hulewat/north-prototype/commit/7602aa79cb98d57d10ce02a82e15c28d26bacb02) **checks**, **docs** · Change lists, and a note on the machine whose history was cut short
+- [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · v61: Expansion win rate is the ruler on the Dashboard too, and What closed's purples stand further apart
+- [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed) **product**, **spec**, **design system**, **checks**, **docs**, **build** · v61: a specialist's full load is 20 to 30, and the chart says how much room the team has
 
 ## Sat Dec 26, 2026
 

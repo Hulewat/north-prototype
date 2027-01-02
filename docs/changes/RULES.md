@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -355,6 +355,8 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | **A color means one thing on the whole card** Navy is what's there today, light blue is what the change adds, the same blue faint is what leaves, coral is only the… | Dec 23 | Dec 23 · [`a9e71f8`](https://github.com/Hulewat/north-prototype/commit/a9e71f835068bc10c548c7bdb966d8771a7aa0f7) |
 | **The strip of ticks answers one question: how close am I to a number I can count to** (Seth, Jan 1: "we have so many charts types but we always use the exact same even though it's not the best solve").… | Jan 1 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) |
 | **One colour in its shades, and coral for the target** (Seth, Jan 1: "the green and ruby and gray don't go"). No green for over and red for under in a team's bars: the dotted… | Jan 1 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) |
+| **Shades of one colour stand a clear step apart** (Seth, Jan 1: "the purples are too close to each other"). A purple page's parts use `PURPLES` (lib.js), a navy one's… | Jan 1 | Jan 1 · [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) |
+| **One number, one chart, wherever it shows** (Seth, Jan 1: "why is expansion different?"). Expansion win rate is the ruler on the Dashboard's board and in the… | Jan 1 | Jan 1 · [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) |
 | **The bars are North's solid ones** (Seth, Jan 1: "the bars that's our system"): open-charts.jsx `Bars`, grain, rounded tops, the grid cut through. Never… | Jan 1 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) |
 | **Nothing fades to grey** (Seth, Jan 1). Pointing at one bar makes the rest a paler shade of their own colour. The grain's filter mixed its grey… | Jan 1 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) |
 | **A number everyone is held to is one line across all of them** (a quota, a full load), dotted coral, with the number in its words ("Quota $120K"). Lying down on the phone, it's one… | Jan 1 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) |
@@ -472,6 +474,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Jan 1 | [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) | v61: Expansion win rate is the ruler on the Dashboard too, and What closed's purples stand further apart | Picking a chart | +2 −0 |
 | Jan 1 | [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) | v60: the right chart for each question | Picking a chart; Team pages: same bones, each team's own heart | +8 −1 |
 | Dec 26 | [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge | Anchors; Fields; How North answers; Picking a chart | +12 −0 |
 | Dec 25 | [`8744c28`](https://github.com/Hulewat/north-prototype/commit/8744c285c52f0c932936baf339725bce0cc7281a) | RevOps' Data to fix is one purple: salmon is only ever a target (Seth, Dec 25) | Color roles (data and status; words take the hierarchy's roles) | +1 −1 |
@@ -637,12 +640,12 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 3.2 Timings | Nov 17 | Dec 22 · [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) | changed |
 | 4. Charts | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.1 The grammar (every chart) | Dec 18 | Dec 24 · [`9014bf7`](https://github.com/Hulewat/north-prototype/commit/9014bf783b9144f44a4f43db07b221bbe7005154) | new |
-| 4.2 The chart set | Dec 18 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) | new |
+| 4.2 The chart set | Dec 18 | Jan 1 · [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) | new |
 | 4.3 How North answers | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | new |
 | 4.4 A call you can try | Dec 23 | Dec 24 · [`9a8c922`](https://github.com/Hulewat/north-prototype/commit/9a8c922c2d3834674795a406fe2696687ae8c33f) | new |
 | 4.5 Work that comes back with one question | Dec 24 | Dec 24 · [`2988de3`](https://github.com/Hulewat/north-prototype/commit/2988de30ac255a85cbf8b427885417526eb19c53) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
-| 6. Pages (desktop) | Nov 17 | Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) | changed |
+| 6. Pages (desktop) | Nov 17 | Jan 1 · [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
 | 8. The details | Nov 17 | Dec 26 · [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -653,6 +656,8 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Jan 1 | [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed) | v61: a specialist's full load is 20 to 30, and the chart says how much room the team has | 6. Pages (desktop) | +2 −1 |
+| Jan 1 | [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) | v61: Expansion win rate is the ruler on the Dashboard too, and What closed's purples stand further apart | 4.2 The chart set | +1 −2 |
 | Jan 1 | [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) | v60: the right chart for each question | 4.2 The chart set; 6. Pages (desktop) | +8 −4 |
 | Dec 26 | [`1b6798e`](https://github.com/Hulewat/north-prototype/commit/1b6798eadb3900daa13a0dcd5b8714c705a86277) | Overnight Dec 26: a request to ask someone is a message to them; messages show whole; one Brightwater; the routine's faces clear of the edge | 8. The details | +7 −0 |
 | Dec 25 | [`1afc721`](https://github.com/Hulewat/north-prototype/commit/1afc721b2ea854c27a10acfead86ec0c36737008) | On the phone too, a number asked by its name brings its own chart | 6. Pages (desktop) | +1 −0 |

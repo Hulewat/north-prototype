@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`6a0b156`](https://github.com/Hulewat/north-prototype/commit/6a0b1566625215c3171ae443c0d6d3261589baaf). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`805eb76`](https://github.com/Hulewat/north-prototype/commit/805eb760267b983da77a4ae2e29309237c50c8ed). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -12,8 +12,8 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [HorizontalBars](#horizontalbars) | Charts | 3 | 4 | Dec 23 |
 | [DailyTicks](#dailyticks) | Charts | 8 | 9 | Dec 14 |
 | [TickBar](#tickbar) | Charts | 5 | 6 | Dec 14 |
-| [Ring](#ring) | Charts | 8 | 10 | Jan 1 |
-| [Ruler](#ruler) | Charts | 4 | 5 | Dec 26 |
+| [Ring](#ring) | Charts | 4 | 6 | Jan 1 |
+| [Ruler](#ruler) | Charts | 5 | 6 | Jan 1 |
 | [Range](#range) | Charts | 1 | 1 | Dec 21 |
 | [Area](#area) | Charts | 4 | 5 | Dec 26 |
 | [Heatmap](#heatmap) | Charts | 11 | 22 | Dec 25 |
@@ -146,15 +146,11 @@ Charts. Lives in `chat.jsx` TicksPlot, `visuals.jsx` BookedTicks. [Its README](.
 
 ## Ring
 
-Charts. Lives in `chat.jsx` RingPlot, `visuals.jsx` WinRings, `health.jsx` ScoreRing. [Its README](../../design-system/project/components/Ring/README.md). 8 changes since the Dec 2 handoff, 10 in all.
+Charts. Lives in `chat.jsx` RingPlot, `health.jsx` ScoreRing. [Its README](../../design-system/project/components/Ring/README.md). 4 changes since the Dec 2 handoff, 6 in all.
 
 - Jan 1 · [`de826dd`](https://github.com/Hulewat/north-prototype/commit/de826dd5cb6c9971f5918d501396fb21dd30d761) v60: the right chart for each question
 - Dec 14 · [`8498dd9`](https://github.com/Hulewat/north-prototype/commit/8498dd90b01e42fadd4b6fb47322ecf992792986) Colours: every token colour typed as a hex points at its token (221 in code, 474 in CSS, pixel-identical on 11 pages); tray has one name; tokens.js check; overnight checks alignment, jitter, foundation, remakes, and brings ideas
 - Dec 9 · [`7730a24`](https://github.com/Hulewat/north-prototype/commit/7730a2492aa30a38ae236105e93a4fba5dea4da5) Design system review fixes: agents' actions purple; In progress count as heading; no agent role beside its name; Company Health pace marks salmon and one colour for short of pace, arrows not chevrons; charts without gradients (tick chart parts, board ticks, range band, score ring, phone thumbnail); Month So Far line navy; square keys; buttons 32 with one outline; one checkbox, one section heading; mini calendar greys. DS tools: no first-run tips in captures, look-alike hovers dropped, long cards show more, metric tile + chat answer captured, attention rows named
-- Dec 9 · [`32ec5ac`](https://github.com/Hulewat/north-prototype/commit/32ec5ac8c300273fc417cc0686c30b7cef42ef4c) Daily chart: one purple a day, the changed day is its own bar in salmon, the flag's stem is the bar's width, hover lifts the bar (no sliding); rate rings: no tooltip, hover only steps the other ring back
-- Dec 9 · [`b942ab1`](https://github.com/Hulewat/north-prototype/commit/b942ab1da450c05a646fab6e6bed10b25ea22f62) Pace and target all salmon (dot, line, label); chart rules in REVIEW.md
-- Dec 9 · [`17f379b`](https://github.com/Hulewat/north-prototype/commit/17f379b0320279e3edd78a55733f885b4a946498) Split pace (light blue) from target (aqua); their labels in ink
-- Dec 9 · [`e095e8b`](https://github.com/Hulewat/north-prototype/commit/e095e8b8253ea2a2b4b47fa2e188f671658162bc) Pace, target, goal and plan in ink (#292929) so salmon is a free category colour
 - Dec 9 · [`45cab36`](https://github.com/Hulewat/north-prototype/commit/45cab369450674fcbcc60e110611d34a97dad121) Grey ramp, chart palette (navy, aqua, purple, teal, lilac), navy hover
 - **— Dec 2 handoff —**
 - Nov 30 · [`d774559`](https://github.com/Hulewat/north-prototype/commit/d7745595f3a38b2b44232ddb4b6d8f1b755af19b) Company Health: the score as a ring of radial ticks with one gradient across ticks and number
@@ -162,8 +158,9 @@ Charts. Lives in `chat.jsx` RingPlot, `visuals.jsx` WinRings, `health.jsx` Score
 
 ## Ruler
 
-Charts. Lives in `visuals.jsx` DemoRuler. [Its README](../../design-system/project/components/Ruler/README.md). 4 changes since the Dec 2 handoff, 5 in all.
+Charts. Lives in `visuals.jsx` DemoRuler, `visuals.jsx` WinRuler. [Its README](../../design-system/project/components/Ruler/README.md). 5 changes since the Dec 2 handoff, 6 in all.
 
+- Jan 1 · [`88da904`](https://github.com/Hulewat/north-prototype/commit/88da9045dbc61a6be3e47a309b85fe3b087d37b9) v61: Expansion win rate is the ruler on the Dashboard too, and What closed's purples stand further apart
 - Dec 26 · [`449ec74`](https://github.com/Hulewat/north-prototype/commit/449ec74ec72ed70b31c4dd36f9d8273743ef2b9f) Overnight Dec 26 (work in progress): North answers what a CEO asks, never posts your question to four people, charts at their real width, pages stay put
 - Dec 9 · [`b942ab1`](https://github.com/Hulewat/north-prototype/commit/b942ab1da450c05a646fab6e6bed10b25ea22f62) Pace and target all salmon (dot, line, label); chart rules in REVIEW.md
 - Dec 9 · [`17f379b`](https://github.com/Hulewat/north-prototype/commit/17f379b0320279e3edd78a55733f885b4a946498) Split pace (light blue) from target (aqua); their labels in ink
@@ -1237,32 +1234,32 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
 | `shell.html` | 321 | 508 | Jan 1 |
-| `chat.jsx` | 114 | 147 | Jan 1 |
-| `App.jsx` | 76 | 127 | Jan 1 |
+| `chat.jsx` | 115 | 148 | Jan 1 |
+| `App.jsx` | 77 | 128 | Jan 1 |
 | `files.jsx` | 68 | 75 | Dec 26 |
-| `teams.jsx` **new** | 59 | 59 | Jan 1 |
+| `teams.jsx` **new** | 60 | 60 | Jan 1 |
 | `mchat.jsx` | 52 | 94 | Jan 1 |
 | `asks.jsx` **new** | 44 | 44 | Dec 26 |
 | `goals.jsx` | 40 | 67 | Dec 26 |
 | `mobile.jsx` | 36 | 67 | Jan 1 |
+| `ds.jsx` **new** | 36 | 36 | Jan 1 |
 | `agents-concept.jsx` | 35 | 40 | Jan 1 |
 | `mday.jsx` | 35 | 39 | Dec 26 |
-| `ds.jsx` **new** | 35 | 35 | Jan 1 |
 | `meetings.jsx` | 32 | 85 | Dec 26 |
 | `mmeet.jsx` **new** | 32 | 32 | Dec 25 |
 | `motion-spec.js` **new** | 29 | 29 | Dec 25 |
 | `open-charts.jsx` | 28 | 30 | Jan 1 |
 | `health.jsx` | 27 | 43 | Dec 25 |
 | `mhome.jsx` | 25 | 45 | Dec 26 |
+| `lib.js` | 24 | 26 | Jan 1 |
 | `routines.jsx` | 23 | 27 | Dec 26 |
-| `lib.js` | 23 | 25 | Jan 1 |
 | `mwork.jsx` | 21 | 29 | Dec 26 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `tryit.jsx` **new** | 19 | 19 | Dec 24 |
-| `visuals.jsx` | 17 | 19 | Dec 26 |
+| `visuals.jsx` | 18 | 20 | Jan 1 |
 | `settings.jsx` **new** | 17 | 17 | Dec 22 |
 | `field.jsx` | 16 | 22 | Dec 26 |
-| `mteam.jsx` **new** | 15 | 15 | Jan 1 |
+| `mteam.jsx` **new** | 16 | 16 | Jan 1 |
 | `work.jsx` | 14 | 34 | Dec 26 |
 | `agents-team.jsx` | 13 | 35 | Dec 26 |
 | `covers.jsx` | 12 | 15 | Dec 25 |
